@@ -1,26 +1,221 @@
 @import "tailwindcss";
 
+/*
+  Aké Festival brand palette (from the client):
+    #B53A2F  brick red   – primary
+    #F0782F  orange      – energy / CTAs
+    #D68C37  ochre       – warmth / accents
+    #505050  charcoal    – text & dark surfaces
+    #FFFFFF  white
+  Derived tints/shades are only ever mixed from these five.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ake-red: #b53a2f;
+  --ake-orange: #f0782f;
+  --ake-ochre: #d68c37;
+  --ake-ink: #505050;
+  --ake-white: #ffffff;
+
+  --ake-red-deep: color-mix(in srgb, #b53a2f 75%, #000);
+  --ake-ink-deep: color-mix(in srgb, #505050 45%, #000);
+  --ake-ink-night: color-mix(in srgb, #505050 22%, #000);
+  --ake-cream: color-mix(in srgb, #f0782f 12%, #fff);
+  --ake-sand: color-mix(in srgb, #d68c37 10%, #fff);
+  --ake-paper: color-mix(in srgb, #505050 5%, #fff);
+  /* warm off-white for the editorial sections */
+  --ake-bone: color-mix(in srgb, #d68c37 7%, #fbfaf8);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ake-red: var(--ake-red);
+  --color-ake-orange: var(--ake-orange);
+  --color-ake-ochre: var(--ake-ochre);
+  --color-ake-ink: var(--ake-ink);
+  --color-ake-red-deep: var(--ake-red-deep);
+  --color-ake-ink-deep: var(--ake-ink-deep);
+  --color-ake-night: var(--ake-ink-night);
+  --color-ake-cream: var(--ake-cream);
+  --color-ake-sand: var(--ake-sand);
+  --color-ake-paper: var(--ake-paper);
+  --color-ake-bone: var(--ake-bone);
+
+  --font-display: var(--font-teko);
+  --font-sans: var(--font-work);
+  --font-mega: var(--font-archivo);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--ake-ink-night);
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ake-white);
+  color: var(--ake-ink);
+  font-family: var(--font-work), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--ake-orange);
+  color: #fff;
+}
+
+.font-display {
+  font-family: var(--font-teko), sans-serif;
+  line-height: 0.9;
+}
+.font-mega {
+  font-family: var(--font-archivo), sans-serif;
+}
+.font-grotesk {
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+  letter-spacing: -0.035em;
+}
+
+/* Duotone helpers for photography */
+.duo-ink {
+  filter: grayscale(1) contrast(1.15) brightness(0.8);
+}
+
+/* Shine sweep for buttons */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  z-index: -1;
+}
+.btn-shine:hover::after {
+  transform: translateX(120%);
+}
+
+/* Faint geometric pattern used behind the newsletter */
+.geo-pattern {
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--ake-orange) 10%, transparent) 25%, transparent 25%),
+    linear-gradient(225deg, color-mix(in srgb, var(--ake-red) 7%, transparent) 25%, transparent 25%),
+    linear-gradient(45deg, color-mix(in srgb, var(--ake-ochre) 9%, transparent) 25%, transparent 25%);
+  background-size: 120px 120px;
+}
+
+.text-stroke {
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.35);
+  color: transparent;
+}
+
+@media (pointer: fine) {
+  .has-cursor,
+  .has-cursor a,
+  .has-cursor button {
+    cursor: none;
+  }
+}
+
+/* ---------- compositor-only marquees (no JS per frame) ---------- */
+@keyframes ake-marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: ake-marquee var(--dur, 40s) linear infinite;
+  will-change: transform;
+}
+.marquee-rev {
+  animation-direction: reverse;
+}
+.marquee-host:hover .marquee-hover-pause {
+  animation-play-state: paused;
+}
+
+/* slow drift used by decorative layers (replaces background-position loops) */
+@keyframes ake-drift {
+  to {
+    transform: translate3d(-120px, -120px, 0);
+  }
+}
+@keyframes ake-sweep {
+  0%,
+  100% {
+    transform: translate3d(-33%, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes ake-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* parallelogram + notch shapes from the editorial design */
+.shape-slant {
+  clip-path: polygon(38% 0, 100% 0, 62% 100%, 0 100%);
+}
+.shape-notch {
+  clip-path: polygon(0 0, 100% 0, 82% 50%, 100% 100%, 0 100%);
+}
+
+/* grid-rows accordion: animates height without measuring */
+.expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.expand[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.expand > * {
+  overflow: hidden;
+}
+
+/* edge fade for marquees — a mask, so it works on any background */
+.mask-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-shine::after {
+    display: none;
+  }
+  .marquee,
+  .anim-drift,
+  .anim-sweep,
+  .anim-spin {
+    animation: none !important;
+  }
 }
