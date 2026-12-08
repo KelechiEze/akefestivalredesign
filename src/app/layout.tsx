@@ -25,7 +25,11 @@ const archivo = Archivo_Black({
 });
 
 export const metadata: Metadata = {
-  title: "Aké Arts & Book Festival 2026 · Native Intelligence",
+  title: {
+    default: "Aké Arts & Book Festival 2026 · Native Intelligence",
+    // sub-pages set `title` in their page.tsx, e.g. "Bookchats · Aké Arts & Book Festival"
+    template: "%s · Aké Arts & Book Festival",
+  },
   description:
     "The Aké Arts & Book Festival returns to Lagos, 19–21 November 2026. Bookchats, panel discussions, poetry, film, music and more — the 2026 theme is Native Intelligence.",
 };

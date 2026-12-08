@@ -3,9 +3,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { CloseIcon } from "./icons";
-import { EASE } from "./motion-kit";
-import { useApp } from "./providers";
+import { CloseIcon } from "@/components/ui/icons";
+import { EASE } from "@/components/ui/motion-kit";
+import { useApp } from "@/components/layout/providers";
 
 const noop = () => () => {};
 

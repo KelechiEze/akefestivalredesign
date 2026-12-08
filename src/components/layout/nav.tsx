@@ -6,26 +6,38 @@ import {
   motion,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { festival, nav, socials, watchLive, type NavChild, type NavItem } from "@/lib/content";
-import { useApp } from "./providers";
-import { EASE } from "./motion-kit";
-import { Fb, Ig, Xi } from "./icons";
+import { useApp } from "@/components/layout/providers";
+import { EASE } from "@/components/ui/motion-kit";
+import { Fb, Ig, Xi } from "@/components/ui/icons";
 
 const DOTS = ["#B53A2F", "#F0782F", "#D68C37"];
 
-/** Shared click behaviour: scroll on-page when we have the section, else follow the link. */
+/**
+ * Shared click behaviour for every menu link:
+ *  - on the home page, items with an `anchor` scroll to that section;
+ *  - otherwise internal paths navigate client-side to their route (src/app/...).
+ */
 function useNavigate(close: () => void) {
   const { scrollTo } = useApp();
+  const router = useRouter();
+  const pathname = usePathname();
   return (e: React.MouseEvent, item: NavChild | NavItem) => {
     if ("whatsOn" in item && item.whatsOn) {
       window.dispatchEvent(new CustomEvent("ake:whats-on", { detail: item.label }));
     }
-    if (item.anchor) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // let "open in new tab" work
+    if (item.anchor && pathname === "/" && document.querySelector(item.anchor)) {
       e.preventDefault();
       close();
       scrollTo(item.anchor);
     } else if (item.href === "#") {
       e.preventDefault();
+    } else if (item.href.startsWith("/")) {
+      e.preventDefault();
+      close();
+      router.push(item.href);
     } else {
       close();
     }

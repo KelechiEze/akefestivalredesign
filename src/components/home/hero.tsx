@@ -3,10 +3,10 @@
 import Image from "next/image";
 import { motion } from "motion/react";
 import { festival } from "@/lib/content";
-import { Cluster, HERO_LEFT, HERO_RIGHT } from "./shapes";
-import { Particles } from "./chrome";
-import { EASE, FestButton, SplitChars } from "./motion-kit";
-import { useApp } from "./providers";
+import { Cluster, HERO_LEFT, HERO_RIGHT } from "@/components/ui/shapes";
+import { HeroDust } from "@/components/home/hero-dust";
+import { EASE, FestButton, SplitChars } from "@/components/ui/motion-kit";
+import { useApp } from "@/components/layout/providers";
 
 export function Hero() {
   const { ready, scrollTo } = useApp();
@@ -51,7 +51,7 @@ export function Hero() {
             animation: "ake-glow 6s ease-in-out infinite",
           }}
         />
-        <Particles className="absolute inset-0 h-full w-full" />
+        <HeroDust className="absolute inset-0 h-full w-full" />
       </div>
 
       {/* ---------- duotone figure (Soyinka & Gurnah) ---------- */}

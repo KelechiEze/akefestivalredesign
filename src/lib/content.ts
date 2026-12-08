@@ -1,3 +1,5 @@
+import { routes } from "@/lib/routes";
+
 // Copy sourced from akefestival.org (2026 edition). Update here, not in components.
 
 export const festival = {
@@ -23,62 +25,61 @@ export const festival = {
 export type NavChild = { label: string; href: string; anchor?: string; whatsOn?: boolean; group?: string };
 export type NavItem = { label: string; href: string; anchor?: string; children?: NavChild[] };
 
-const S = "https://akefestival.org";
 export const nav: NavItem[] = [
-  { label: "Home", href: `${S}/`, anchor: "#top" },
+  { label: "Home", href: routes.home.path, anchor: "#top" },
   {
     label: "Festival",
     href: "#",
     children: [
-      { label: "Theme", href: `${S}/theme/`, anchor: "#theme" },
-      { label: "Register", href: `${S}/festival/register/` },
-      { label: "Festival Venue", href: `${S}/festival/festival-venue/` },
-      { label: "Guests", href: `${S}/festival/guests/` },
-      { label: "Programme", href: `${S}/festival/programme/`, anchor: "#strands" },
-      { label: "Where To Stay", href: `${S}/festival/attending-ake/where-to-stay/` },
-      { label: "Volunteering", href: `${S}/festival/apply/volunteering/`, group: "Apply" },
-      { label: "Vendors", href: `${S}/festival/apply/vendors/`, group: "Apply" },
+      { label: "Theme", href: routes.theme.path, anchor: "#theme" },
+      { label: "Register", href: routes.register.path },
+      { label: "Festival Venue", href: routes.venue.path },
+      { label: "Guests", href: routes.guests.path },
+      { label: "Programme", href: routes.programme.path, anchor: "#strands" },
+      { label: "Where To Stay", href: routes.whereToStay.path },
+      { label: "Volunteering", href: routes.volunteering.path, group: "Apply" },
+      { label: "Vendors", href: routes.vendors.path, group: "Apply" },
     ],
   },
   {
     label: "What's On",
     href: "#",
     children: [
-      { label: "Bookchats", href: `${S}/whats-on/bookchats/` },
-      { label: "Panel Discussions", href: `${S}/whats-on/panel-discussions/` },
-      { label: "Film", href: `${S}/whats-on/films/` },
-      { label: "Poetry", href: `${S}/whats-on/poetry/` },
-      { label: "Bookstore", href: `${S}/whats-on/festival-bookshop/` },
-      { label: "Music", href: `${S}/whats-on/music/` },
-      { label: "Book Quiz", href: `${S}/book-quiz/` },
-      { label: "Bedtime Story", href: `${S}/whats-on/bedtime-story/` },
+      { label: "Bookchats", href: routes.bookchats.path },
+      { label: "Panel Discussions", href: routes.panels.path },
+      { label: "Film", href: routes.film.path },
+      { label: "Poetry", href: routes.poetry.path },
+      { label: "Bookstore", href: routes.bookstore.path },
+      { label: "Music", href: routes.music.path },
+      { label: "Book Quiz", href: routes.bookQuiz.path },
+      { label: "Bedtime Story", href: routes.bedtimeStory.path },
     ].map((c) => ({ ...c, anchor: "#whats-on", whatsOn: true })),
   },
   {
     label: "Aké Review",
     href: "#",
-    children: [{ label: "Covers", href: `${S}/ake-review/covers/` }],
+    children: [{ label: "Covers", href: routes.covers.path }],
   },
   {
     label: "Media",
     href: "#",
     children: [
-      { label: "Gallery", href: `${S}/media-gallery/`, anchor: "#gallery" },
-      { label: "Press", href: `${S}/press/` },
-      { label: "Press Pass", href: `${S}/press-pass/` },
+      { label: "Gallery", href: routes.gallery.path, anchor: "#gallery" },
+      { label: "Press", href: routes.press.path },
+      { label: "Press Pass", href: routes.pressPass.path },
     ],
   },
-  { label: "Blog", href: `${S}/akefest-blog/` },
+  { label: "Blog", href: routes.blog.path },
   {
     label: "About Us",
-    href: `${S}/about-the-festival/`,
+    href: routes.about.path,
     children: [
-      { label: "Partners", href: `${S}/about-the-festival/partners/`, anchor: "#partners" },
-      { label: "Contact Us", href: `${S}/about-the-festival/contact/` },
+      { label: "Partners", href: routes.partners.path, anchor: "#partners" },
+      { label: "Contact Us", href: routes.contact.path },
     ],
   },
 ];
-export const watchLive = `${S}/festival/watch-live/`;
+export const watchLive = routes.watchLive.path;
 
 export const socials = {
   facebook: "https://www.facebook.com/AkeFestival/",
@@ -178,10 +179,10 @@ export const strands = [
 ];
 
 export const tiles = [
-  { key: "pin", label: "Where is it?", color: "var(--ake-red)" },
-  { key: "programme", label: "Programme", color: "var(--ake-orange)" },
-  { key: "stay", label: "Where to Stay", color: "var(--ake-ochre)" },
-  { key: "review", label: "Aké Review", color: "var(--ake-ink)" },
+  { key: "pin", label: "Where is it?", color: "var(--ake-red)", href: routes.venue.path },
+  { key: "programme", label: "Programme", color: "var(--ake-orange)", href: routes.programme.path },
+  { key: "stay", label: "Where to Stay", color: "var(--ake-ochre)", href: routes.whereToStay.path },
+  { key: "review", label: "Aké Review", color: "var(--ake-ink)", href: routes.covers.path },
 ] as const;
 
 // Placeholder wordmarks — swap for official partner logo files when supplied.
@@ -197,12 +198,12 @@ export const partners = [
 ];
 
 export const footerLinks = [
-  "Volunteer",
-  "Vendors",
-  "Press Pass",
-  "Partners",
-  "Contact",
-  "Gallery",
+  { label: "Volunteer", href: routes.volunteering.path },
+  { label: "Vendors", href: routes.vendors.path },
+  { label: "Press Pass", href: routes.pressPass.path },
+  { label: "Partners", href: routes.partners.path },
+  { label: "Contact", href: routes.contact.path },
+  { label: "Gallery", href: routes.gallery.path },
 ];
 
 export const contact = {
@@ -214,7 +215,6 @@ export const contact = {
 /* Sections mirrored from the akefestival.org homepage (verbatim copy). */
 /* ------------------------------------------------------------------ */
 
-const SITE = "https://akefestival.org";
 
 /** The scrolling label strip under the site's nav. */
 export const ticker = [
@@ -234,7 +234,7 @@ export const about = {
   headline: ["Three days", "of cultural", "immersion."],
   body: "Now in its fourteenth year, Aké Arts & Book Festival has brought together over 1,000 writers, poets, musicians, actors, filmmakers, artists and thinkers to celebrate creativity, network and share stories. This year, the festival returns with a fantastic programme of events including panel discussions, book chats, poetry and music. Join us for three days of cultural immersion!",
   side: "Writers, poets, musicians, actors, filmmakers, artists and thinkers.",
-  href: `${SITE}/about-the-festival/`,
+  href: routes.about.path,
 };
 
 export const theme = {
@@ -245,7 +245,7 @@ export const theme = {
     "Long before the algorithm, there was the elder and the proverb. Native Intelligence sits at the crossroads of what we have long known and what the machine is only now learning to mimic.",
     "Across the continent, artificial intelligence is reshaping how stories are told, how elections are fought, and how truth itself is reported. Yet beneath the noise, other ways of knowing persist, carried in language, in ritual, and in our communities.",
   ],
-  href: `${SITE}/theme/`,
+  href: routes.theme.path,
 };
 
 /** "What's On" menu on akefestival.org. Blurbs are short summaries — review with the team. */
@@ -253,49 +253,49 @@ export const whatsOn = [
   {
     title: "Bookchats",
     body: "Authors in conversation about their latest books — from A. Igoni Barrett and Nnedi Okorafor to Wole Talabi and Jowhor Ile.",
-    href: `${SITE}/whats-on/bookchats/`,
+    href: routes.bookchats.path,
     image: "/images/gallery/DSC04384.jpg",
   },
   {
     title: "Panel Discussions",
     body: "Big ideas, open floor: from Nigerian comics and animation going global to seeking sexual freedom.",
-    href: `${SITE}/whats-on/panel-discussions/`,
+    href: routes.panels.path,
     image: "/images/gallery/DSC_2830.jpg",
   },
   {
     title: "Film",
     body: "Screenings that bring African stories to the big screen.",
-    href: `${SITE}/whats-on/films/`,
+    href: routes.film.path,
     image: "/images/gallery/DSC_3197.jpg",
   },
   {
     title: "Poetry",
     body: "Spoken word and poetry performances that carry the festival from the page to the stage.",
-    href: `${SITE}/whats-on/poetry/`,
+    href: routes.poetry.path,
     image: "/images/gallery/IMG_8290.jpg",
   },
   {
     title: "Music",
     body: "Live sets and the festival Concert Night — this year featuring Savy Henry.",
-    href: `${SITE}/whats-on/music/`,
+    href: routes.music.path,
     image: "/images/watch/music_savyhenry.webp",
   },
   {
     title: "Bookstore",
     body: "The festival bookshop: browse every title on the programme and get your copy signed.",
-    href: `${SITE}/whats-on/festival-bookshop/`,
+    href: routes.bookstore.path,
     image: "/images/gallery/IMG_9128.jpg",
   },
   {
     title: "Book Quiz",
     body: "Put what you've read to the test against fellow book lovers.",
-    href: `${SITE}/book-quiz/`,
+    href: routes.bookQuiz.path,
     image: "/images/gallery/IMG_8109.jpg",
   },
   {
     title: "Bedtime Story",
     body: "Stories for our youngest readers, told at the close of the day.",
-    href: `${SITE}/whats-on/bedtime-story/`,
+    href: routes.bedtimeStory.path,
     image: "/images/gallery/DSC04191.jpg",
   },
 ];
@@ -311,7 +311,7 @@ export const spotlight = {
     "Hilarious, sharp-witted, and moving, each in turn and often all at once, A. Igoni Barrett’s Whyteface confronts the absurdities of Europe and the West’s ideas about the global south—both its xenophobic fear as well as its supposedly beneficent charity.",
   ],
   href: "https://ouidalagos.com/product/whyteface/",
-  more: `${SITE}/whats-on/festival-bookshop/`,
+  more: routes.bookstore.path,
 };
 
 /** 2026 Festival Books — covers in the order the site lists them. */
@@ -384,4 +384,4 @@ export const gallery = [
   "DSC04191", "DSC_3212", "IMG_9195", "DSC_2969", "IMG_8507", "DSC04149",
   "DSC_3162", "IMG_9143", "DSC05161", "DSC_3228",
 ].map((f) => `/images/gallery/${f}.jpg`);
-export const galleryHref = `${SITE}/media-gallery/`;
+export const galleryHref = routes.gallery.path;

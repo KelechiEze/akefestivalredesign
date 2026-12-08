@@ -1,13 +1,15 @@
-import { Providers } from "@/components/providers";
-import { Preloader, ScrollProgress } from "@/components/chrome";
-import { Nav } from "@/components/nav";
-import { Hero } from "@/components/hero";
-import { Intro, PartnersRow, ThemeBlob, Ticker, WhatsOn } from "@/components/editorial";
-import { NewsFeed, ThemeHeadline } from "@/components/theme-news";
-import { FestivalBooks, Gallery, Watch } from "@/components/media";
-import { Experiences, Strands } from "@/components/experiences-strands";
-import { Footer, Newsletter, Tiles } from "@/components/bottom";
+import { Providers } from "@/components/layout/providers";
+import { Preloader, ScrollProgress } from "@/components/layout/chrome";
+import { Nav } from "@/components/layout/nav";
+import { Footer } from "@/components/layout/footer";
+import { Hero } from "@/components/home/hero";
+import { Intro, PartnersRow, ThemeBlob, Ticker, WhatsOn } from "@/components/home/editorial";
+import { NewsFeed, ThemeHeadline } from "@/components/home/theme-news";
+import { FestivalBooks, Gallery, Watch } from "@/components/home/media";
+import { Experiences, Strands } from "@/components/home/experiences-strands";
+import { Newsletter, Tiles } from "@/components/home/info-newsletter";
 
+/* Home — the landing page. Section order mirrors akefestival.org. */
 export default function Home() {
   return (
     <Providers>

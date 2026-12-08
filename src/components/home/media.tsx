@@ -19,10 +19,10 @@ import {
 } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { books, gallery, galleryHref, spotlight, videos, watchMore } from "@/lib/content";
-import { ArrowLink, EASE, MaskLines, Pill, Reveal } from "./motion-kit";
-import { Chevron, Play } from "./icons";
-import { Overlay } from "./overlay";
-import { scrollState } from "./providers";
+import { ArrowLink, EASE, MaskLines, Pill, Reveal } from "@/components/ui/motion-kit";
+import { Chevron, Play } from "@/components/ui/icons";
+import { Overlay } from "@/components/ui/overlay";
+import { scrollState } from "@/components/layout/providers";
 
 /* ------------------------------------------------------------------ */
 /* 2026 Festival Books                                                  */

@@ -9,7 +9,8 @@ import {
   type HTMLMotionProps,
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "./icons";
+import Link from "next/link";
+import { ArrowUpRight } from "@/components/ui/icons";
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -300,11 +301,12 @@ export function Pill({
   className?: string;
 }) {
   const ext = href?.startsWith("http");
-  const Tag = href ? "a" : "button";
+  // internal paths use next/link (client-side navigation); external ones a plain <a>
+  const Tag = href ? (ext ? "a" : Link) : "button";
   return (
     <Magnetic strength={0.2}>
       <Tag
-        {...(href ? { href, target: ext ? "_blank" : undefined, rel: ext ? "noreferrer" : undefined } : { type: "button" as const })}
+        {...((href ? { href, target: ext ? "_blank" : undefined, rel: ext ? "noreferrer" : undefined } : { type: "button" as const }) as unknown as { href: string })}
         onClick={onClick}
         className={`group/pill relative inline-flex items-center gap-3 overflow-hidden rounded-full py-3 pl-6 pr-3 text-[15px] font-medium transition-transform duration-300 active:scale-95 ${className ?? ""}`}
         style={{ background: color, color: text }}
@@ -333,10 +335,11 @@ export function ArrowLink({
   className?: string;
 }) {
   const ext = href?.startsWith("http");
-  const Tag = href ? "a" : "button";
+  // internal paths use next/link (client-side navigation); external ones a plain <a>
+  const Tag = href ? (ext ? "a" : Link) : "button";
   return (
     <Tag
-      {...(href ? { href, target: ext ? "_blank" : undefined, rel: ext ? "noreferrer" : undefined } : { type: "button" as const })}
+      {...((href ? { href, target: ext ? "_blank" : undefined, rel: ext ? "noreferrer" : undefined } : { type: "button" as const }) as unknown as { href: string })}
       onClick={onClick}
       className={`group/al relative inline-flex items-center gap-1.5 text-[14px] font-medium ${className ?? ""}`}
     >

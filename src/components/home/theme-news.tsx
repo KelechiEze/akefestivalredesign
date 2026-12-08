@@ -10,10 +10,10 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { festival, news, socials } from "@/lib/content";
-import { Counter, EASE, FestButton, Reveal, ScrambleText } from "./motion-kit";
-import { ClockIcon, NewsIcon, Play, UserIcon, Yt, Arrow } from "./icons";
-import { Cluster, EDGE_CHEVRONS } from "./shapes";
-import { useApp } from "./providers";
+import { Counter, EASE, FestButton, Reveal, ScrambleText } from "@/components/ui/motion-kit";
+import { ClockIcon, NewsIcon, Play, UserIcon, Yt, Arrow } from "@/components/ui/icons";
+import { Cluster, EDGE_CHEVRONS } from "@/components/ui/shapes";
+import { useApp } from "@/components/layout/providers";
 
 /** Theme headline + counters (the deep-dive lives in ThemeBlob). */
 export function ThemeHeadline() {

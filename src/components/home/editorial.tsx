@@ -20,9 +20,9 @@ import {
 } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { about, partners, theme, ticker, whatsOn } from "@/lib/content";
-import { ArrowLink, EASE, MaskLines, Pill, Reveal } from "./motion-kit";
-import { ArrowUpRight } from "./icons";
-import { scrollState, useApp } from "./providers";
+import { ArrowLink, EASE, MaskLines, Pill, Reveal } from "@/components/ui/motion-kit";
+import { ArrowUpRight } from "@/components/ui/icons";
+import { scrollState, useApp } from "@/components/layout/providers";
 
 const BRAND = ["#B53A2F", "#F0782F", "#D68C37", "#505050"];
 /** Names the section's view timeline for its .px-sec parallax layers. */

@@ -4,9 +4,9 @@ import Image from "next/image";
 import { motion } from "motion/react";
 import { useRef } from "react";
 import { experiences, strands } from "@/lib/content";
-import { EASE, FestButton, Reveal } from "./motion-kit";
-import { HandsIcon, StarTicketIcon, TicketIcon } from "./icons";
-import { Cluster, EDGE_CHEVRONS, EDGE_RIGHT } from "./shapes";
+import { EASE, FestButton, Reveal } from "@/components/ui/motion-kit";
+import { HandsIcon, StarTicketIcon, TicketIcon } from "@/components/ui/icons";
+import { Cluster, EDGE_CHEVRONS, EDGE_RIGHT } from "@/components/ui/shapes";
 
 const ICONS = { ticket: TicketIcon, green: StarTicketIcon, volunteer: HandsIcon };
 
