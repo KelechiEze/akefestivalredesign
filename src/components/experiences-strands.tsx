@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion } from "motion/react";
 import { useRef } from "react";
 import { experiences, strands } from "@/lib/content";
 import { EASE, FestButton, Reveal } from "./motion-kit";
@@ -29,8 +29,8 @@ export function Experiences() {
                 <motion.div
                   className="absolute inset-0 -z-0 rounded-sm"
                   style={{ background: `color-mix(in srgb, ${e.color} 7%, white)` }}
-                  initial={{ scale: 0.6, opacity: 0 }}
-                  variants={{ hover: { scale: 1, opacity: 1 } }}
+                  initial={{ opacity: 0, transform: "scale(0.6)" }}
+                  variants={{ hover: { transform: "scale(1)", opacity: 1 } }}
                   transition={{ duration: 0.45, ease: EASE }}
                 />
                 <motion.div
@@ -60,15 +60,18 @@ export function Experiences() {
 
 export function Strands() {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const bgY = useTransform(scrollYProgress, [0, 1], ["-15%", "15%"]);
-  const markX = useTransform(scrollYProgress, [0, 1], ["10%", "-35%"]);
-  const markX2 = useTransform(scrollYProgress, [0, 1], ["-40%", "5%"]);
+  // parallax below is pure CSS (px px-sec) against this section's view timeline
+  // transform strings → bound to the native ViewTimeline (compositor)
 
   return (
-    <section id="strands" ref={ref} className="relative isolate overflow-hidden py-28 text-white">
+    <section
+      id="strands"
+      ref={ref}
+      className="relative isolate overflow-hidden py-28 text-white"
+      style={{ viewTimelineName: "--sec" } as React.CSSProperties}
+    >
       {/* photo + brand duotone */}
-      <motion.div className="absolute inset-[-15%_0] -z-20" style={{ y: bgY }}>
+      <motion.div className="px px-sec absolute inset-[-15%_0] -z-20" style={{ animationName: "px-y", "--a": "-15%", "--b": "15%" } as React.CSSProperties}>
         <Image src="/images/DSC04184.jpg" alt="" fill sizes="100vw" className="object-cover grayscale" />
       </motion.div>
       <div
@@ -88,15 +91,15 @@ export function Strands() {
       {/* drifting outlined wordmark (the big banner in the design) */}
       <motion.div
         aria-hidden
-        style={{ x: markX }}
-        className="font-mega text-stroke pointer-events-none absolute -bottom-6 right-0 -z-10 whitespace-nowrap text-[clamp(6rem,16vw,15rem)] leading-none"
+        style={{ animationName: "px-x", "--a": "10%", "--b": "-35%" } as React.CSSProperties}
+        className="px px-sec font-mega text-stroke pointer-events-none absolute -bottom-6 right-0 -z-10 whitespace-nowrap text-[clamp(6rem,16vw,15rem)] leading-none"
       >
         AKÉ FESTIVAL · AKÉ FESTIVAL
       </motion.div>
       <motion.div
         aria-hidden
-        style={{ x: markX2 }}
-        className="font-display pointer-events-none absolute right-0 top-6 -z-10 whitespace-nowrap text-2xl tracking-[0.5em] text-white/25"
+        style={{ animationName: "px-x", "--a": "-40%", "--b": "5%" } as React.CSSProperties}
+        className="px px-sec font-display pointer-events-none absolute right-0 top-6 -z-10 whitespace-nowrap text-2xl tracking-[0.5em] text-white/25"
       >
         LITERATURE · ART · MUSIC · FILM · POETRY · SINCE 2013 · LITERATURE · ART · MUSIC · FILM · POETRY
       </motion.div>
@@ -105,8 +108,8 @@ export function Strands() {
         {strands.map((s, i) => (
           <motion.div
             key={s.title}
-            initial={{ clipPath: "inset(100% 0 0 0)", y: 60 }}
-            whileInView={{ clipPath: "inset(0% 0 0 0)", y: 0 }}
+            initial={{ clipPath: "inset(100% 0 0 0)", transform: "translate(0px, 60px)" }}
+            whileInView={{ clipPath: "inset(0% 0 0 0)", transform: "translate(0px, 0px)" }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 1, delay: i * 0.18, ease: [0.76, 0, 0.24, 1] }}
             className="group flex flex-col"
@@ -119,8 +122,8 @@ export function Strands() {
               {s.items.map((it, k) => (
                 <motion.li
                   key={it}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, transform: "translate(0px, 10px)" }}
+                  whileInView={{ opacity: 1, transform: "translate(0px, 0px)" }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.5 + i * 0.18 + k * 0.06 }}
                   className="transition-colors hover:text-[#F0782F]"

@@ -18,8 +18,8 @@ export function Tiles() {
             key={t.key}
             href="#"
             onClick={(e) => e.preventDefault()}
-            initial={{ opacity: 0, y: 80 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, transform: "translate(0px, 80px)" }}
+            whileInView={{ opacity: 1, transform: "translate(0px, 0px)" }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.8, delay: i * 0.1, ease: EASE }}
             whileHover="hover"
@@ -34,10 +34,9 @@ export function Tiles() {
               transition={{ duration: 0.45, ease: EASE }}
             />
             {/* rotating diamond watermark */}
-            <motion.span
-              className="absolute -right-10 -top-10 h-32 w-32 rotate-45 border-[14px] border-white/10"
-              animate={{ rotate: [45, 135, 45] }}
-              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+            <span
+              className="anim absolute -right-10 -top-10 h-32 w-32 rotate-45 border-[14px] border-white/10"
+              style={{ animation: "ake-tilt 14s ease-in-out infinite" }}
             />
             <motion.span
               className="relative"
@@ -49,8 +48,8 @@ export function Tiles() {
             <span className="font-display relative text-[2rem] uppercase leading-none">{t.label}</span>
             <motion.span
               className="font-display relative text-sm tracking-[0.3em] text-white/80"
-              initial={{ opacity: 0, y: 10 }}
-              variants={{ hover: { opacity: 1, y: 0 } }}
+              initial={{ opacity: 0, transform: "translate(0px, 10px)" }}
+              variants={{ hover: { opacity: 1, transform: "translate(0px, 0px)" } }}
             >
               EXPLORE →
             </motion.span>
@@ -87,12 +86,18 @@ export function Newsletter() {
         ["#D68C37", "78%", "70%", 170, 2],
         ["#B53A2F", "14%", "72%", 70, 3],
       ].map(([c, l, t, s, k]) => (
-        <motion.span
+        <span
           key={k as number}
-          className="absolute rotate-45"
-          style={{ background: c as string, left: l as string, top: t as string, width: s as number, height: s as number, opacity: 0.12 }}
-          animate={{ y: [0, -24, 0], rotate: [45, 60, 45] }}
-          transition={{ duration: 7 + (k as number), repeat: Infinity, ease: "easeInOut" }}
+          className="anim absolute rotate-45"
+          style={{
+            background: c as string,
+            left: l as string,
+            top: t as string,
+            width: s as number,
+            height: s as number,
+            opacity: 0.12,
+            animation: `ake-float ${7 + (k as number)}s ease-in-out infinite`,
+          }}
         />
       ))}
 
@@ -108,8 +113,8 @@ export function Newsletter() {
             {state === "done" ? (
               <motion.div
                 key="ok"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
+                initial={{ opacity: 0, transform: "scale(0.8)" }}
+                animate={{ opacity: 1, transform: "scale(1)" }}
                 className="font-display relative mt-8 text-3xl uppercase text-[#505050]"
               >
                 {Array.from({ length: 14 }).map((_, i) => (
@@ -161,8 +166,8 @@ export function Newsletter() {
           <AnimatePresence>
             {state === "error" && (
               <motion.p
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, transform: "translate(0px, -6px)" }}
+                animate={{ opacity: 1, transform: "translate(0px, 0px)" }}
                 exit={{ opacity: 0 }}
                 className="mt-3 text-sm text-[#B53A2F]"
               >
@@ -216,8 +221,8 @@ export function Footer() {
           {footerLinks.map((l, i) => (
             <motion.li
               key={l}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, transform: "translate(0px, 12px)" }}
+              whileInView={{ opacity: 1, transform: "translate(0px, 0px)" }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.06 }}
             >

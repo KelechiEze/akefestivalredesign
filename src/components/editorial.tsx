@@ -15,7 +15,6 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
-  useScroll,
   useSpring,
   useTransform,
 } from "motion/react";
@@ -23,9 +22,11 @@ import { useEffect, useRef, useState } from "react";
 import { about, partners, theme, ticker, whatsOn } from "@/lib/content";
 import { ArrowLink, EASE, MaskLines, Pill, Reveal } from "./motion-kit";
 import { ArrowUpRight } from "./icons";
-import { useApp } from "./providers";
+import { scrollState, useApp } from "./providers";
 
 const BRAND = ["#B53A2F", "#F0782F", "#D68C37", "#505050"];
+/** Names the section's view timeline for its .px-sec parallax layers. */
+const SEC = { viewTimelineName: "--sec" } as React.CSSProperties;
 
 /* ------------------------------------------------------------------ */
 /* Ticker: two crossing bands with the site's strip labels.            */
@@ -76,9 +77,7 @@ export function Ticker() {
 export function Intro() {
   const { scrollTo } = useApp();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const photoY = useTransform(scrollYProgress, [0, 1], ["-7%", "7%"]);
-  const slantY = useTransform(scrollYProgress, [0, 1], [90, -90]);
+  // scroll parallax: pure CSS (px px-sec), no JS while scrolling
 
   // gentle pointer parallax, springs only update transforms
   const px = useMotionValue(0);
@@ -88,7 +87,6 @@ export function Intro() {
   const photoX = useTransform(sx, (v) => v * -10);
   const slantX = useTransform(sx, (v) => v * 22);
   const slantRY = useTransform(sy, (v) => v * 16);
-  const slantYY = useTransform(() => slantY.get() + slantRY.get());
 
   return (
     <section
@@ -100,6 +98,7 @@ export function Intro() {
         py.set(((e.clientY - r.top) / r.height) * 2 - 1);
       }}
       className="relative overflow-hidden bg-[var(--ake-bone)] pb-20 pt-24 text-[var(--ake-ink-night)] sm:pt-28"
+      style={SEC}
     >
       <div className="mx-auto grid max-w-[1320px] gap-12 px-6 lg:grid-cols-[1.1fr_1fr_0.62fr] lg:gap-8 lg:px-8">
         {/* ---- copy ---- */}
@@ -126,34 +125,35 @@ export function Intro() {
 
         {/* ---- tall photo ---- */}
         <motion.div
-          className="relative aspect-[4/5] w-full self-center overflow-hidden bg-[var(--ake-orange)] lg:aspect-auto lg:h-[min(78vh,640px)]"
+          className="relative isolate aspect-[4/5] w-full self-center overflow-hidden bg-[var(--ake-orange)] lg:aspect-auto lg:h-[min(78vh,640px)]"
           style={{ x: photoX }}
           initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
           whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
           viewport={{ once: true, margin: "-120px" }}
           transition={{ duration: 1.3, ease: [0.76, 0, 0.24, 1] }}
         >
-          <motion.div
-            className="absolute inset-[-8%_0]"
-            style={{ y: photoY }}
-            initial={{ scale: 1.25 }}
-            whileInView={{ scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.8, ease: EASE }}
-          >
-            <Image
-              src="/images/gallery/IMG_8109.jpg"
-              alt="The audience cheering at Aké Festival"
-              fill
-              sizes="(min-width:1024px) 34vw, 100vw"
-              className="object-cover"
-            />
+          <motion.div className="px px-sec absolute inset-[-8%_0]" style={{ animationName: "px-y", "--a": "-7%", "--b": "7%" } as React.CSSProperties}>
+            <motion.div
+              className="absolute inset-0"
+              initial={{ transform: "scale(1.25)" }}
+              whileInView={{ transform: "scale(1)" }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.8, ease: EASE }}
+            >
+              <Image
+                src="/images/gallery/IMG_8109.jpg"
+                alt="The audience cheering at Aké Festival"
+                fill
+                sizes="(min-width:1024px) 34vw, 100vw"
+                className="object-cover"
+              />
+            </motion.div>
           </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--ake-red)]/35 via-transparent to-transparent mix-blend-multiply" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--ake-red)]/30 via-transparent to-transparent" />
           <motion.span
-            className="font-display absolute bottom-4 left-4 rounded-full bg-white/90 px-4 pb-1 pt-2 text-sm uppercase tracking-[0.2em] text-[var(--ake-red)] backdrop-blur"
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            className="font-display absolute bottom-4 left-4 rounded-full bg-white/90 px-4 pb-1 pt-2 text-sm uppercase tracking-[0.2em] text-[var(--ake-red)]"
+            initial={{ opacity: 0, transform: "translate(0px, 16px)" }}
+            whileInView={{ opacity: 1, transform: "translate(0px, 0px)" }}
             viewport={{ once: true }}
             transition={{ delay: 1, duration: 0.6, ease: EASE }}
           >
@@ -163,14 +163,12 @@ export function Intro() {
 
         {/* ---- slanted photo + side note ---- */}
         <div className="relative hidden flex-col justify-between lg:flex">
-          <motion.div
-            className="relative mt-2 aspect-[3/4] w-[135%] -translate-x-[22%]"
-            style={{ x: slantX, y: slantYY }}
-          >
+          <motion.div className="px px-sec relative mt-2 aspect-[3/4] w-[135%] -translate-x-[22%]" style={{ animationName: "px-y", "--a": "90px", "--b": "-90px" } as React.CSSProperties}>
+          <motion.div className="absolute inset-0 isolate" style={{ x: slantX, y: slantRY }}>
             <motion.div
               className="shape-slant absolute inset-0 overflow-hidden bg-[var(--ake-red)]"
-              initial={{ opacity: 0, rotate: -8, scale: 0.85 }}
-              whileInView={{ opacity: 1, rotate: 0, scale: 1 }}
+              initial={{ opacity: 0, transform: "rotate(-8deg) scale(0.85)" }}
+              whileInView={{ opacity: 1, transform: "rotate(0deg) scale(1)" }}
               viewport={{ once: true }}
               transition={{ duration: 1.4, ease: EASE, delay: 0.3 }}
             >
@@ -183,6 +181,7 @@ export function Intro() {
               />
               <div className="absolute inset-0 bg-[var(--ake-orange)] mix-blend-multiply opacity-60" />
             </motion.div>
+          </motion.div>
           </motion.div>
           <Reveal delay={0.5} y={20} className="ml-auto mt-10 max-w-[190px] pb-2 text-[13px] leading-snug text-[var(--ake-ink)]">
             <p>{about.side}</p>
@@ -287,8 +286,8 @@ export function WhatsOn() {
                   <motion.div
                     key={item.image}
                     className="absolute inset-0"
-                    initial={{ clipPath: "inset(0 0 0 100%)", scale: 1.15 }}
-                    animate={{ clipPath: "inset(0 0 0 0%)", scale: 1 }}
+                    initial={{ clipPath: "inset(0 0 0 100%)", transform: "scale(1.15)" }}
+                    animate={{ clipPath: "inset(0 0 0 0%)", transform: "scale(1)" }}
                     exit={{ opacity: 0.999 }}
                     transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
                   >
@@ -307,9 +306,9 @@ export function WhatsOn() {
                   <motion.div
                     key={active}
                     className="flex h-full flex-col"
-                    initial={{ opacity: 0, y: 24 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -16 }}
+                    initial={{ opacity: 0, transform: "translate(0px, 24px)" }}
+                    animate={{ opacity: 1, transform: "translate(0px, 0px)" }}
+                    exit={{ opacity: 0, transform: "translate(0px, -16px)" }}
                     transition={{ duration: 0.45, ease: EASE }}
                   >
                     <span className="font-grotesk text-lg font-medium">{pad(active)} /</span>
@@ -333,14 +332,14 @@ export function WhatsOn() {
               return (
                 <motion.li
                   key={w.title}
-                  initial={{ opacity: 0, x: 30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, transform: "translate(30px, 0px)" }}
+                  whileInView={{ opacity: 1, transform: "translate(0px, 0px)" }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: i * 0.05, ease: EASE }}
                   className="border-b border-[var(--ake-ink)]/15"
                 >
                   <button
-                    onMouseEnter={() => setActive(i)}
+                    onMouseEnter={() => !scrollState.active && setActive(i)}
                     onFocus={() => setActive(i)}
                     onClick={() => setActive(i)}
                     aria-pressed={on}
@@ -391,15 +390,10 @@ export function ThemeBlob() {
   const ref = useRef<HTMLElement>(null);
   const [hover, setHover] = useState(false);
   const [shown, setShown] = useState(false);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const imgY = useTransform(scrollYProgress, [0, 1], ["-10%", "10%"]);
-  const blobRot = useTransform(scrollYProgress, [0, 1], [-25, 35]);
-  const slabY = useTransform(scrollYProgress, [0, 1], [80, -80]);
-  const badgeRot = useTransform(scrollYProgress, [0, 1], [-90, 90]);
-  const badgeY = useTransform(scrollYProgress, [0, 1], [60, -60]);
+  // scroll-linked motion here is pure CSS (px px-sec)
 
   return (
-    <section ref={ref} id="theme-2026" className="relative overflow-hidden bg-[var(--ake-bone)] pb-28 pt-10 text-[var(--ake-ink-night)]">
+    <section ref={ref} id="theme-2026" style={SEC} className="relative overflow-hidden bg-[var(--ake-bone)] pb-28 pt-10 text-[var(--ake-ink-night)]">
       <div className="mx-auto grid max-w-[1320px] items-center gap-14 px-6 lg:grid-cols-[1fr_1.15fr] lg:px-8">
         <div>
           <Reveal y={16}>
@@ -431,23 +425,24 @@ export function ThemeBlob() {
           onHoverEnd={() => setHover(false)}
         >
           {/* rotating orange blob behind (transform only) */}
-          <motion.svg
-            viewBox="0 0 1 1"
-            className="absolute inset-[-6%] h-[112%] w-[112%]"
-            style={{ rotate: blobRot }}
-            aria-hidden
-          >
-            <path d={BLOB_B} fill="var(--ake-orange)" opacity="0.9" />
-          </motion.svg>
+          <motion.div className="px px-sec absolute inset-[-6%]" style={{ animationName: "px-rot", "--a": "-25deg", "--b": "35deg" } as React.CSSProperties} aria-hidden>
+            <svg viewBox="0 0 1 1" className="h-full w-full">
+              <path d={BLOB_B} fill="var(--ake-orange)" opacity="0.9" />
+            </svg>
+          </motion.div>
           {/* ochre slab, like the reference's floating shape */}
           <motion.div
-            className="shape-slant absolute -left-[6%] bottom-[6%] z-20 h-[34%] w-[30%] bg-[var(--ake-ochre)]"
-            style={{ y: slabY }}
-            initial={{ scale: 0, rotate: -30 }}
-            whileInView={{ scale: 1, rotate: 0 }}
-            viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 80, damping: 14, delay: 0.6 }}
-          />
+            className="px px-sec absolute -left-[6%] bottom-[6%] z-20 h-[34%] w-[30%]"
+            style={{ animationName: "px-y", "--a": "80px", "--b": "-80px" } as React.CSSProperties}
+          >
+            <motion.div
+              className="shape-slant h-full w-full bg-[var(--ake-ochre)]"
+              initial={{ transform: "rotate(-30deg) scale(0)" }}
+              whileInView={{ transform: "rotate(0deg) scale(1)" }}
+              viewport={{ once: true }}
+              transition={{ type: "spring", stiffness: 80, damping: 14, delay: 0.6 }}
+            />
+          </motion.div>
           <svg width="0" height="0" className="absolute" aria-hidden>
             <defs>
               <clipPath id="ake-blob" clipPathUnits="objectBoundingBox">
@@ -460,7 +455,13 @@ export function ThemeBlob() {
             </defs>
           </svg>
           <div className="absolute inset-0 z-10 overflow-hidden" style={{ clipPath: "url(#ake-blob)" }}>
-            <motion.div className="absolute inset-[-12%_0]" style={{ y: imgY }}>
+            <motion.div
+              className="absolute inset-0"
+              initial={{ transform: "scale(1.2)" }}
+              whileInView={{ transform: "scale(1)" }}
+              viewport={{ once: true }}
+              transition={{ duration: 1.8, ease: EASE }}
+            >
               <Image
                 src="/images/gallery/IMG_8507.jpg"
                 alt="An audience member speaks during a session at Aké Festival"
@@ -472,14 +473,17 @@ export function ThemeBlob() {
           </div>
           {/* the 2026 theme artwork as a badge that turns with scroll */}
           <motion.div
-            className="absolute -bottom-[4%] right-[2%] z-20 aspect-square w-[34%]"
-            style={{ y: badgeY }}
-            initial={{ scale: 0 }}
-            whileInView={{ scale: 1 }}
+            className="px px-sec absolute -bottom-[4%] right-[2%] z-20 aspect-square w-[34%]"
+            style={{ animationName: "px-y", "--a": "60px", "--b": "-60px" } as React.CSSProperties}
+          >
+          <motion.div
+            className="h-full w-full"
+            initial={{ transform: "scale(0)" }}
+            whileInView={{ transform: "scale(1)" }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 90, damping: 13, delay: 0.8 }}
           >
-            <motion.div className="relative h-full w-full rounded-full shadow-[0_30px_60px_-25px_rgba(80,30,20,0.6)]" style={{ rotate: badgeRot }}>
+            <motion.div className="relative h-full w-full rounded-full shadow-[0_30px_60px_-25px_rgba(80,30,20,0.6)] px px-sec" style={{ animationName: "px-rot", "--a": "-90deg", "--b": "90deg" } as React.CSSProperties}>
               <Image
                 src="/images/2026_theme.png"
                 alt="Native Intelligence — the Aké Festival 2026 theme artwork"
@@ -489,10 +493,11 @@ export function ThemeBlob() {
               />
             </motion.div>
           </motion.div>
+          </motion.div>
           <motion.span
             className="font-display absolute right-[4%] top-[8%] z-20 rounded-full bg-[var(--ake-ink-night)] px-5 pb-1.5 pt-2.5 text-base uppercase tracking-[0.2em] text-white"
-            initial={{ opacity: 0, scale: 0.6 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, transform: "scale(0.6)" }}
+            whileInView={{ opacity: 1, transform: "scale(1)" }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 200, damping: 14, delay: 0.9 }}
           >

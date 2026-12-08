@@ -16,13 +16,13 @@ import {
   useScroll,
   useSpring,
   useTransform,
-  type MotionValue,
 } from "motion/react";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { books, gallery, galleryHref, spotlight, videos, watchMore } from "@/lib/content";
 import { ArrowLink, EASE, MaskLines, Pill, Reveal } from "./motion-kit";
 import { Chevron, Play } from "./icons";
 import { Overlay } from "./overlay";
+import { scrollState } from "./providers";
 
 /* ------------------------------------------------------------------ */
 /* 2026 Festival Books                                                  */
@@ -198,12 +198,12 @@ export function Watch() {
             return (
               <motion.button
                 key={v.id}
-                onMouseEnter={() => setActive(i)}
+                onMouseEnter={() => !scrollState.active && setActive(i)}
                 onFocus={() => setActive(i)}
                 onClick={() => setPlaying(v.id)}
                 aria-label={`Play ${v.kind}: ${v.title}`}
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, transform: "translate(0px, 50px)" }}
+                whileInView={{ opacity: 1, transform: "translate(0px, 0px)" }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.8, delay: i * 0.1, ease: EASE }}
                 className="group relative h-[260px] overflow-hidden rounded-[4px] text-left text-white transition-[flex-grow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] lg:h-auto lg:min-w-0"
@@ -279,12 +279,19 @@ const FRAMES = [
   { w: 380, h: 0.9, shape: "rounded-[4px_120px_4px_4px]" },
 ];
 
+const noopSubscribe = () => () => {};
+
 export function Gallery() {
   const outer = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [dist, setDist] = useState(0);
   const [desktop, setDesktop] = useState(false);
-  const travel = useMotionValue(0); // px the track slides; 0 on touch layouts
+  // CSS scroll-driven animations run the slide entirely on the compositor
+  const native = useSyncExternalStore(
+    noopSubscribe,
+    () => CSS.supports("animation-timeline: view()"),
+    () => false,
+  );
   const [open, setOpen] = useState<number | null>(null);
 
   useLayoutEffect(() => {
@@ -293,7 +300,6 @@ export function Gallery() {
       const d = track.current ? Math.max(0, track.current.scrollWidth - window.innerWidth) : 0;
       setDesktop(mq.matches);
       setDist(d);
-      travel.set(mq.matches ? d : 0);
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -305,11 +311,8 @@ export function Gallery() {
       mq.removeEventListener("change", measure);
       window.removeEventListener("resize", measure);
     };
-  }, [travel]);
+  }, []);
 
-  const { scrollYProgress } = useScroll({ target: outer, offset: ["start start", "end end"] });
-  const x = useTransform(() => -scrollYProgress.get() * travel.get());
-  const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   const step = useCallback(
     (d: number) => setOpen((v) => (v === null ? v : (v + d + gallery.length) % gallery.length)),
@@ -329,7 +332,11 @@ export function Gallery() {
       id="gallery"
       ref={outer}
       className="relative bg-[var(--ake-bone)] text-[var(--ake-ink-night)]"
-      style={{ height: desktop ? `calc(100vh + ${dist}px)` : undefined }}
+      style={
+        desktop
+          ? ({ height: `calc(100vh + ${dist}px)`, viewTimelineName: "--gal" } as React.CSSProperties)
+          : undefined
+      }
     >
       <div className={desktop ? "sticky top-0 flex h-screen flex-col justify-center overflow-hidden" : "py-24"}>
         <div className="mx-auto mb-10 flex w-full max-w-[1320px] flex-wrap items-end justify-between gap-6 px-6 lg:px-8">
@@ -348,13 +355,18 @@ export function Gallery() {
           </Reveal>
         </div>
 
-        <motion.div
-          ref={track}
-          style={{ x }}
-          className={`flex items-center gap-6 px-6 lg:px-8 ${desktop ? "w-max" : "no-scrollbar snap-x snap-mandatory overflow-x-auto"}`}
+        <Track
+          native={native}
+          desktop={desktop}
+          outer={outer}
+          trackRef={track}
+          dist={dist}
+          className={`flex items-center gap-6 px-6 lg:px-8 ${
+            desktop ? `w-max ${native ? "gal-track" : ""}` : "no-scrollbar snap-x snap-mandatory overflow-x-auto"
+          }`}
         >
           {gallery.map((src, i) => (
-            <GalleryItem key={src} src={src} i={i} progress={scrollYProgress} lift={desktop} onOpen={() => setOpen(i)} />
+            <GalleryItem key={src} src={src} i={i} lift={desktop} onOpen={() => setOpen(i)} />
           ))}
           <a
             href={galleryHref}
@@ -365,12 +377,12 @@ export function Gallery() {
             <span className="font-grotesk text-3xl font-medium">Full gallery</span>
             <Chevron className="mt-2 h-6 w-6 transition-transform duration-500 group-hover:translate-x-2" />
           </a>
-        </motion.div>
+        </Track>
 
         {desktop && (
           <div className="mx-auto mt-10 w-full max-w-[1320px] px-8">
             <div className="h-[2px] w-full bg-[var(--ake-ink)]/15">
-              <motion.div className="h-full origin-left bg-[var(--ake-red)]" style={{ scaleX: bar }} />
+              <div className="px px-gal h-full origin-left bg-[var(--ake-red)]" style={{ animationName: "px-scale-x" }} />
             </div>
           </div>
         )}
@@ -384,8 +396,8 @@ export function Gallery() {
                 <motion.div
                   key={open}
                   className="absolute inset-0"
-                  initial={{ opacity: 0, scale: 1.04 }}
-                  animate={{ opacity: 1, scale: 1 }}
+                  initial={{ opacity: 0, transform: "scale(1.04)" }}
+                  animate={{ opacity: 1, transform: "scale(1)" }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.45, ease: EASE }}
                 >
@@ -420,19 +432,19 @@ export function Gallery() {
 function GalleryItem({
   src,
   i,
-  progress,
   lift: staggered,
   onOpen,
 }: {
   src: string;
   i: number;
-  progress: MotionValue<number>;
   lift: boolean;
   onOpen: () => void;
 }) {
   const f = FRAMES[i % FRAMES.length];
   // inner counter-drift so each photo slides inside its frame
-  const ix = useTransform(progress, [0, 1], ["8%", "-8%"]);
+  // polygon clip-paths repaint if their content moves, so only drift inside rounded frames
+  const drift = f.shape !== "shape-slant";
+
   const lift = i % 2 ? 40 : -30;
   return (
     <motion.button
@@ -440,12 +452,15 @@ function GalleryItem({
       aria-label={`Open photo ${i + 1}`}
       className={`group relative shrink-0 snap-start overflow-hidden ${f.shape}`}
       style={{ width: `min(${f.w}px, 78vw)`, aspectRatio: `${1 / f.h}`, marginTop: staggered ? lift : 0 }}
-      initial={{ opacity: 0, scale: 0.9 }}
-      whileInView={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0, transform: "scale(0.9)" }}
+      whileInView={{ opacity: 1, transform: "scale(1)" }}
       viewport={{ once: true, margin: "0px -10% 0px 0px" }}
       transition={{ duration: 0.8, ease: EASE }}
     >
-      <motion.div className="absolute inset-[0_-10%]" style={{ x: ix }}>
+      <div
+        className={`absolute inset-[0_-10%] ${drift ? "px px-gal" : ""}`}
+        style={drift ? ({ animationName: "px-x", "--a": "8%", "--b": "-8%" } as React.CSSProperties) : undefined}
+      >
         <Image
           src={src}
           alt={`Aké Festival — from last year, photo ${i + 1}`}
@@ -453,8 +468,64 @@ function GalleryItem({
           sizes="460px"
           className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-110"
         />
-      </motion.div>
+      </div>
       <span className="absolute inset-0 bg-[var(--ake-red)] opacity-0 mix-blend-multiply transition-opacity duration-500 group-hover:opacity-40" />
     </motion.button>
+  );
+}
+
+/** Gallery track: CSS scroll-driven where supported; JS-driven fallback otherwise. */
+function Track({
+  native,
+  desktop,
+  outer,
+  trackRef,
+  dist,
+  className,
+  children,
+}: {
+  native: boolean;
+  desktop: boolean;
+  outer: React.RefObject<HTMLElement | null>;
+  trackRef: React.RefObject<HTMLDivElement | null>;
+  dist: number;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (!desktop || native) {
+    return (
+      <div ref={trackRef} className={className}>
+        {children}
+      </div>
+    );
+  }
+  return (
+    <JsTrack outer={outer} trackRef={trackRef} dist={dist} className={className}>
+      {children}
+    </JsTrack>
+  );
+}
+
+function JsTrack({
+  outer,
+  trackRef,
+  dist,
+  className,
+  children,
+}: {
+  outer: React.RefObject<HTMLElement | null>;
+  trackRef: React.RefObject<HTMLDivElement | null>;
+  dist: number;
+  className: string;
+  children: React.ReactNode;
+}) {
+  const { scrollYProgress } = useScroll({ target: outer, offset: ["start start", "end end"] });
+  const d = useMotionValue(dist);
+  useEffect(() => d.set(dist), [d, dist]);
+  const x = useTransform(() => -scrollYProgress.get() * d.get());
+  return (
+    <motion.div ref={trackRef} style={{ x }} className={className}>
+      {children}
+    </motion.div>
   );
 }

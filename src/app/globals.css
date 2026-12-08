@@ -47,16 +47,6 @@
 html {
   background: var(--ake-ink-night);
 }
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
 
 body {
   background: var(--ake-white);
@@ -126,18 +116,11 @@ body {
   color: transparent;
 }
 
-@media (pointer: fine) {
-  .has-cursor,
-  .has-cursor a,
-  .has-cursor button {
-    cursor: none;
-  }
-}
 
 /* ---------- compositor-only marquees (no JS per frame) ---------- */
 @keyframes ake-marquee {
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: translate(-50%, 0);
   }
 }
 .marquee {
@@ -156,22 +139,163 @@ body {
 /* slow drift used by decorative layers (replaces background-position loops) */
 @keyframes ake-drift {
   to {
-    transform: translate3d(-120px, -120px, 0);
+    transform: translate(-120px, -120px);
   }
 }
 @keyframes ake-sweep {
   0%,
   100% {
-    transform: translate3d(-33%, 0, 0);
+    transform: translate(-33%, 0);
   }
   50% {
-    transform: translate3d(0, 0, 0);
+    transform: translate(0, 0);
   }
 }
 @keyframes ake-spin {
   to {
     transform: rotate(360deg);
   }
+}
+@keyframes ake-tilt {
+  0%,
+  100% {
+    transform: rotate(45deg);
+  }
+  50% {
+    transform: rotate(135deg);
+  }
+}
+@keyframes ake-float {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(45deg);
+  }
+  50% {
+    transform: translate(0, -24px) rotate(60deg);
+  }
+}
+@keyframes ake-glow {
+  0%,
+  100% {
+    opacity: 0.12;
+  }
+  50% {
+    opacity: 0.26;
+  }
+}
+@keyframes ake-cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(200%);
+  }
+}
+/* rising "festival dust": a 200%-tall repeating layer slid up by half */
+@keyframes ake-dust {
+  to {
+    transform: translate(0, -50%);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll-driven parallax: pure CSS, run by the browser on the          */
+/* compositor with zero JavaScript per frame. Set the keyframe with     */
+/* animation-name (px-y / px-x / px-rot) and the range with --a / --b.  */
+/* Browsers without support simply show the resting layout.             */
+/* ------------------------------------------------------------------ */
+@keyframes px-y {
+  from {
+    transform: translate(0, var(--a));
+  }
+  to {
+    transform: translate(0, var(--b));
+  }
+}
+@keyframes px-x {
+  from {
+    transform: translate(var(--a), 0);
+  }
+  to {
+    transform: translate(var(--b), 0);
+  }
+}
+@keyframes px-rot {
+  from {
+    transform: rotate(var(--a));
+  }
+  to {
+    transform: rotate(var(--b));
+  }
+}
+@keyframes px-hero-title {
+  from {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, 60%) scale(0.82);
+    opacity: 0;
+  }
+}
+@keyframes px-scale-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@supports (animation-timeline: view()) {
+  .px {
+    animation-duration: auto;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  /* tied to the enclosing section (which sets view-timeline-name: --sec) */
+  .px-sec {
+    animation-timeline: --sec;
+    animation-range: cover 0% cover 100%;
+  }
+  /* hero: tied to the hero section leaving the top of the viewport */
+  .px-hero {
+    animation-timeline: --hero;
+    animation-range: exit 0% exit 100%;
+  }
+  /* gallery: tied to the pinned gallery section */
+  .px-gal {
+    animation-timeline: --gal;
+    animation-range: contain 0% contain 100%;
+  }
+  .page-progress {
+    animation: px-scale-x linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@supports not (animation-timeline: view()) {
+  .page-progress {
+    display: none;
+  }
+}
+
+/* gallery: horizontal slide driven by the section's native view timeline */
+@keyframes ake-gal-x {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(calc(100vw - 100%), 0);
+  }
+}
+.gal-track {
+  animation: ake-gal-x linear both;
+  animation-timeline: --gal;
+  animation-range: contain 0% contain 100%;
 }
 
 /* parallelogram + notch shapes from the editorial design */
@@ -213,6 +337,7 @@ body {
     display: none;
   }
   .marquee,
+  .anim,
   .anim-drift,
   .anim-sweep,
   .anim-spin {

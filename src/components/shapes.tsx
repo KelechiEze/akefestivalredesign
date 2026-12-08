@@ -3,8 +3,6 @@
 import {
   motion,
   motionValue,
-  useInView,
-  useScroll,
   useSpring,
   useTransform,
 } from "motion/react";
@@ -103,15 +101,11 @@ export function Cluster({
   play?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const live = useInView(ref, { margin: "100px" });
   const p = usePointer();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  });
-  const sy = useTransform(scrollYProgress, [0, 1], [scrollDepth, -scrollDepth]);
+  // scroll drift is pure CSS (px class): no JS while scrolling
+  // pointer drift: only changes while the mouse moves
   const tx = useTransform(p.x, (v) => v * depth * (mirror ? -1 : 1));
-  const ty = useTransform(() => p.y.get() * depth + sy.get());
+  const ty = useTransform(p.y, (v) => v * depth);
 
   // deterministic "random" spin per tile so SSR and client agree
   const spins = useMemo(
@@ -120,12 +114,20 @@ export function Cluster({
   );
 
   return (
-    <motion.div
+    <div
       ref={ref}
       aria-hidden
-      className={`pointer-events-none absolute ${className ?? ""}`}
-      style={{ x: tx, y: ty, ...style }}
+      className={`px pointer-events-none absolute ${className ?? ""}`}
+      style={
+        {
+          animationName: "px-y",
+          "--a": `${scrollDepth}px`,
+          "--b": `${-scrollDepth}px`,
+          ...style,
+        } as React.CSSProperties
+      }
     >
+      <motion.div className="h-full w-full" style={{ x: tx, y: ty }}>
       <svg
         viewBox={`0 0 ${cols * S} ${rows * S}`}
         className="h-full w-full overflow-visible"
@@ -144,30 +146,7 @@ export function Cluster({
             }}
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
           >
-            <motion.polygon
-              points={points(c, r, k)}
-              fill={color}
-              animate={
-                !live || !play
-                  ? { opacity: 1, scale: 1 }
-                  : i % 4 === 0
-                    ? { opacity: [1, 0.55, 1] }
-                    : i % 7 === 0
-                      ? { scale: [1, 0.86, 1] }
-                      : undefined
-              }
-              transition={
-                live && play
-                  ? {
-                      duration: 3 + (i % 5),
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                      delay: delay + 1.5 + (i % 6) * 0.4,
-                    }
-                  : { duration: 0.4 }
-              }
-              style={{ transformBox: "fill-box", transformOrigin: "center" }}
-            />
+            <polygon points={points(c, r, k)} fill={color} />
           </motion.g>
         ))}
         {diamonds.map((d, i) => {
@@ -188,14 +167,6 @@ export function Cluster({
               style={{ transformBox: "fill-box", transformOrigin: "center" }}
             >
               <motion.g
-                animate={live ? { rotate: [0, 90, 90, 180] } : undefined}
-                transition={{
-                  duration: 14,
-                  repeat: Infinity,
-                  ease: [0.7, 0, 0.3, 1],
-                  times: [0, 0.2, 0.5, 0.7],
-                  delay: delay + 3,
-                }}
                 style={{ transformBox: "fill-box", transformOrigin: "center" }}
               >
                 <polygon
@@ -213,7 +184,8 @@ export function Cluster({
           );
         })}
       </svg>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 }
 

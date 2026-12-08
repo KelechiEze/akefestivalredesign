@@ -5,7 +5,6 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
-  useScroll,
   useSpring,
   useTransform,
 } from "motion/react";
@@ -35,8 +34,8 @@ export function ThemeHeadline() {
             <ScrambleText text="NATIVE INTELLIGENCE" />{" "}
             <motion.span
               className="inline-block font-bold tracking-normal text-[#B53A2F]"
-              initial={{ scale: 0, rotate: -30 }}
-              whileInView={{ scale: 1, rotate: 0 }}
+              initial={{ transform: "rotate(-30deg) scale(0)" }}
+              whileInView={{ transform: "rotate(0deg) scale(1)" }}
               viewport={{ once: true }}
               transition={{ type: "spring", stiffness: 200, damping: 10, delay: 1.3 }}
             >
@@ -114,9 +113,9 @@ function NewsCarousel() {
           <AnimatePresence mode="wait">
             <motion.div
               key={i}
-              initial={{ opacity: 0, x: 40, filter: "blur(6px)" }}
-              animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, x: -40, filter: "blur(6px)" }}
+              initial={{ opacity: 0, transform: "translate(40px, 0px)" }}
+              animate={{ opacity: 1, transform: "translate(0px, 0px)" }}
+              exit={{ opacity: 0, transform: "translate(-40px, 0px)" }}
               transition={{ duration: 0.5, ease: EASE }}
             >
               <span className="font-display text-sm uppercase tracking-[0.3em] text-[#D68C37]">{n.tag}</span>
@@ -168,8 +167,6 @@ function SpotlightCard() {
   const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-12, 12]), { stiffness: 150, damping: 15 });
   const panelX = useSpring(useTransform(mx, [-0.5, 0.5], [-14, 14]), { stiffness: 120, damping: 14 });
   const panelY = useSpring(useTransform(my, [-0.5, 0.5], [-14, 14]), { stiffness: 120, damping: 14 });
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const imgY = useTransform(scrollYProgress, [0, 1], ["-8%", "8%"]);
 
   return (
     <Reveal y={60} delay={0.15}>
@@ -196,7 +193,7 @@ function SpotlightCard() {
           viewport={{ once: true }}
           transition={{ duration: 1.2, ease: [0.76, 0, 0.24, 1] }}
         >
-          <motion.div className="absolute inset-[-10%]" style={{ y: imgY }}>
+          <motion.div className="px absolute inset-[-10%]" style={{ animationName: "px-y", "--a": "-8%", "--b": "8%" } as React.CSSProperties}>
             <Image
               src="/images/DSC_2830.jpg"
               alt="A bookchat on stage at Aké Festival"

@@ -71,9 +71,9 @@ export function Overlay({
           />
           <motion.div
             className="relative w-full max-w-[1100px]"
-            initial={{ opacity: 0, y: 40, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
+            initial={{ opacity: 0, transform: "translate(0px, 40px) scale(0.96)" }}
+            animate={{ opacity: 1, transform: "translate(0px, 0px) scale(1)" }}
+            exit={{ opacity: 0, transform: "translate(0px, 20px) scale(0.98)" }}
             transition={{ duration: 0.6, ease: EASE, delay: 0.1 }}
           >
             {children}
@@ -82,9 +82,9 @@ export function Overlay({
             onClick={onClose}
             aria-label="Close"
             className="absolute right-5 top-5 flex h-12 w-12 items-center justify-center rounded-full bg-white text-[var(--ake-ink-night)] transition-colors hover:bg-[var(--ake-orange)] hover:text-white"
-            initial={{ scale: 0, rotate: -90 }}
-            animate={{ scale: 1, rotate: 0 }}
-            exit={{ scale: 0, rotate: 90 }}
+            initial={{ transform: "rotate(-90deg) scale(0)" }}
+            animate={{ transform: "rotate(0deg) scale(1)" }}
+            exit={{ transform: "rotate(90deg) scale(0)" }}
             transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.25 }}
           >
             <CloseIcon className="h-5 w-5" />

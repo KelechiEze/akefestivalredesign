@@ -4,10 +4,8 @@ import Image from "next/image";
 import {
   AnimatePresence,
   motion,
-  useMotionValueEvent,
-  useScroll,
 } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { festival, nav, socials, watchLive, type NavChild, type NavItem } from "@/lib/content";
 import { useApp } from "./providers";
 import { EASE } from "./motion-kit";
@@ -36,23 +34,39 @@ function useNavigate(close: () => void) {
 
 export function Nav() {
   const { ready } = useApp();
-  const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const [drop, setDrop] = useState<string | null>(null);
   const [mobileSub, setMobileSub] = useState<string | null>(null);
 
-  useMotionValueEvent(scrollY, "change", (v) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    const s = v > 60;
-    const h = v > 400 && v > prev && !open;
-    if (s !== solid) setSolid(s);
-    if (h !== hidden) {
-      setHidden(h);
-      if (h) setDrop(null);
-    }
-  });
+  // plain passive listener; React state changes only when solid/hidden flips
+  const openRef = useRef(open);
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+  useEffect(() => {
+    let prev = window.scrollY;
+    let wasSolid = prev > 60;
+    let wasHidden = false;
+    const onScroll = () => {
+      const v = window.scrollY;
+      const s = v > 60;
+      const h = v > 400 && v > prev && !openRef.current;
+      prev = v;
+      if (s !== wasSolid) {
+        wasSolid = s;
+        setSolid(s);
+      }
+      if (h !== wasHidden) {
+        wasHidden = h;
+        setHidden(h);
+        if (h) setDrop(null);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const go = useNavigate(() => {
     setOpen(false);
@@ -130,28 +144,28 @@ export function Nav() {
                   <AnimatePresence>
                     {n.children && drop === n.label && (
                       <motion.ul
-                        initial={{ opacity: 0, y: 10, clipPath: "inset(0 0 100% 0)" }}
-                        animate={{ opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)" }}
-                        exit={{ opacity: 0, y: 6, clipPath: "inset(0 0 100% 0)" }}
+                        initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)", transform: "translate(0px, 10px)" }}
+                        animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)", transform: "translate(0px, 0px)" }}
+                        exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)", transform: "translate(0px, 6px)" }}
                         transition={{ duration: 0.32, ease: EASE }}
-                        className="absolute left-0 top-full mt-2 w-60 overflow-hidden rounded-sm bg-[#1a1a1a] py-2 shadow-2xl"
+                        className="absolute left-0 top-full mt-2 w-60 overflow-hidden rounded-[4px] border-t-[3px] border-[#F0782F] bg-white py-2 shadow-[0_24px_50px_-20px_rgba(0,0,0,0.45)]"
                       >
                         {n.children.map((c, i) => {
                           const groupStart = c.group && n.children![i - 1]?.group !== c.group;
                           return (
                             <li key={c.label}>
                               {groupStart && (
-                                <span className="font-display block px-5 pb-0.5 pt-2 text-xs uppercase tracking-[0.3em] text-white/40">
+                                <span className="font-display block px-5 pb-0.5 pt-2 text-xs uppercase tracking-[0.3em] text-[#505050]/50">
                                   {c.group}
                                 </span>
                               )}
                               <motion.a
                                 href={c.href}
                                 onClick={(e) => go(e, c)}
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
+                                initial={{ opacity: 0, transform: "translate(-10px, 0px)" }}
+                                animate={{ opacity: 1, transform: "translate(0px, 0px)" }}
                                 transition={{ delay: 0.03 * i }}
-                                className={`font-display group/i flex w-full items-center gap-3 py-1.5 pr-5 text-left text-lg uppercase text-white/80 hover:text-white ${c.group ? "pl-8" : "pl-5"}`}
+                                className={`font-display group/i flex w-full items-center gap-3 py-1.5 pr-5 text-left text-lg uppercase text-[#505050] transition-colors hover:bg-[#F0782F]/8 hover:text-[#B53A2F] ${c.group ? "pl-8" : "pl-5"}`}
                               >
                                 <span
                                   className="h-2 w-2 shrink-0 rotate-45 transition-transform duration-300 group-hover/i:rotate-[225deg] group-hover/i:scale-150"
@@ -221,7 +235,6 @@ export function Nav() {
         {open && (
           <motion.div
             className="fixed inset-0 z-40 overflow-y-auto bg-[#1a1a1a] px-8 pb-12 pt-28 lg:hidden"
-            data-lenis-prevent
             initial={{ clipPath: "circle(0% at 92% 4%)" }}
             animate={{ clipPath: "circle(150% at 92% 4%)" }}
             exit={{ clipPath: "circle(0% at 92% 4%)" }}
@@ -231,8 +244,8 @@ export function Nav() {
               {nav.map((n, i) => (
                 <motion.li
                   key={n.label}
-                  initial={{ opacity: 0, x: -40 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, transform: "translate(-40px, 0px)" }}
+                  animate={{ opacity: 1, transform: "translate(0px, 0px)" }}
                   transition={{ delay: 0.25 + i * 0.06, ease: EASE, duration: 0.6 }}
                 >
                   {n.children ? (

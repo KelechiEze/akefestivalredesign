@@ -1,5 +1,5 @@
 import { Providers } from "@/components/providers";
-import { Cursor, Preloader, ScrollProgress } from "@/components/chrome";
+import { Preloader, ScrollProgress } from "@/components/chrome";
 import { Nav } from "@/components/nav";
 import { Hero } from "@/components/hero";
 import { Intro, PartnersRow, ThemeBlob, Ticker, WhatsOn } from "@/components/editorial";
@@ -12,7 +12,6 @@ export default function Home() {
   return (
     <Providers>
       <Preloader />
-      <Cursor />
       <ScrollProgress />
       <Nav />
       <main>

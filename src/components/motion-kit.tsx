@@ -31,8 +31,9 @@ export function Reveal({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y, x }}
-      whileInView={{ opacity: 1, y: 0, x: 0 }}
+      // a single transform string runs as a hardware-accelerated WAAPI animation
+      initial={{ opacity: 0, transform: `translate(${x}px, ${y}px)` }}
+      whileInView={{ opacity: 1, transform: "translate(0px, 0px)" }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.9, delay, ease: EASE }}
       {...rest}
@@ -73,8 +74,8 @@ export function SplitChars({
         >
           <motion.span
             className={`inline-block ${charClassName ?? ""}`}
-            initial={{ y: "110%", rotate: 8 }}
-            animate={on ? { y: "0%", rotate: 0 } : undefined}
+            initial={{ transform: "translate(0, 110%) rotate(8deg)" }}
+            animate={on ? { transform: "translate(0, 0%) rotate(0deg)" } : undefined}
             transition={{ duration: 0.8, delay: delay + i * stagger, ease: EASE }}
           >
             {c === " " ? " " : c}
@@ -270,8 +271,8 @@ export function MaskLines({
         >
           <motion.span
             className={`block ${lineClassName ?? ""}`}
-            initial={{ y: "105%" }}
-            animate={on ? { y: "0%" } : undefined}
+            initial={{ transform: "translate(0, 105%)" }}
+            animate={on ? { transform: "translate(0, 0%)" } : undefined}
             transition={{ duration: 1, delay: delay + i * stagger, ease: EASE }}
           >
             {l}

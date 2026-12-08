@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { motion } from "motion/react";
 import { festival } from "@/lib/content";
 import { Cluster, HERO_LEFT, HERO_RIGHT } from "./shapes";
 import { Particles } from "./chrome";
@@ -11,24 +10,22 @@ import { useApp } from "./providers";
 
 export function Hero() {
   const { ready, scrollTo } = useApp();
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
-  const figY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
-  const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "60%"]);
-  const titleScale = useTransform(scrollYProgress, [0, 1], [1, 0.82]);
-  const titleOp = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  // Parallax is pure CSS (px / px-hero classes): the hero section names a view
+  // timeline (--hero) and its layers animate against it — no JS while scrolling.
   const d = 0.25; // base delay after preloader
 
   return (
     <section
       id="top"
-      ref={ref}
       className="relative isolate z-10 min-h-[760px] h-[100svh] bg-[var(--ake-ink-night)] text-white"
+      style={{ viewTimelineName: "--hero" } as React.CSSProperties}
     >
       {/* ---------- background crowd photo (b/w, Ken Burns + parallax) ---------- */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        <motion.div className="absolute inset-0" style={{ y: bgY }}>
+        <div
+          className="px px-hero absolute inset-0"
+          style={{ animationName: "px-y", "--a": "0%", "--b": "25%" } as React.CSSProperties}
+        >
           <motion.div
             className="absolute inset-[-6%]"
             initial={{ scale: 1.25 }}
@@ -44,50 +41,42 @@ export function Hero() {
               className="duo-ink object-cover"
             />
           </motion.div>
-        </motion.div>
+        </div>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,transparent_0%,rgba(20,20,20,0.55)_55%,rgba(20,20,20,0.92)_100%)]" />
-        <motion.div
-          className="absolute inset-0 mix-blend-soft-light"
-          animate={{ opacity: [0.35, 0.6, 0.35] }}
-          transition={{ duration: 6, repeat: Infinity }}
-          style={{ background: "radial-gradient(circle at 70% 20%, #F0782F 0%, transparent 45%)" }}
+        {/* warm glow: CSS opacity pulse (compositor-only) */}
+        <div
+          className="anim absolute inset-0"
+          style={{
+            background: "radial-gradient(circle at 70% 20%, #F0782F 0%, transparent 45%)",
+            animation: "ake-glow 6s ease-in-out infinite",
+          }}
         />
         <Particles className="absolute inset-0 h-full w-full" />
       </div>
 
       {/* ---------- duotone figure (Soyinka & Gurnah) ---------- */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
+      <div
+        className="px px-hero absolute bottom-0 left-0 h-[88%] w-[52%] max-w-[720px] min-w-[320px]"
+        style={{ animationName: "px-y", "--a": "0%", "--b": "12%" } as React.CSSProperties}
+      >
       <motion.div
-        className="absolute bottom-0 left-0 h-[88%] w-[52%] max-w-[720px] min-w-[320px]"
-        style={{
-          y: figY,
-          WebkitMaskImage:
-            "linear-gradient(to right, #000 45%, transparent 92%), linear-gradient(to bottom, transparent 0%, #000 30%)",
-          WebkitMaskComposite: "source-in",
-          maskImage:
-            "linear-gradient(to right, #000 45%, transparent 92%), linear-gradient(to bottom, transparent 0%, #000 30%)",
-          maskComposite: "intersect",
-        }}
-        initial={{ opacity: 0, x: -80 }}
-        animate={ready ? { opacity: 1, x: 0 } : undefined}
+        className="absolute inset-0"
+        initial={{ opacity: 0, transform: "translate(-80px, 0)" }}
+        animate={ready ? { opacity: 1, transform: "translate(0px, 0)" } : undefined}
         transition={{ duration: 1.6, ease: EASE, delay: d + 0.2 }}
       >
+        {/* duotone + edge fades are baked into the file: one plain image layer, no masks or blends */}
         <Image
-          src="/images/wol_abdd.png"
+          src="/images/wol_abdd-duo.webp"
           alt="Wole Soyinka and Abdulrazak Gurnah at Aké Festival"
           fill
-          sizes="50vw"
-          className="object-cover object-[30%_20%] grayscale contrast-125"
-        />
-        <div
-          className="absolute inset-0 mix-blend-color"
-          style={{ background: "linear-gradient(100deg,#B53A2F 0%,#B53A2F 35%,transparent 75%)" }}
-        />
-        <div
-          className="absolute inset-0 mix-blend-multiply opacity-60"
-          style={{ background: "linear-gradient(100deg,#B53A2F 0%,transparent 60%)" }}
+          preload
+          sizes="(min-width:1385px) 720px, 52vw"
+          className="object-contain object-left-bottom"
         />
       </motion.div>
+      </div>
       </div>
 
       {/* ---------- geometric clusters ---------- */}
@@ -111,9 +100,9 @@ export function Hero() {
       />
 
       {/* ---------- centre lock-up ---------- */}
-      <motion.div
-        style={{ y: titleY, scale: titleScale, opacity: titleOp }}
-        className="relative z-20 flex h-full flex-col items-center justify-center px-6 pt-20 text-center"
+      <div
+        style={{ animationName: "px-hero-title" }}
+        className="px px-hero relative z-20 flex h-full flex-col items-center justify-center px-6 pt-20 text-center"
       >
         <motion.p
           initial={{ opacity: 0, letterSpacing: "1em" }}
@@ -195,7 +184,7 @@ export function Hero() {
             {festival.city.toUpperCase()}
           </div>
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* scroll cue */}
       <motion.button
@@ -208,10 +197,9 @@ export function Hero() {
       >
         <span className="font-display text-xs tracking-[0.4em]">SCROLL</span>
         <span className="relative h-12 w-[2px] overflow-hidden bg-white/20">
-          <motion.span
-            className="absolute inset-x-0 top-0 h-1/2 bg-[#F0782F]"
-            animate={{ y: ["-100%", "200%"] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          <span
+            className="anim absolute inset-x-0 top-0 h-1/2 bg-[#F0782F]"
+            style={{ animation: "ake-cue 1.6s ease-in-out infinite" }}
           />
         </span>
       </motion.button>
