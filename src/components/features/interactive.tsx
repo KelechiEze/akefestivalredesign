@@ -4,9 +4,9 @@
   Interactive pieces of the wireframe. Forms are not connected to any service
   yet: they confirm on screen and send nothing (see the build spec's Forms table).
 */
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { at, photos, books, goodToKnow, issueColors, LONDON_DATE, newsFilters, posts, reviewIssues, routes, sec } from "@/lib/site";
+import { at, photos, goodToKnow, issueColors, LONDON_DATE, newsFilters, posts, reviewIssues, routes, sec } from "@/lib/site";
 import { PostRow } from "@/components/features/post";
 import { Accordion, Photo } from "@/components/ui/wire";
 
@@ -21,70 +21,6 @@ export function Tabs({ labels, style }: { labels: React.ReactNode[]; style?: Rea
         </button>
       ))}
     </div>
-  );
-}
-
-/* ---------- festival books shelf ---------- */
-export function BookShelf() {
-  const [f, setF] = useState<"all" | "lagos" | "london">("all");
-  const shelf = useRef<HTMLDivElement>(null);
-  const list = books.filter((b) => f === "all" || b.f === f);
-  const scroll = (left: number) => shelf.current?.scrollBy({ left, behavior: "smooth" });
-  return (
-    <>
-      <div className="sechead">
-        <h2>Festival books</h2>
-        <div className="tabs" role="group" aria-label="Filter books">
-          {(["all", "lagos", "london"] as const).map((k) => (
-            <button key={k} type="button" aria-pressed={f === k} onClick={() => setF(k)}>
-              {k === "all" ? "All" : k === "lagos" ? "Lagos" : "London"}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div
-        ref={shelf}
-        className="shelf"
-        tabIndex={0}
-        aria-label="Festival books"
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight") shelf.current?.scrollBy({ left: 200 });
-          if (e.key === "ArrowLeft") shelf.current?.scrollBy({ left: -200 });
-        }}
-      >
-        {f === "london" ? (
-          <div className="empty">London festival books appear here as guests confirm.</div>
-        ) : (
-          list.map((b) => (
-            <div className="book" key={b.t}>
-              <div className="cover" style={{ background: b.c }}>
-                <small>Aké books</small>
-                <b>{b.t}</b>
-                <small>{b.a}</small>
-              </div>
-              <p>
-                <em>{b.t}</em>
-                <br />
-                <span className="muted">{b.a}</span>
-              </p>
-            </div>
-          ))
-        )}
-      </div>
-      <div className="sechead" style={{ margin: "10px 0 0" }}>
-        <p className="small muted" style={{ margin: 0 }}>
-          Sample shelf to show the layout. The real list comes from the festival books, each linking to where it is on sale.
-        </p>
-        <div className="shelfnav">
-          <button type="button" aria-label="Previous books" onClick={() => scroll(-400)}>
-            ‹
-          </button>
-          <button type="button" aria-label="Next books" onClick={() => scroll(400)}>
-            ›
-          </button>
-        </div>
-      </div>
-    </>
   );
 }
 

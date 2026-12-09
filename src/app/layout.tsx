@@ -1,21 +1,19 @@
 import type { Metadata } from "next";
-import { Lato, Teko, Archivo_Black } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Providers } from "@/components/layout/providers";
 import { Preloader } from "@/components/layout/preloader";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Footer } from "@/components/layout/footer";
 import "./globals.css";
 
-// The site face (the logo's own typeface), as in the wireframe.
-const lato = Lato({
-  variable: "--font-lato",
-  subsets: ["latin"],
-  weight: ["400", "700", "900"],
+// The site face: Inter, variable, with its optical-size axis. globals.css pins
+// opsz to 32, which is Inter Display.
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin", "latin-ext"],
   style: ["normal", "italic"],
+  axes: ["opsz"],
 });
-// Used only by the preloader.
-const teko = Teko({ variable: "--font-teko", subsets: ["latin"], weight: "400" });
-const archivo = Archivo_Black({ variable: "--font-archivo", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   title: {
@@ -28,7 +26,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${lato.variable} ${teko.variable} ${archivo.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={inter.variable}>
       <body>
         <Providers>
           <Preloader />

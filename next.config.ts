@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return legacy.map(([source, destination]) => ({ source, destination, permanent: true }));
   },
+  // covers are shown large and in 3D, so they get a higher quality than photos
+  images: { qualities: [75, 92] },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

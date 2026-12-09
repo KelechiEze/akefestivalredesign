@@ -55,3 +55,56 @@ export function Icon({ name }: { name: IconName }) {
     </svg>
   );
 }
+
+/* ---------- social icons (stroke style, 24px grid, currentColor) ---------- */
+export type SocialName = "Instagram" | "X" | "Facebook" | "YouTube" | "Newsletter";
+
+export function SocialIcon({ name, size = 18 }: { name: SocialName | string; size?: number }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.8,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  switch (name) {
+    case "Instagram":
+      return (
+        <svg {...common}>
+          <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+          <circle cx="12" cy="12" r="4" />
+          <circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" stroke="none" />
+        </svg>
+      );
+    case "X":
+      return (
+        <svg {...common}>
+          <path d="M4.5 4.5 19.5 19.5M19.5 4.5 4.5 19.5" />
+        </svg>
+      );
+    case "Facebook":
+      return (
+        <svg {...common}>
+          <path d="M14.5 8.5h2.5V5h-2.5A3.5 3.5 0 0 0 11 8.5V11H8.5v3.5H11V21h3.5v-6.5H17l.5-3.5h-3V9a.5.5 0 0 1 .5-.5Z" />
+        </svg>
+      );
+    case "YouTube":
+      return (
+        <svg {...common}>
+          <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
+          <path d="m10.5 9.5 4 2.5-4 2.5Z" fill="currentColor" />
+        </svg>
+      );
+    default:
+      return (
+        <svg {...common}>
+          <rect x="3" y="5.5" width="18" height="13" rx="2.5" />
+          <path d="m3.5 7 8.5 6 8.5-6" />
+        </svg>
+      );
+  }
+}
