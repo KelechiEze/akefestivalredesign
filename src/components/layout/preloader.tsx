@@ -5,8 +5,7 @@
 
   Loading fills in three stages: the wide brown base ring drops in and draws
   itself, then the tilted red ring settles on it, then the small orange ring
-  on top, each stroke drawing round as its share of the progress runs, with a
-  soft shadow growing beneath the stack. "AKÉ" rises in letter by letter and
+  on top, each stroke drawing round as its share of the progress runs. "AKÉ" rises in letter by letter and
   "Arts & Book Festival" opens up beneath it; a counter runs to 100 in the
   bottom corner. When the stack is complete it settles with a small balancing
   wobble, holds, and at three and a half seconds the content lifts while the warm sheet
@@ -61,9 +60,6 @@ export function Preloader() {
     };
   }, [progress, tilt, setReady]);
 
-  const shadowScale = useTransform(progress, [0, 100], [0.2, 1]);
-  const shadowOpacity = useTransform(progress, [0, 30, 100], [0, 0.18, 0.28]);
-
   return (
     <AnimatePresence>
       {!done && (
@@ -99,14 +95,6 @@ export function Preloader() {
 
             <div className="pre-center">
               <motion.svg className="pre-rings" viewBox="0 0 220 200" aria-hidden="true" style={{ rotate: tilt }}>
-                <motion.ellipse
-                  cx="110"
-                  cy="186"
-                  rx="86"
-                  ry="7"
-                  fill="#1d1515"
-                  style={{ scaleX: shadowScale, opacity: shadowOpacity, transformOrigin: "110px 186px" }}
-                />
                 {RINGS.map((r, i) => (
                   <Ring key={i} i={i} r={r} progress={progress} />
                 ))}

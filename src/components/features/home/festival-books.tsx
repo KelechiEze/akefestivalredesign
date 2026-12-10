@@ -375,13 +375,6 @@ function Slot({
       }}
       exit="gone"
     >
-      <motion.div
-        className={`fb-floor${on ? " on" : ""}`}
-        aria-hidden="true"
-        initial={false}
-        animate={{ width: on ? D.cw * 0.96 : D.sw * 1.15, opacity: !on && hover ? 0.4 : 1 }}
-        transition={slide}
-      />
       {shown && (
         <button
           type="button"

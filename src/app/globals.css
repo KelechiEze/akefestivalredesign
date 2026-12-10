@@ -251,7 +251,7 @@ em {
   backdrop-filter: saturate(1.6) blur(18px);
   -webkit-backdrop-filter: saturate(1.6) blur(18px);
   border: 1px solid rgba(96, 16, 15, 0.08);
-  box-shadow: 0 1px 2px rgba(40, 10, 10, 0.04);
+  box-shadow: none;
   transition:
     min-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.35s,
@@ -260,9 +260,7 @@ em {
 .bar.scrolled .shell {
   min-height: 62px;
   background: #fff;
-  box-shadow:
-    0 1px 2px rgba(40, 10, 10, 0.05),
-    0 14px 40px -12px rgba(40, 10, 10, 0.22);
+  box-shadow: none;
 }
 .logo {
   flex: none;
@@ -398,10 +396,7 @@ nav.main .drop .dpanel {
     radial-gradient(80% 60% at 100% 0%, rgba(243, 138, 50, 0.2), transparent 60%),
     radial-gradient(70% 70% at 0% 100%, rgba(173, 31, 31, 0.35), transparent 65%),
     linear-gradient(155deg, #3a120e 0%, #1c0b09 55%, #100605 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 40px 80px -30px rgba(20, 5, 4, 0.65),
-    0 12px 24px -12px rgba(20, 5, 4, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   color: #fff;
 }
 nav.main .drop ul {
@@ -788,7 +783,7 @@ nav.main .col li a:focus-visible .arr {
 }
 .cta:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 26px -10px rgba(173, 31, 31, 0.8);
+  box-shadow: none;
 }
 .navldn .arr,
 .cta .arr {
@@ -875,10 +870,7 @@ html.navlock {
   backdrop-filter: blur(30px) saturate(1.8);
   -webkit-backdrop-filter: blur(30px) saturate(1.8);
   border: 1px solid rgba(255, 255, 255, 0.7);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.8) inset,
-    0 30px 80px -20px rgba(40, 10, 10, 0.45),
-    0 8px 24px -12px rgba(40, 10, 10, 0.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
   font-size: 15px;
 }
 .mobscroll {
@@ -906,7 +898,7 @@ html.navlock {
 .mobgroup {
   border-radius: 5px;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(40, 10, 10, 0.05), 0 0 0 1px rgba(29, 21, 21, 0.04);
+  box-shadow: 0 0 0 1px rgba(29, 21, 21, 0.04);
   overflow: hidden;
 }
 .mobgroup > li + li {
@@ -1014,7 +1006,7 @@ li.london .mobsubs a:hover {
   background: linear-gradient(135deg, var(--blue), var(--navy));
   color: #fff;
   text-decoration: none;
-  box-shadow: 0 14px 30px -16px rgba(10, 34, 157, 0.8);
+  box-shadow: none;
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mobfeature:active {
@@ -1074,7 +1066,7 @@ li.london .mobsubs a:hover {
   gap: 9px;
   padding: 0 14px;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(40, 10, 10, 0.05), 0 0 0 1px rgba(29, 21, 21, 0.06);
+  box-shadow: 0 0 0 1px rgba(29, 21, 21, 0.06);
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;
@@ -1124,7 +1116,7 @@ li.london .mobsubs a:hover {
   border-radius: 50%;
   background: var(--soc);
   color: #fff;
-  box-shadow: 0 6px 14px -8px var(--soc);
+  box-shadow: none;
 }
 .soc svg {
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1132,7 +1124,7 @@ li.london .mobsubs a:hover {
 .soc:hover,
 .soc:focus-visible {
   transform: translateY(-2px);
-  box-shadow: 0 10px 18px -8px var(--fill);
+  box-shadow: none;
 }
 .soc:hover svg,
 .soc:focus-visible svg {
@@ -1365,9 +1357,7 @@ li.london .mobsubs a:hover {
 .lv-crisp {
   position: relative;
   display: block;
-  text-shadow:
-    0 0 18px color-mix(in srgb, var(--e1) 45%, transparent),
-    0 0 42px color-mix(in srgb, var(--e2) 30%, transparent);
+  text-shadow: none;
 }
 .lv-echo {
   position: absolute;
@@ -1499,7 +1489,7 @@ li.london .mobsubs a:hover {
   color: var(--ink);
 }
 .lv-btn.solid:hover {
-  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.6);
+  box-shadow: none;
 }
 .lv-btn.glass {
   --fill: #fff;
@@ -1717,7 +1707,7 @@ li.london .mobsubs a:hover {
   background: #fff;
   transform-origin: 50% 0%;
   will-change: transform;
-  box-shadow: 0 18px 30px -18px rgba(96, 16, 15, 0.18);
+  box-shadow: none;
 }
 .ni-shutters span:first-child {
   margin-left: 0;
@@ -1898,7 +1888,7 @@ li.london .mobsubs a:hover {
 .ni-art {
   width: min(560px, 82vw);
   background: #fff;
-  box-shadow: 0 30px 60px -30px rgba(96, 16, 15, 0.35);
+  box-shadow: none;
 }
 .ni-art-img {
   position: absolute;
@@ -1951,7 +1941,7 @@ li.london .mobsubs a:hover {
 }
 .ni-pillar:hover {
   transform: translateY(-10px);
-  box-shadow: 0 34px 60px -28px var(--bg);
+  box-shadow: none;
 }
 .ni-pillar:hover::before {
   transform: scale(1);
@@ -2644,7 +2634,7 @@ legend {
   padding: 28px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 18px 40px rgba(10, 34, 157, 0.25);
+  box-shadow: none;
 }
 .ticket .d {
   font-size: clamp(64px, 9vw, 112px);
@@ -2974,9 +2964,7 @@ details p {
   padding: clamp(20px, 2.4vw, 30px);
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.06);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 40px 80px -50px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 .ft-fields {
   display: grid;
@@ -3539,9 +3527,7 @@ a.video:hover .play {
   padding: 4px;
   border-radius: 999px;
   background: #fff;
-  box-shadow:
-    0 0 0 1px rgba(96, 16, 15, 0.08),
-    0 10px 30px -16px rgba(96, 16, 15, 0.25);
+  box-shadow: 0 0 0 1px rgba(96, 16, 15, 0.08);
 }
 .fb-tabs button {
   position: relative;
@@ -3600,10 +3586,7 @@ a.video:hover .play {
   background:
     radial-gradient(70% 60% at 50% 22%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
     linear-gradient(180deg, #f6eee8 0%, #efe4dc 62%, #e9ddd4 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 0 0 1px rgba(96, 16, 15, 0.06),
-    0 40px 80px -50px rgba(96, 16, 15, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(96, 16, 15, 0.06);
 }
 /* a soft beam from above onto the open book */
 .fb-light {
@@ -3668,22 +3651,6 @@ a.video:hover .play {
   outline: 2px solid var(--red);
   outline-offset: 6px;
   border-radius: 5px;
-}
-.fb-floor {
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  height: 14px;
-  translate: -50% 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(50, 18, 12, 0.4), transparent);
-  filter: blur(4px);
-  pointer-events: none;
-}
-.fb-floor.on {
-  bottom: -10px;
-  height: 22px;
-  filter: blur(7px);
 }
 .fb-box {
   position: absolute;
@@ -3776,9 +3743,7 @@ a.video:hover .play {
   flex-direction: column;
   align-items: center;
   border-radius: 3px;
-  box-shadow:
-    inset 2px 0 0 rgba(255, 255, 255, 0.18),
-    inset -4px 0 8px rgba(0, 0, 0, 0.2);
+  box-shadow: inset 2px 0 0 rgba(255, 255, 255, 0.18);
 }
 /* a little of the cover art at the head of the spine */
 .fb-art {
@@ -3845,7 +3810,7 @@ a.video:hover .play {
   border-radius: 5px;
   background: var(--ink);
   color: #fff;
-  box-shadow: 0 40px 80px -50px rgba(29, 21, 21, 0.6);
+  box-shadow: none;
 }
 .fb-index {
   display: flex;
@@ -4096,9 +4061,7 @@ a.video:hover .play {
   border-radius: 3px 5px 5px 3px;
   overflow: hidden;
   background: #eee;
-  box-shadow:
-    0 50px 90px -40px rgba(40, 10, 8, 0.55),
-    0 18px 30px -18px rgba(40, 10, 8, 0.35);
+  box-shadow: none;
 }
 .fb-sheet-cover img {
   object-fit: cover;
@@ -4376,9 +4339,7 @@ a.video:hover .play {
   text-align: left;
   cursor: none;
   isolation: isolate;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 50px 100px -50px rgba(0, 0, 0, 0.8);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .wn-player:focus-visible {
   outline: 2px solid var(--orange);
@@ -4425,9 +4386,7 @@ a.video:hover .play {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #fff;
-  box-shadow:
-    0 0 0 10px rgba(243, 138, 50, 0.18),
-    0 20px 40px -10px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 10px rgba(243, 138, 50, 0.18);
   pointer-events: none;
   transition: scale 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -4608,7 +4567,7 @@ a.video:hover .play {
   overflow: hidden;
   border-radius: 5px;
   background: #000;
-  box-shadow: 0 60px 120px -40px rgba(0, 0, 0, 0.9);
+  box-shadow: none;
 }
 .wn-lb-frame iframe {
   display: block;
@@ -4829,7 +4788,7 @@ a.video:hover .play {
   overflow: hidden;
   border-radius: 5px;
   background: #222;
-  box-shadow: 0 40px 80px -30px rgba(0, 0, 0, 0.9);
+  box-shadow: none;
 }
 .wn-floatin img {
   object-fit: cover;
@@ -5030,7 +4989,7 @@ a.video:hover .play {
   overflow: hidden;
   border-radius: 5px;
   background: #f1ece8;
-  box-shadow: 0 1px 2px rgba(29, 21, 21, 0.06);
+  box-shadow: none;
   transition:
     transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1),
@@ -5072,7 +5031,7 @@ a.video:hover .play {
   }
   .gw:not(.held) .gw-tile:hover .gw-img {
     transform: scale(1.06);
-    box-shadow: 0 30px 60px -28px rgba(29, 21, 21, 0.55);
+    box-shadow: none;
   }
   .gw:not(.held) .gw-tile:hover .gw-img img {
     transform: scale(1.08);
@@ -5158,9 +5117,7 @@ a.video:hover .play {
   padding: 7px 14px;
   border-radius: 999px;
   background: #fff;
-  box-shadow:
-    inset 0 0 0 1px rgba(29, 21, 21, 0.1),
-    0 6px 18px -10px rgba(29, 21, 21, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(29, 21, 21, 0.1);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -5655,9 +5612,7 @@ a.video:hover .play {
 }
 .pm-logo:hover {
   background: #fff;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--brand) 22%, transparent),
-    0 26px 50px -30px color-mix(in srgb, var(--brand) 80%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 22%, transparent);
   transform: translateY(-5px);
 }
 .pm-logo:hover::before {
@@ -5793,9 +5748,7 @@ a.video:hover .play {
   padding: 7px 14px;
   border-radius: 999px;
   background: #fff;
-  box-shadow:
-    inset 0 0 0 1px rgba(29, 21, 21, 0.1),
-    0 6px 18px -10px rgba(29, 21, 21, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(29, 21, 21, 0.1);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -6055,7 +6008,7 @@ a.video:hover .play {
   overflow: hidden;
   border-radius: 5px;
   background: #f3eee9;
-  box-shadow: 0 60px 100px -50px rgba(96, 16, 15, 0.55);
+  box-shadow: none;
   transform-style: preserve-3d;
 }
 .lg-art img {
@@ -6484,7 +6437,7 @@ a.video:hover .play {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 5px;
-  box-shadow: 0 30px 60px -24px rgba(29, 21, 21, 0.55);
+  box-shadow: none;
 }
 .lg-gfloat-img img {
   object-fit: cover;
@@ -6634,9 +6587,7 @@ a.video:hover .play {
 .lg-oncard:hover,
 .lg-oncard:focus-visible {
   transform: translateY(-6px);
-  box-shadow:
-    inset 0 0 0 1px rgba(243, 138, 50, 0.5),
-    0 40px 70px -40px rgba(0, 0, 0, 0.9);
+  box-shadow: inset 0 0 0 1px rgba(243, 138, 50, 0.5);
 }
 .lg-oncard:hover .lg-onphoto,
 .lg-oncard:focus-visible .lg-onphoto {
@@ -6692,9 +6643,7 @@ a.video:hover .play {
   padding: clamp(24px, 2.6vw, 36px);
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-    0 40px 80px -50px rgba(0, 0, 0, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   scroll-margin-top: 120px;
@@ -6800,7 +6749,7 @@ a.video:hover .play {
 .lg-invcard:focus-visible {
   color: #fff;
   transform: translateY(-6px);
-  box-shadow: 0 40px 70px -40px rgba(96, 16, 15, 0.8);
+  box-shadow: none;
 }
 .lg-invcard:hover::after,
 .lg-invcard:focus-visible::after {
@@ -6830,7 +6779,7 @@ a.video:hover .play {
   border-radius: 5px;
   background: #fff;
   color: var(--red);
-  box-shadow: 0 10px 24px -14px rgba(96, 16, 15, 0.5);
+  box-shadow: none;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .lg-invcard:hover .lg-inv-ic {
@@ -6952,9 +6901,7 @@ a.video:hover .play {
   background: rgba(22, 11, 10, 0.78);
   backdrop-filter: blur(16px) saturate(1.4);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 24px 50px -20px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 }
 .lg-dock ul {
   flex: 1 1 auto;

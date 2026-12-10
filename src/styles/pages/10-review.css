@@ -11,10 +11,7 @@
   padding: 9% 9% 10%;
   overflow: hidden;
   border-radius: 5px 5px 5px 5px;
-  box-shadow:
-    inset 8px 0 0 rgba(0, 0, 0, 0.18),
-    inset 9px 0 0 rgba(255, 255, 255, 0.12),
-    0 40px 70px -32px rgba(0, 0, 0, 0.75);
+  box-shadow: inset 8px 0 0 rgba(0, 0, 0, 0.18), inset 9px 0 0 rgba(255, 255, 255, 0.12);
   isolation: isolate;
 }
 .rv-cover small {
@@ -163,10 +160,7 @@
   transform: translateY(-12px) rotateX(7deg) rotateZ(-1.5deg);
 }
 .rv-card:hover .rv-card-cover .rv-cover {
-  box-shadow:
-    inset 8px 0 0 rgba(0, 0, 0, 0.18),
-    inset 9px 0 0 rgba(255, 255, 255, 0.12),
-    0 50px 70px -30px rgba(96, 16, 15, 0.6);
+  box-shadow: inset 8px 0 0 rgba(0, 0, 0, 0.18), inset 9px 0 0 rgba(255, 255, 255, 0.12);
 }
 .rv-card:hover .rv-sheen {
   transform: translateX(130%);
@@ -227,6 +221,8 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: clamp(28px, 4vw, 64px);
   align-items: start;
+  /* keep the order clear of the marquee that closes the section */
+  margin-bottom: clamp(40px, 5vw, 72px);
 }
 .rv-step {
   display: flex;
@@ -300,9 +296,7 @@
   width: 30px;
   aspect-ratio: 2 / 3;
   border-radius: 2px 4px 4px 2px;
-  box-shadow:
-    inset 3px 0 0 rgba(0, 0, 0, 0.2),
-    0 8px 16px -8px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 3px 0 0 rgba(0, 0, 0, 0.2);
 }
 .rv-li-t b {
   display: block;
@@ -372,8 +366,117 @@
 .rv-slip .rv-step {
   margin-bottom: 2px;
 }
-.rv-addr {
+/* the stepped details: progress, sliding panes, back / next */
+.rv-prog-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+.rv-prog-row b {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.rv-prog {
+  display: flex;
+  gap: 6px;
+  margin: -6px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.rv-prog li {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rv-prog li.on {
+  background: var(--orange);
+}
+/* room for focus rings inside the clipped stage */
+.rv-stage {
+  margin: -6px;
+  padding: 6px;
   overflow: hidden;
+}
+.rv-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rv-pane .ft-field textarea {
+  width: 100%;
+}
+.rv-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.rv-nav:empty {
+  display: none;
+}
+.rv-prev {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.rv-prev:hover {
+  color: #fff;
+}
+.rv-prev:focus-visible,
+.rv-sum button:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+.rv-sum {
+  margin: 0;
+}
+.rv-sum div {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.rv-sum dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.6);
+}
+.rv-sum dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  font-size: 15px;
+}
+.rv-sum button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--orange);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 .rv-receipt {
   padding: 16px 18px;

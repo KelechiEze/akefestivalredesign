@@ -103,11 +103,11 @@ export function Eyebrow({ children, dark }: { children: React.ReactNode; dark?: 
   );
 }
 
-export function Arrow({ out, up }: { out?: boolean; up?: boolean }) {
+export function Arrow({ out, up, back }: { out?: boolean; up?: boolean; back?: boolean }) {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
       <path
-        d={out ? "M3 11 11 3M5 3h6v6" : up ? "M7 13V2M3 6l4-4 4 4" : "M1 7h11M8 3l4 4-4 4"}
+        d={out ? "M3 11 11 3M5 3h6v6" : up ? "M7 13V2M3 6l4-4 4 4" : back ? "M13 7H2M6 3 2 7l4 4" : "M1 7h11M8 3l4 4-4 4"}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.6"
