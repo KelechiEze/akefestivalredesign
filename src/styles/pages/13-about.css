@@ -287,8 +287,7 @@
 }
 @media (max-width: 760px) {
   .ab-line ol,
-  .ab-cols,
-  .ab-points {
+  .ab-cols {
     grid-template-columns: 1fr;
   }
   .ab-rail {

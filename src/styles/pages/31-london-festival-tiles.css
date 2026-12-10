@@ -286,11 +286,32 @@
   }
 }
 @media (max-width: 560px) {
+  /* two to a row on phones, so the four parts of the day fit on a screen */
   .ld-tiles {
-    grid-template-columns: 1fr;
+    gap: 14px;
   }
   .ld-tile-img {
-    aspect-ratio: 16 / 11;
+    aspect-ratio: 1;
+    border-radius: 5px;
+  }
+  .ld-tile-ic {
+    left: 10px;
+    bottom: 10px;
+    width: 40px;
+    height: 40px;
+  }
+  .ld-tile-ic svg {
+    width: 20px;
+    height: 20px;
+  }
+  .ld-tile-n {
+    margin-top: 12px;
+  }
+  .ld-tile-t {
+    font-size: 18px;
+  }
+  .ld-tile-b {
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

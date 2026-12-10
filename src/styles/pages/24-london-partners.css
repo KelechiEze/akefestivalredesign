@@ -163,7 +163,14 @@
 }
 @media (max-width: 560px) {
   .lp-grid {
-    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .lp-tier {
+    min-height: 0;
+    padding: 20px 18px;
+  }
+  .lp-tier h3 {
+    margin-top: 28px;
   }
 }
 .lp-num {

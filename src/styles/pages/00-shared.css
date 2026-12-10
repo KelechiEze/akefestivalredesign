@@ -67,7 +67,7 @@
 .pg-hero-grid {
   position: relative;
   z-index: 2;
-  width: min(1360px, 100%);
+  width: min(var(--wrap), 100%);
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -99,7 +99,7 @@
   margin-top: 0.22em;
   max-width: 20ch;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(26px, 3.4vw, 54px);
+  font-size: clamp(24px, 2.8vw, 44px);
   font-style: italic;
   font-weight: 400;
   line-height: 1.05;
@@ -122,7 +122,7 @@
   right: auto;
   bottom: auto;
   z-index: 2;
-  width: min(1360px, 100%);
+  width: min(var(--wrap), 100%);
   margin: clamp(28px, 5vh, 56px) auto 0;
 }
 .pg-hero.compact {

@@ -89,6 +89,11 @@
 .nw-vid {
   color: var(--ink);
 }
+/* a tighter list than the home page's, so the stories sit on about a screen */
+.nw-rows .wn-row {
+  padding-top: clamp(12px, 1.4vw, 18px);
+  padding-bottom: clamp(12px, 1.4vw, 18px);
+}
 .nw-rows .wn-rnum {
   color: rgba(29, 21, 21, 0.35);
 }
@@ -245,7 +250,7 @@
     0 50px 90px -50px rgba(0, 0, 0, 0.8);
 }
 .nw-portrait.photo {
-  aspect-ratio: 4 / 4.2;
+  aspect-ratio: 4 / 3;
   border-radius: 5px;
   background: #fbeeec;
 }

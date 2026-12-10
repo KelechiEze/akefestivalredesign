@@ -135,7 +135,7 @@ function OnDemand() {
 /* ---------- gallery ---------- */
 const COLS = 4;
 /** photos on the page; the viewer steps through all of them */
-const SHOW = 16;
+const SHOW = 8;
 function Gallery() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();

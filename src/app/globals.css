@@ -14,6 +14,10 @@
 */
 :root {
   color-scheme: light;
+  /* layout rhythm: one content width, one side gutter, one section spacing */
+  --wrap: 1240px;
+  --gutter: max(5vw, 20px, calc((100vw - var(--wrap)) / 2));
+  --sec-y: clamp(64px, 6.4vw, 100px);
   --red: #ad1f1f;
   --brown: #60100f;
   --orange: #f38a32;
@@ -1351,7 +1355,7 @@ li.london .mobsubs a:hover {
   width: fit-content;
   margin: 0;
   max-width: 13ch;
-  font-size: clamp(48px, 7.6vw, 124px);
+  font-size: clamp(46px, 6.4vw, 104px);
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.035em;
@@ -1746,7 +1750,7 @@ li.london .mobsubs a:hover {
   display: flex;
   align-items: center;
   gap: clamp(16px, 2vw, 28px);
-  padding: calc(var(--navh) + 24px) max(5vw, 20px) 48px;
+  padding: calc(var(--navh) + 24px) var(--gutter) 48px;
   will-change: transform;
 }
 .ni-reveal {
@@ -1799,7 +1803,7 @@ li.london .mobsubs a:hover {
   display: block;
   /* hug the words, so the echo grows from their centre */
   width: fit-content;
-  font-size: clamp(48px, 7vw, 104px);
+  font-size: clamp(44px, 6vw, 88px);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.045em;
@@ -2017,8 +2021,8 @@ li.london .mobsubs a:hover {
 /* progress */
 .ni-progress {
   position: absolute;
-  left: max(5vw, 20px);
-  right: max(5vw, 20px);
+  left: var(--gutter);
+  right: var(--gutter);
   bottom: 22px;
   height: 2px;
   border-radius: 2px;
@@ -2889,7 +2893,7 @@ details p {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  padding: clamp(72px, 9vw, 130px) max(5vw, 20px) 0;
+  padding: var(--sec-y) var(--gutter) 0;
   background: linear-gradient(
     170deg,
     color-mix(in srgb, var(--acc-dk) 88%, #fff) 0%,
@@ -2944,7 +2948,7 @@ details p {
 }
 .ft-big {
   margin: 0;
-  font-size: clamp(40px, 5.4vw, 84px);
+  font-size: clamp(38px, 4.6vw, 70px);
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.045em;
@@ -3172,8 +3176,8 @@ details p {
   position: relative;
   display: flex;
   justify-content: center;
-  margin: 0 calc(max(5vw, 20px) * -1);
-  padding: clamp(10px, 2vw, 30px) max(5vw, 20px) 0;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: clamp(10px, 2vw, 30px) var(--gutter) 0;
   font-size: clamp(130px, 34vw, 560px);
   font-weight: 800;
   line-height: 0.78;
@@ -3274,8 +3278,8 @@ details p {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 calc(max(5vw, 20px) * -1);
-  padding: 18px max(5vw, 20px) 22px;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 18px var(--gutter) 22px;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   background: color-mix(in srgb, var(--acc-dk) 50%, #000);
   font-size: 13px;
@@ -3473,7 +3477,7 @@ a.video:hover .play {
 /* ---------- home: festival books, a 3D shelf in a display case ---------- */
 .fb {
   position: relative;
-  padding: clamp(72px, 9vw, 120px) max(5vw, 20px) clamp(64px, 8vw, 110px);
+  padding: var(--sec-y) var(--gutter);
   background: #fff;
   color: var(--ink);
 }
@@ -4154,7 +4158,7 @@ a.video:hover .play {
     font-size: 13px;
   }
   .fb-case {
-    margin: 0 calc(-1 * max(5vw, 20px) + 8px);
+    margin: 0 calc(-1 * var(--gutter) + 8px);
     border-radius: 5px;
   }
   .fb-side {
@@ -4227,7 +4231,7 @@ a.video:hover .play {
 .wn {
   position: relative;
   overflow: hidden;
-  padding: clamp(80px, 10vw, 140px) max(5vw, 20px) clamp(72px, 9vw, 120px);
+  padding: var(--sec-y) var(--gutter);
   background: linear-gradient(165deg, #7a1613 0%, #60100f 38%, #3e0a09 75%, #260605 100%);
   color: #fff;
 }
@@ -4262,7 +4266,7 @@ a.video:hover .play {
   z-index: 1;
 }
 .wn-newsblock {
-  margin-top: clamp(80px, 9vw, 130px);
+  margin-top: var(--sec-y);
 }
 .wn-head {
   display: flex;
@@ -4300,7 +4304,7 @@ a.video:hover .play {
   position: relative;
   width: fit-content;
   margin: 0;
-  font-size: clamp(42px, 6.4vw, 96px);
+  font-size: clamp(38px, 4.8vw, 76px);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.045em;
@@ -5173,7 +5177,7 @@ a.video:hover .play {
 .wn-title.gz-title {
   margin: 0 auto;
   color: var(--ink);
-  font-size: clamp(52px, 7vw, 104px);
+  font-size: clamp(42px, 5.6vw, 84px);
 }
 .gw-text {
   max-width: 36ch;
@@ -5510,7 +5514,7 @@ a.video:hover .play {
 /* ---------- home: partners, an endless marquee of partner logos on white ---------- */
 .pm {
   position: relative;
-  padding: clamp(80px, 10vw, 140px) 0 clamp(80px, 10vw, 130px);
+  padding: var(--sec-y) 0;
   background: #fff;
   color: var(--ink);
   border-top: 1px solid rgba(29, 21, 21, 0.06);
@@ -5520,7 +5524,7 @@ a.video:hover .play {
   flex-direction: column;
   align-items: center;
   gap: 0;
-  padding: 0 max(5vw, 20px);
+  padding: 0 var(--gutter);
   margin-bottom: clamp(40px, 5vw, 64px);
   text-align: center;
 }
@@ -5715,12 +5719,12 @@ a.video:hover .play {
   overflow-x: clip;
 }
 .lg-wrap {
-  width: min(1360px, 100%);
+  width: min(var(--wrap), 100%);
   margin: 0 auto;
 }
 .lg-sec {
   position: relative;
-  padding: clamp(84px, 10vw, 150px) max(5vw, 20px);
+  padding: var(--sec-y) var(--gutter);
   background: #fff;
   color: var(--ink);
 }
@@ -5814,7 +5818,7 @@ a.video:hover .play {
   position: relative;
   width: fit-content;
   margin: 0;
-  font-size: clamp(44px, 6.4vw, 100px);
+  font-size: clamp(38px, 4.8vw, 76px);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.045em;
@@ -5822,10 +5826,10 @@ a.video:hover .play {
   color: inherit;
 }
 .lg-title.lg {
-  font-size: clamp(52px, 8vw, 132px);
+  font-size: clamp(42px, 5.8vw, 92px);
 }
 .lg-title.xl {
-  font-size: clamp(60px, min(11vw, 19vh), 190px);
+  font-size: clamp(52px, min(8.2vw, 14.5vh), 138px);
   line-height: 0.86;
   letter-spacing: -0.055em;
 }
@@ -5838,7 +5842,7 @@ a.video:hover .play {
   align-items: flex-end;
   justify-content: space-between;
   gap: 40px;
-  margin-bottom: clamp(40px, 5vw, 72px);
+  margin-bottom: clamp(32px, 3.6vw, 52px);
 }
 .lg-headside {
   display: flex;
@@ -5914,7 +5918,7 @@ a.video:hover .play {
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
-  padding: clamp(110px, 15vh, 140px) max(5vw, 20px) clamp(36px, 6vh, 64px);
+  padding: clamp(110px, 15vh, 140px) var(--gutter) clamp(36px, 6vh, 64px);
   background: #0e0706;
   color: #fff;
 }
@@ -5987,7 +5991,7 @@ a.video:hover .play {
 .lg-hero-facts {
   position: absolute;
   z-index: 2;
-  right: max(5vw, 20px);
+  right: var(--gutter);
   bottom: clamp(36px, 6vh, 64px);
   display: flex;
   gap: clamp(20px, 3vw, 48px);
@@ -6728,7 +6732,7 @@ a.video:hover .play {
 .lg-marquee {
   position: relative;
   z-index: 1;
-  margin: 0 calc(max(5vw, 20px) * -1);
+  margin: 0 calc(var(--gutter) * -1);
   padding: 18px 0;
   overflow: hidden;
   border-top: 1px solid rgba(255, 255, 255, 0.16);
@@ -6911,7 +6915,7 @@ a.video:hover .play {
   transform: none;
 }
 .lg-past-year {
-  font-size: clamp(56px, 7vw, 110px);
+  font-size: clamp(48px, 5.6vw, 88px);
   font-weight: 800;
   letter-spacing: -0.06em;
   line-height: 0.9;
