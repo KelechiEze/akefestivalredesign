@@ -186,8 +186,13 @@ function Header({ path }: { path: string }) {
             <i />
             Watch live
           </Link>
-          {/* routes to the Aké London page (already there on London pages) */}
-          {!ldn && (
+          {/* the other festival: London from everywhere else, Lagos from London */}
+          {ldn ? (
+            <Link className="navlag fx" href={routes.lagos}>
+              Aké Lagos
+              <Arrow />
+            </Link>
+          ) : (
             <Link className="navldn fx" href={routes.london}>
               <span>London</span>3 July 2027
               <Arrow />
