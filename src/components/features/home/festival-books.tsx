@@ -484,7 +484,7 @@ function BookSheet({
 function Sheet({ book, from, onClose, onStep }: { book: Book; from: DOMRect; onClose: () => void; onStep: (d: number) => void }) {
   const vw = typeof window === "undefined" ? 0 : window.innerWidth;
   const vh = typeof window === "undefined" ? 0 : window.innerHeight;
-  const shut = `inset(${from.top}px ${vw - from.right}px ${vh - from.bottom}px ${from.left}px round 6px)`;
+  const shut = `inset(${from.top}px ${vw - from.right}px ${vh - from.bottom}px ${from.left}px round 5px)`;
   const full = "inset(0px 0px 0px 0px round 0px)";
 
   return (
@@ -567,11 +567,11 @@ function Sheet({ book, from, onClose, onStep }: { book: Book; from: DOMRect; onC
           <motion.div
             className="fb-sheet-art"
             variants={{
-              in: { opacity: 0, y: 40, clipPath: "inset(100% 0% 0% 0% round 8px)" },
+              in: { opacity: 0, y: 40, clipPath: "inset(100% 0% 0% 0% round 5px)" },
               on: {
                 opacity: 1,
                 y: 0,
-                clipPath: "inset(0% 0% 0% 0% round 8px)",
+                clipPath: "inset(0% 0% 0% 0% round 5px)",
                 transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] },
               },
               out: { opacity: 0, y: 20, transition: { duration: 0.22 } },

@@ -167,9 +167,9 @@ function Header({ path }: { path: string }) {
                       <div className={`drop ${m.kind === "drop" ? "list" : "mega"}`}>
                         <motion.div
                           className="dpanel"
-                          initial={{ opacity: 0, y: -8, clipPath: "inset(0% 0% 100% 0% round 24px)" }}
-                          animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 24px)" }}
-                          exit={{ opacity: 0, y: -6, clipPath: "inset(0% 0% 40% 0% round 24px)", transition: { duration: 0.18 } }}
+                          initial={{ opacity: 0, y: -8, clipPath: "inset(0% 0% 100% 0% round 5px)" }}
+                          animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 5px)" }}
+                          exit={{ opacity: 0, y: -6, clipPath: "inset(0% 0% 40% 0% round 5px)", transition: { duration: 0.18 } }}
                           transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
                         >
                           <Panel m={m} />

@@ -123,8 +123,8 @@ function Stories() {
                 <motion.div
                   key={hover.t}
                   className="wn-floatin"
-                  initial={{ opacity: 0, scale: 0.6, clipPath: "inset(50% 50% 50% 50% round 18px)" }}
-                  animate={{ opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0% round 18px)", transition: { duration: 0.45, ease } }}
+                  initial={{ opacity: 0, scale: 0.6, clipPath: "inset(50% 50% 50% 50% round 5px)" }}
+                  animate={{ opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0% round 5px)", transition: { duration: 0.45, ease } }}
                   exit={{ opacity: 0, scale: 0.85, transition: { duration: 0.25 } }}
                 >
                   {postPhotos[hover.t] ? (

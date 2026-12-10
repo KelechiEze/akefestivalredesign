@@ -41,7 +41,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  border-radius: 26px;
+  border-radius: 5px;
   background: var(--stub);
   box-shadow:
     inset 0 0 0 1px rgba(10, 34, 157, 0.1),
@@ -207,7 +207,7 @@
 .tk-basket {
   padding: clamp(22px, 2.6vw, 32px);
   border: 2px dashed rgba(143, 184, 255, 0.35);
-  border-radius: 28px;
+  border-radius: 5px;
   background: rgba(255, 255, 255, 0.04);
 }
 .tk-basket-k {
@@ -227,7 +227,7 @@
   gap: 12px;
   margin: 0 0 8px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: 5px;
   background: rgba(255, 255, 255, 0.08);
   box-shadow: inset 3px 0 0 var(--orange);
   font-size: 16px;

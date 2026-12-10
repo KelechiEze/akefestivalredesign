@@ -7,7 +7,7 @@
   width: min(520px, 100%);
   margin-left: auto;
   padding: clamp(26px, 3vw, 38px);
-  border-radius: 30px;
+  border-radius: 5px;
   background:
     radial-gradient(80% 60% at 100% 0%, rgba(243, 138, 50, 0.22), transparent 60%),
     linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
@@ -56,7 +56,7 @@
 .lp-logos .pm-logo {
   height: 76px;
   padding: 0 14px;
-  border-radius: 16px;
+  border-radius: 5px;
   background: rgba(255, 255, 255, 0.94);
   --h: 30px !important;
 }
@@ -136,7 +136,7 @@
   display: grid;
   place-items: center;
   aspect-ratio: 1.3;
-  border-radius: 12px;
+  border-radius: 5px;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
   font-size: 13px;
   font-weight: 800;

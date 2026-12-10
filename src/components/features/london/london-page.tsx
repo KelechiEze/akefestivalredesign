@@ -147,8 +147,8 @@ function TheDay() {
                 style={{ left: pct(p.from), width: `calc(${pct(p.to)} - ${pct(p.from)})`, "--row": ROWS[i] } as React.CSSProperties}
                 className={`r${i}`}
                 variants={{
-                  off: { clipPath: "inset(0 100% 0 0 round 16px)", opacity: 0.4 },
-                  on: { clipPath: "inset(0 0% 0 0 round 16px)", opacity: 1, transition: { duration: 1, ease: [0.76, 0, 0.24, 1] } },
+                  off: { clipPath: "inset(0 100% 0 0 round 5px)", opacity: 0.4 },
+                  on: { clipPath: "inset(0 0% 0 0 round 5px)", opacity: 1, transition: { duration: 1, ease: [0.76, 0, 0.24, 1] } },
                 }}
               >
                 <span className="ld-clock-ic">
