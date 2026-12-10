@@ -6,3 +6,18 @@
 .pm-logo .pm-ink {
   opacity: 0;
 }
+
+/* a plain hover: no coloured glow behind the card, just a small lift with
+   a neutral shadow */
+.pm-logo::before {
+  display: none;
+}
+.pm-logo:hover {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(29, 21, 21, 0.1),
+    0 14px 28px -18px rgba(29, 21, 21, 0.3);
+}
+.pm-logo:hover .pm-art {
+  transform: none;
+}
