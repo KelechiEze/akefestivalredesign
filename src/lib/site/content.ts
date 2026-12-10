@@ -1,0 +1,137 @@
+/* Text and lists from the approved wireframe: books, posts, FAQs, tickets. */
+
+/* ------------------------------------------------------------------ */
+/* Content (sample content from the wireframe, to be replaced)          */
+/* ------------------------------------------------------------------ */
+/** Festival books: sample covers for the layout; the kind and edition tags are placeholders until the festival list is confirmed. */
+export type Book = { id: string; t: string; a: string; kind: string; f: "lagos" | "london"; bg: string; ink: string };
+export const books: Book[] = [
+  { id: "the-maze-runner", t: "The Maze Runner", a: "James Dashner", kind: "Novel", f: "lagos", bg: "#c5d93a", ink: "#141414" },
+  { id: "half-of-a-yellow-sun", t: "Half of a Yellow Sun", a: "Chimamanda Ngozi Adichie", kind: "Novel", f: "lagos", bg: "#111111", ink: "#f5a623" },
+  { id: "the-melanin-and-the-mist", t: "The Melanin and the Mist", a: "Wanjiku Maureen Gatharia Hamblin", kind: "Memoir", f: "london", bg: "#3a2a1f", ink: "#f3e6d0" },
+  { id: "eden", t: "Edén", a: "Estefanía Cortés", kind: "Fiction", f: "london", bg: "#0f5560", ink: "#f2efe6" },
+  { id: "the-vector", t: "The Vector", a: "Kai Sullivan", kind: "Science fiction", f: "lagos", bg: "#d0201b", ink: "#ffffff" },
+  { id: "the-alchemist", t: "The Alchemist", a: "Paulo Coelho", kind: "Novel", f: "london", bg: "#6b8f2e", ink: "#ffffff" },
+  { id: "the-scorch-trials", t: "The Scorch Trials", a: "James Dashner", kind: "Novel", f: "lagos", bg: "#f08a3a", ink: "#141414" },
+  { id: "the-paper-ocean", t: "The Paper Ocean", a: "Daniel Cove", kind: "Novel", f: "london", bg: "#efe9dc", ink: "#1f4f86" },
+  { id: "gattaca", t: "Gattaca", a: "Andrew Niccol", kind: "Science fiction", f: "lagos", bg: "#0e1116", ink: "#e9b53a" },
+  { id: "wake-in-fright", t: "Wake in Fright", a: "Kenneth Cook", kind: "Novel", f: "london", bg: "#f5a623", ink: "#141414" },
+  { id: "dream-trips-made-real", t: "Dream Trips Made Real", a: "Eiko Ojala", kind: "Travel", f: "lagos", bg: "#f4f4f2", ink: "#1d6fb8" },
+];
+export const bookCover = (b: Book) => `/images/books/hd/${b.id}.webp`;
+/** A light copy for the spine’s strip of art. */
+export const bookSpine = (b: Book) => `/images/books/hd/spine/${b.id}.webp`;
+
+export type Post = {
+  c: "Lagos" | "London" | "Aké Review";
+  t: string;
+  d: string;
+  q?: boolean;
+  v?: boolean;
+  s?: string;
+};
+export const posts: Post[] = [
+  { c: "Lagos", t: "Native Intelligence: looking back at Aké 2026", d: "December 2026" },
+  { c: "London", t: "Aké is coming to London on 3 July 2027", d: "December 2026" },
+  { c: "Aké Review", t: "Reading the new issue of the Aké Review", d: "November 2026" },
+  { c: "Lagos", t: "Ten books from the 2026 festival to read this holiday", d: "November 2026" },
+  { c: "Lagos", q: true, t: "Ten Questions with a 2026 festival guest", d: "December 2026" },
+  { c: "London", q: true, t: "Ten Questions with an Aké London guest", d: "Coming soon" },
+  {
+    c: "Lagos",
+    v: true,
+    t: "Guest interview: a 2026 festival writer on their new novel",
+    d: "December 2026",
+    s: "Five minutes on the book, the writing of it and what the festival audience asked.",
+  },
+  {
+    c: "London",
+    v: true,
+    t: "Guest interview: why this writer is coming to Aké London",
+    d: "Coming soon",
+    s: "Published when the guest is confirmed. Shot on a phone or at the festival, posted on YouTube, embedded here.",
+  },
+];
+export const newsFilters = ["All", "Lagos", "London", "Aké Review", "Video", "Ten Questions"] as const;
+
+export const tenQuestions = [
+  "What was the first book you loved?",
+  "Where do you write?",
+  "What started this book?",
+  "Which character surprised you?",
+  "What did you cut that you miss?",
+  "Who do you read for courage?",
+  "What does Aké mean to you?",
+  "Which African writer should everyone read?",
+  "What are you reading now?",
+  "What is next?",
+];
+
+export type IconName = "book" | "panel" | "film" | "poem" | "shop" | "music" | "quiz" | "moon" | "plate" | "mic" | "cal";
+
+export const whatsOn: [IconName, string, string][] = [
+  ["book", "Bookchats", "Writers talk about their new books with a host and the audience."],
+  ["panel", "Panel discussions", "Big questions argued out on stage, around the year’s theme."],
+  ["film", "Film", "Screenings of African films, with the filmmakers where possible."],
+  ["poem", "Poetry", "Readings and performance from established and new poets."],
+  ["shop", "Bookstore", "The festival bookshop, with signings after sessions."],
+  ["music", "Music", "Live concerts to close the festival days."],
+  ["quiz", "Book quiz", "A team quiz for readers who think they know their books."],
+  ["moon", "Bedtime story", "Stories read aloud for children and the young at heart."],
+];
+
+export const londonDay: [IconName, string, string][] = [
+  ["book", "Book chats and panels", "Conversations with writers from Africa and the diaspora."],
+  ["plate", "Eat the Book", "Chefs cook dishes from African novels, served at lunch with readings."],
+  ["shop", "Ginjaa Bookshop", "African titles that are hard to find in the UK, plus signings."],
+  ["mic", "Word and Song", "An evening of poetry and live music to close the day."],
+];
+
+export const elizabethLine = [
+  "Paddington",
+  "Bond Street",
+  "Tottenham Court Road",
+  "Farringdon",
+  "Liverpool Street",
+  "Whitechapel",
+  "Canary Wharf",
+  "Custom House",
+  "Woolwich",
+  "Abbey Wood",
+];
+
+export const londonFaq: [string, string][] = [
+  ["When will the line-up be announced?", "We will name writers as they confirm. Sign up above to hear first."],
+  ["Is there an age limit?", "Age guidance will be set per session and shown on each session page."],
+  ["Can I get a refund?", "Refund and transfer terms will be published here before tickets go on sale."],
+  ["Is the venue accessible?", "We are confirming step-free access, seating and companion tickets with Gateway House."],
+  ["I am a journalist. How do I get a press pass?", "Use the press pass form on the Media page."],
+];
+
+export const goodToKnow: [string, string][] = [
+  [
+    "What the ticket includes",
+    "A day pass covers all book chats and panels and the Word and Song evening. Eat the Book is an add-on.",
+  ],
+  ["Refunds and transfers", "Terms to be set with the ticketing service before sales open."],
+  ["Accessibility and companion tickets", "Details to be confirmed with the venue."],
+  ["Age guidance", "Shown on each session page."],
+  ["Arrival", "Doors open at 09:00. Bring your ticket on your phone."],
+];
+
+export const partnerTiers: [string, string][] = [
+  ["Partner", "Four places. Our closest partners for the day."],
+  ["Sponsor", "Six places. Named on a session or space."],
+  ["Supporter", "Twelve places. Logo and thanks on the day."],
+  ["Friends of", "For individuals and small businesses."],
+];
+
+export const programmeTimes = ["10:00", "11:15", "12:30", "14:00", "15:30"];
+
+export const reviewIssues = Array.from({ length: 13 }, (_, i) => ({ name: `Issue ${i + 1}`, year: "Year to confirm" }));
+export const issueColors = ["#AD1F1F", "#60100F", "#F38A32", "#7A2E5E", "#2E5E4E", "#1F3A5F"];
+
+export const LONDON_DATE = "2027-07-03";
+export const calendarHref =
+  "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Ak%C3%A9%20Festival%20London&dates=20270703T080000Z/20270703T200000Z&location=Gateway%20House%2C%20Woolwich%2C%20London";
+export const mapsHref = "https://www.google.com/maps/search/Gateway+House+Woolwich";

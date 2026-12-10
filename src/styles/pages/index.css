@@ -1,0 +1,31 @@
+/*
+  Inner-page styles: Aké Review, Media, News, About Us, the Aké London pages,
+  and the shared pieces they use. The home and Aké Lagos styles live in
+  src/app/globals.css.
+
+  Files load in this order, and later files may refine earlier ones, so keep
+  the numbering when adding a file:
+    00–05    shared hero and building blocks, home additions
+    10–13    festival-wide pages (Review, Media, News, About)
+    20–24    Aké London pages
+    30–32    page-wide refinements (one colour per page, tiles, polish)
+    40–51    header menus, London white sections, logos, headline glow
+*/
+@import "./00-shared.css";
+@import "./05-home.css";
+@import "./10-review.css";
+@import "./11-media.css";
+@import "./12-news.css";
+@import "./13-about.css";
+@import "./20-london.css";
+@import "./21-london-tickets.css";
+@import "./22-london-eat-the-book.css";
+@import "./23-london-venue.css";
+@import "./24-london-partners.css";
+@import "./30-one-colour-sections.css";
+@import "./31-london-festival-tiles.css";
+@import "./32-refinements.css";
+@import "./40-header-menus.css";
+@import "./41-london-white-sections.css";
+@import "./50-partner-logos.css";
+@import "./51-headline-glow.css";

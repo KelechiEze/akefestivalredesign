@@ -1,0 +1,11 @@
+/* =====================================================================
+   Home
+   ===================================================================== */
+/* the hero's date-and-place line, under the title */
+.lv-copy p.lv-line {
+  margin: 0 0 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(17px, 1.5vw, 21px);
+  font-style: italic;
+  color: #ffd9b8;
+}

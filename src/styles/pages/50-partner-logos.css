@@ -1,0 +1,8 @@
+/* ---------- partner logos: always in their own colours ---------- */
+.pm-logo .pm-col {
+  clip-path: none;
+  transition: none;
+}
+.pm-logo .pm-ink {
+  opacity: 0;
+}

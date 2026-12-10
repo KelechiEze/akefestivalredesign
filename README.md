@@ -13,48 +13,65 @@ npm run lint
 
 ```
 src/
-├── app/                          ← one folder per page (URL = folder path)
-│   ├── layout.tsx                fonts (Lato), preloader, site shell, page titles
-│   ├── globals.css               all site styles, ported from the wireframe
-│   ├── page.tsx                  /                      Home (Lagos | London split)
-│   ├── lagos/page.tsx            /lagos                 Festivals › Aké Lagos (theme, programme,
-│   │                                                    guests, what's on, register, venue,
-│   │                                                    get involved, past festivals)
-│   ├── review/page.tsx           /review                Aké Review (issues, back copies)
-│   ├── media/page.tsx            /media                 Watch Live, on demand, gallery, press
-│   ├── news/page.tsx             /news                  stories, video, Ten Questions
-│   ├── about/page.tsx            /about                 Book Buzz Foundation, partners, contact,
-│   │                                                    privacy, site map
-│   └── london/                   Festivals › Aké London (blue theme + sub-bar)
-│       ├── page.tsx              /london                About the day
-│       ├── tickets/              /london/tickets
-│       ├── eat-the-book/         /london/eat-the-book
-│       ├── venue/                /london/venue          Venue & Travel
-│       └── partners/             /london/partners
+├── app/                              routes only: one folder per page (URL = folder path)
+│   ├── layout.tsx                    fonts, preloader, site shell, stylesheets, page titles
+│   ├── globals.css                   home, Aké Lagos, header and footer styles
+│   ├── page.tsx                      /                       Home
+│   ├── lagos/page.tsx                /lagos                  Festivals › Aké Lagos
+│   ├── review/page.tsx               /review                 Aké Review
+│   ├── media/page.tsx                /media                  Watch Live, on demand, gallery, press
+│   ├── news/page.tsx                 /news                   stories, video, Ten Questions
+│   ├── about/page.tsx                /about                  Book Buzz Foundation, partners, contact
+│   └── london/                       Festivals › Aké London (blue theme + sub-bar)
+│       ├── page.tsx                  /london                 About the day
+│       ├── tickets/  eat-the-book/  venue/  partners/
 │
 ├── components/
-│   ├── layout/    site-shell.tsx (strip, header + menus, London sub-bar), footer.tsx
-│   │              (newsletter), preloader.tsx, providers.tsx
-│   ├── ui/        wire.tsx (photo/video slots, buttons, cards, logos, accordion,
-│   │              Elizabeth line, rings), icons.tsx
-│   └── features/  interactive.tsx (tabs, book shelf, news filter, back-copies order,
-│                  countdown, tickets, forms), post.tsx (news rows)
+│   ├── layout/        site-shell (header, menus, London sub-bar), footer, preloader, providers
+│   ├── ui/            icons, wire (placeholder slots), site-form (the site's forms)
+│   ├── shared/        used by several pages
+│   │   ├── motion-kit.tsx        reveals, echo headline, shutter, arrow, easing
+│   │   ├── page-kit.tsx          page hero, section heads, accordion, logo tiles, marquee, fields
+│   │   ├── section-dock.tsx      the floating section menu
+│   │   ├── watch-news.tsx        Watch on demand player + latest news (home, Media)
+│   │   └── gallery-wall.tsx      photo wall and viewer (home, Media)
+│   └── features/      one folder per page, each with a *-page.tsx entry
+│       ├── home/                 louver hero, theme scroll, festival books, partner marquee
+│       ├── lagos/                hero, sections
+│       ├── review/  media/  news/  about/
+│       └── london/               london-page, tickets-page, eat-the-book-page, venue-page,
+│                                 partners-page, elizabeth-line
 │
-└── lib/site.ts    routes, the approved menu, section anchors, all copy and lists,
-                   and which real photo/video fills each slot
+├── lib/
+│   ├── site/          all site copy and data, verbatim from the wireframe (import "@/lib/site")
+│   │   ├── routes.ts             pages, section anchors, link helpers
+│   │   ├── navigation.ts         header menu, London sub-menu, footer columns, site map
+│   │   ├── content.ts            books, posts, FAQs, ticket notes
+│   │   ├── media.ts              photos, videos, sessions, gallery, partner logos
+│   │   ├── home.ts  lagos.ts  pages.ts
+│   │   └── index.ts              re-exports the modules above
+│   └── use-scroll-lock.ts
+│
+└── styles/pages/      inner-page styles, one file per page, loaded in order by index.css
+
+public/images/
+├── brand/       Aké and Aké London logos
+├── hero/        page hero backgrounds (1672 × 941)
+├── theme/       the 2026 theme artwork
+├── photos/      festival photos used across pages
+├── gallery/     the Media gallery and in-page photos
+├── books/  partners/  watch/
+
+docs/reference/  design references (wireframe stills, sub-menu hover recording)
 ```
 
-Section links use anchors, e.g. `/lagos#programme`, `/media#gallery`, `/about#contact`
-(see `sec` in `site.ts`). London pages switch to the blue theme automatically.
-
-Old akefestival.org URLs (e.g. `/whats-on/bookchats`, `/about-the-festival`) redirect
-permanently to their new page or section — see `next.config.ts`.
+To change wording, edit `src/lib/site/`; components only arrange it.
 
 ## Working on content
 
-- **Text, menus, lists:** edit `src/lib/site.ts`.
+- **Text, menus, lists:** edit `src/lib/site/` (one module per area).
 - **Photos:** a slot shows a labelled placeholder until given a real image —
-  `<Photo label="…" src="/images/…" />`. Assignments live in `photos` in `site.ts`.
+  `<Photo label="…" src="/images/…" />`. Assignments live in `photos` in `src/lib/site/media.ts`.
 - **Forms** confirm on screen but are not connected to any service yet.
 - **Sample content** (book shelf, news stories, video interviews, Ten Questions) and
   `£[price]` follow the wireframe until real content and prices are confirmed.

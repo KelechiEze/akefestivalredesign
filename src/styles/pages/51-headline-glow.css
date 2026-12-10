@@ -1,0 +1,28 @@
+/* ---------- headline glow: the landing-page hero only ---------- */
+/* every other headline is plain, with no echo copies behind it */
+.lv-echo:not(.lv-face .lv-echo),
+.ft-echo {
+  display: none;
+}
+.md-count .pg-days {
+  text-shadow: none;
+}
+/* the hero's pulse, softer: a fainter copy that swells less and blurs less */
+.lv-face .lv-echo {
+  animation-name: lvechosoft;
+}
+@keyframes lvechosoft {
+  0% {
+    opacity: 0.45;
+    transform: scale(1.005, 1.005);
+    filter: blur(0.5px);
+  }
+  50% {
+    opacity: 0.2;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08, 1.05);
+    filter: blur(5px);
+  }
+}

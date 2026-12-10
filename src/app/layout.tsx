@@ -5,6 +5,7 @@ import { Preloader } from "@/components/layout/preloader";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Footer } from "@/components/layout/footer";
 import "./globals.css";
+import "../styles/pages/index.css";
 
 // The site face: Inter, variable, with its optical-size axis. globals.css pins
 // opsz to 32, which is Inter Display.

@@ -1,0 +1,388 @@
+/* =====================================================================
+   Inner pages (.pg): Aké Review, Media, News, About Us, and the London
+   pages. They extend the Aké Lagos page's language (.lg-*): photo heroes
+   under the floating header with the white column shutter, echo
+   headlines, rise-in reveals, white / dark / red bands, liquid-fill
+   buttons. London pages add `.blue`: the same language in logo blue and
+   navy, with orange still the spark.
+   ===================================================================== */
+
+/* ---------- hero ---------- */
+.pg-hero {
+  isolation: isolate;
+}
+.pg-hero.no-photo.red {
+  background:
+    radial-gradient(60% 70% at 80% 30%, rgba(173, 31, 31, 0.45), transparent 70%),
+    linear-gradient(165deg, #3a110d 0%, #1b0907 55%, #0e0706 100%);
+}
+.pg-hero.no-photo.blue {
+  background:
+    radial-gradient(60% 70% at 80% 30%, rgba(45, 71, 216, 0.5), transparent 70%),
+    linear-gradient(165deg, #10256f 0%, #071240 55%, #040a26 100%);
+}
+.pg-hero.no-photo .pg-shade {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 30%);
+}
+.pg-hero.blue .pg-shade {
+  background:
+    linear-gradient(180deg, rgba(4, 10, 38, 0.55) 0%, rgba(4, 10, 38, 0.08) 30%, rgba(8, 20, 80, 0.5) 62%, rgba(4, 10, 38, 0.94) 100%),
+    linear-gradient(90deg, rgba(4, 10, 38, 0.7), rgba(4, 10, 38, 0) 65%);
+}
+.pg-hero.blue.no-photo .pg-shade {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 30%);
+}
+/* photo heroes: a light veil that keeps the photo bright. It is darkest
+   only where the words sit (top for the glass header, left and bottom
+   for the copy); the middle and the right side stay clear. */
+.pg-hero:not(.no-photo) .pg-shade {
+  background:
+    linear-gradient(180deg, rgba(14, 7, 6, 0.42) 0%, rgba(14, 7, 6, 0) 24%, rgba(14, 7, 6, 0) 52%, rgba(14, 7, 6, 0.72) 100%),
+    linear-gradient(90deg, rgba(14, 7, 6, 0.5) 0%, rgba(14, 7, 6, 0.14) 48%, rgba(14, 7, 6, 0) 70%);
+}
+.pg-hero.blue:not(.no-photo) .pg-shade {
+  background:
+    linear-gradient(180deg, rgba(4, 10, 38, 0.42) 0%, rgba(4, 10, 38, 0) 24%, rgba(8, 20, 80, 0.04) 52%, rgba(4, 10, 38, 0.74) 100%),
+    linear-gradient(90deg, rgba(4, 10, 38, 0.52) 0%, rgba(4, 10, 38, 0.14) 48%, rgba(4, 10, 38, 0) 70%);
+}
+.pg-hero:not(.no-photo) .lg-hero-photo img {
+  filter: saturate(1.08) contrast(1.04);
+}
+.pg-hero:not(.no-photo) .lg-hero-body {
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+.pg-hero-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 90% 8%, rgba(243, 138, 50, 0.18), transparent 70%),
+    radial-gradient(40% 36% at 4% 92%, rgba(173, 31, 31, 0.25), transparent 70%);
+}
+.pg-hero.blue .pg-hero-glow {
+  background:
+    radial-gradient(38% 30% at 90% 8%, rgba(243, 138, 50, 0.16), transparent 70%),
+    radial-gradient(40% 36% at 4% 92%, rgba(111, 134, 255, 0.22), transparent 70%);
+}
+.pg-hero-grid {
+  position: relative;
+  z-index: 2;
+  width: min(1360px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: end;
+}
+.pg-hero.has-art .pg-hero-grid {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+}
+.pg-hero .lg-hero-body {
+  max-width: none;
+  margin: 0;
+}
+.pg-hero-art {
+  position: relative;
+  z-index: 2;
+}
+.pg-h1 {
+  margin: 0;
+}
+.pg-echoword {
+  position: relative;
+  display: block;
+  width: fit-content;
+}
+.pg-tail {
+  display: block;
+  margin-top: 0.22em;
+  max-width: 20ch;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(26px, 3.4vw, 54px);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #ffc79a;
+}
+.pg-hero.blue .pg-tail,
+.pg-hero.blue .lg-hero-theme em {
+  color: #b9c8ff;
+}
+.pg-line {
+  flex-wrap: wrap;
+}
+.lg-hero-text p {
+  margin: 0;
+}
+/* with artwork, the facts sit in the flow under the words */
+.pg-hero.has-art .pg-facts {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: 2;
+  width: min(1360px, 100%);
+  margin: clamp(28px, 5vh, 56px) auto 0;
+}
+.pg-hero.compact {
+  min-height: auto;
+  padding-top: calc(var(--navh) + clamp(110px, 16vh, 170px));
+  padding-bottom: clamp(56px, 8vh, 90px);
+}
+.pg-hero.compact.has-art {
+  min-height: min(100svh, 920px);
+}
+
+/* ---------- blue tone (London) ---------- */
+.lg.blue .lg-dark {
+  background: linear-gradient(170deg, #0f2370 0%, #071240 55%, #040a26 100%);
+}
+.lg.blue .lg-glow {
+  background:
+    radial-gradient(40% 32% at 88% 4%, rgba(243, 138, 50, 0.14), transparent 70%),
+    radial-gradient(45% 36% at 6% 70%, rgba(80, 110, 255, 0.24), transparent 70%);
+}
+.lg.blue .lg-reg,
+.pg-band.blue {
+  background:
+    radial-gradient(70% 90% at 85% 0%, #3552e6 0%, transparent 60%),
+    linear-gradient(160deg, var(--blue) 0%, #081a7a 55%, var(--navy) 100%);
+}
+.lg.blue .lg-question {
+  color: var(--navy);
+}
+.lg.blue .lg-g.on .lg-g-name {
+  color: var(--blue);
+}
+.lg.blue .lg-btn.light {
+  color: var(--navy);
+}
+.lg.blue .lg-invcard::after {
+  background: linear-gradient(160deg, var(--blue), var(--navy));
+}
+.lg.blue .lg-invcard:hover,
+.lg.blue .lg-invcard:focus-visible {
+  box-shadow: 0 40px 70px -40px rgba(6, 21, 102, 0.8);
+}
+.lg.blue .lg-inv-ic {
+  color: var(--blue);
+  box-shadow: 0 10px 24px -14px rgba(6, 21, 102, 0.5);
+}
+.lg.blue .lg-oncard.nophoto::after {
+  background: linear-gradient(150deg, #2d47d8, var(--navy) 70%);
+}
+.lg.blue .lg-onphoto::after {
+  background: linear-gradient(180deg, rgba(4, 10, 38, 0.35), rgba(4, 10, 38, 0.9));
+}
+.lg.blue .lg-dock {
+  background: rgba(4, 10, 38, 0.8);
+}
+
+/* the London sub-menu: a frosted pill floating over the top of the page */
+.site {
+  position: relative;
+}
+.ldn .subbar {
+  position: absolute;
+  z-index: 40;
+  top: calc(var(--navh) + 10px);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(4, 10, 38, 0.55);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 20px 40px -24px rgba(0, 0, 0, 0.6);
+}
+.ldn .subbar .wrap {
+  min-height: 0;
+  gap: 2px;
+  scrollbar-width: none;
+}
+.ldn .subbar .wrap::-webkit-scrollbar {
+  display: none;
+}
+.ldn .subbar a {
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+.ldn .subbar a:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.ldn .subbar a.on {
+  background: #fff;
+  color: var(--navy);
+}
+.ldn .subbar .btn {
+  margin-left: 6px;
+  min-height: 0;
+  padding: 9px 16px;
+  border: 0;
+  background: var(--orange);
+  color: #fff;
+  font-size: 13px;
+  --fill: #fff;
+  --fill-ink: var(--navy);
+}
+@media (max-width: 760px) {
+  .ldn .subbar {
+    top: calc(var(--navh) + 8px);
+  }
+  .ldn .subbar .btn {
+    display: none;
+  }
+  .ldn .subbar a {
+    padding: 8px 12px;
+  }
+}
+
+/* ---------- shared pieces ---------- */
+.pg .lg-sec {
+  scroll-margin-top: 0;
+}
+.pg-tilt-wrap {
+  perspective: 1300px;
+}
+.pg-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.pg-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+}
+.pg-days {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+}
+.pg-digit {
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1;
+  padding-bottom: 0.04em;
+}
+.pg-digit > span {
+  display: inline-block;
+}
+
+/* accordion on a dark ground */
+.pg-acc.on-dark {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+.pg-acc.on-dark li {
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+.pg-acc.on-dark .n {
+  color: rgba(255, 255, 255, 0.4);
+}
+.pg-acc.on-dark .plus {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+.pg-acc.on-dark li > p span {
+  color: rgba(255, 255, 255, 0.72);
+}
+.pg-acc .t {
+  text-wrap: balance;
+}
+.pg-acc button:hover .t {
+  transform: translateX(6px);
+}
+
+/* partner tiles outside the marquee */
+.pg-logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 14px;
+}
+.pg-logo.pm-logo {
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+.pg-word span {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: rgba(29, 21, 21, 0.55);
+  transition: color 0.4s;
+}
+.pg-word:hover span {
+  color: var(--ink);
+}
+.lg-dark .pg-logo.pm-logo,
+.pg-band .pg-logo.pm-logo {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+/* a band of colour (red, or blue on London pages) */
+.pg-band {
+  overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 85% 0%, #c93a24 0%, transparent 60%),
+    linear-gradient(160deg, var(--red) 0%, #7d1513 55%, var(--brown) 100%);
+  color: #fff;
+}
+.pg-band.has-marquee,
+.lg-sec.has-marquee {
+  padding-bottom: 0;
+}
+.has-marquee .lg-marquee {
+  margin-top: clamp(60px, 7vw, 110px);
+}
+.lg-marquee span span {
+  color: inherit;
+  font-size: inherit;
+}
+
+/* textareas in the glass forms */
+.ft-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  font: inherit;
+  font-size: 15px;
+  color: #fff;
+  resize: vertical;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.ft-field textarea::placeholder {
+  color: rgba(255, 255, 255, 0.38);
+}
+.ft-field textarea:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 0 0 1px var(--orange),
+    0 0 0 4px rgba(243, 138, 50, 0.22);
+}
+.ft-form .ft-chips label {
+  margin: 0;
+}
+.pg .ft-form .thanks {
+  background: rgba(255, 255, 255, 0.95);
+}

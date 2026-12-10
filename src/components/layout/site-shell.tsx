@@ -16,6 +16,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { SocialIcon } from "@/components/ui/icons";
+import { OffscreenPause } from "@/components/layout/offscreen-pause";
 import {
   activeMenuKey,
   isLondon,
@@ -34,8 +35,10 @@ const ease = [0.22, 1, 0.36, 1] as const;
 export function SiteShell({ children, footer }: { children: React.ReactNode; footer: React.ReactNode }) {
   const path = usePathname();
   const ldn = isLondon(path);
+  // every London page ends on a white newsletter block above the footer
+  const ftWhite = ldn;
   return (
-    <div className={ldn ? "site ldn" : "site"}>
+    <div className={`site${ldn ? " ldn" : ""}${path === "/" ? " home" : ""}${ftWhite ? " ft-white" : ""}`}>
       {/* key: a fresh header per page closes any open menu after navigating */}
       <Header key={path} path={path} />
       <div className="subbar" aria-label="Aké London">
@@ -51,6 +54,7 @@ export function SiteShell({ children, footer }: { children: React.ReactNode; foo
         </div>
       </div>
       <main>{children}</main>
+      <OffscreenPause path={path} />
       {footer}
     </div>
   );
@@ -111,8 +115,8 @@ function Header({ path }: { path: string }) {
         transition={{ duration: 0.35, ease }}
       >
         <Link className="logo" href={routes.home} aria-label="Aké Arts & Book Festival, home">
-          <Image className="la" src="/images/ake-logo.png" alt="Aké Arts & Book Festival" width={451} height={180} preload />
-          <Image className="lo" src="/images/ake-london-logo.png" alt="Aké Arts & Book Festival London" width={420} height={240} />
+          <Image className="la" src="/images/brand/ake-logo.png" alt="Aké Arts & Book Festival" width={451} height={180} preload />
+          <Image className="lo" src="/images/brand/ake-london-logo.png" alt="Aké Arts & Book Festival London" width={420} height={240} />
         </Link>
 
         <nav className="main" aria-label="Main" onPointerLeave={() => setHoverKey(null)}>

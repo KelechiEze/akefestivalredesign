@@ -1,0 +1,326 @@
+/* =====================================================================
+   One colour per page. Each page keeps a single section in its brand
+   colour (red for Lagos and the festival pages, blue for London); every
+   other section is white with ink text.
+   ===================================================================== */
+/* the coloured section: a dark band turned brand colour */
+.lg-sec.lg-dark.pg-colour {
+  background:
+    radial-gradient(70% 90% at 85% 0%, #c93a24 0%, transparent 60%),
+    linear-gradient(160deg, var(--red) 0%, #7d1513 55%, var(--brown) 100%);
+}
+.lg.blue .lg-sec.lg-dark.pg-colour {
+  background:
+    radial-gradient(70% 90% at 85% 0%, #3552e6 0%, transparent 60%),
+    linear-gradient(160deg, var(--blue) 0%, #081a7a 55%, var(--navy) 100%);
+}
+.pg-colour .lg-headside p {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* white sections that used to be dark */
+.lg-sec.pg-light {
+  background: #fff;
+  color: var(--ink);
+}
+.pg-light .lg-reg-text {
+  color: var(--muted);
+}
+.pg-light .lg-soon {
+  background: rgba(29, 21, 21, 0.08);
+}
+.pg-light .lg-btn:not(.dark) .lg-soon {
+  background: rgba(255, 255, 255, 0.24);
+}
+.pg-light .lg-btn.dark .lg-soon {
+  background: rgba(255, 255, 255, 0.16);
+}
+.pg-light .lg-marquee {
+  border-top-color: var(--line);
+}
+.pg-light .lg-marquee span {
+  color: rgba(173, 31, 31, 0.08);
+}
+.lg.blue .pg-light .lg-marquee span {
+  color: rgba(10, 34, 157, 0.08);
+}
+
+/* programme: day tabs and rows in ink */
+.pg-light .lg-days {
+  background: var(--rtint);
+  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.1);
+}
+.pg-light .lg-days button {
+  color: var(--muted);
+}
+.pg-light .lg-days button.on {
+  color: #fff;
+}
+.pg-light .lg-day-pill {
+  background: var(--red);
+  box-shadow: 0 12px 24px -12px rgba(173, 31, 31, 0.7);
+}
+.pg-light .lg-rows,
+.pg-light .lg-row {
+  border-color: var(--line);
+}
+.pg-light .lg-row-btn::before {
+  background: var(--rtint);
+}
+.pg-light .lg-time {
+  color: var(--red);
+}
+.pg-light .lg-row-x {
+  box-shadow: inset 0 0 0 1px rgba(29, 21, 21, 0.18);
+}
+.pg-light .lg-row-x::before,
+.pg-light .lg-row-x::after {
+  background: var(--ink);
+  transition: background 0.3s;
+}
+.pg-light .lg-row-btn:hover .lg-row-x::before,
+.pg-light .lg-row-btn:hover .lg-row-x::after,
+.pg-light .lg-row.open .lg-row-x::before,
+.pg-light .lg-row.open .lg-row-x::after {
+  background: #fff;
+}
+.pg-light .lg-row.tbc {
+  color: rgba(29, 21, 21, 0.4);
+}
+.pg-light .lg-row.tbc .lg-kind {
+  color: rgba(29, 21, 21, 0.35);
+}
+.pg-light .lg-row-people {
+  color: var(--ink);
+}
+.pg-light .lg-row-when {
+  color: var(--muted);
+}
+.pg-light .lg-row-img {
+  box-shadow: 0 30px 50px -30px rgba(96, 16, 15, 0.55);
+}
+
+/* what's on cards: tinted paper that floods with the photo on hover */
+.pg-light .lg-oncard {
+  background: var(--rtint);
+  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.08);
+  color: var(--ink);
+  transition:
+    color 0.4s,
+    box-shadow 0.4s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pg-light .lg-on-n {
+  color: rgba(29, 21, 21, 0.45);
+  transition: color 0.4s;
+}
+.pg-light .lg-on-ic {
+  background: #fff;
+  color: var(--red);
+}
+.pg-light .lg-on-b {
+  color: var(--muted);
+}
+.pg-light .lg-oncard:hover,
+.pg-light .lg-oncard:focus-visible {
+  color: #fff;
+  box-shadow: 0 40px 70px -36px rgba(96, 16, 15, 0.65);
+}
+.pg-light .lg-oncard:hover .lg-on-n,
+.pg-light .lg-oncard:focus-visible .lg-on-n {
+  color: rgba(255, 255, 255, 0.6);
+}
+.pg-light .lg-oncard:hover .lg-on-b,
+.pg-light .lg-oncard:focus-visible .lg-on-b {
+  color: rgba(255, 255, 255, 0.86);
+}
+.pg-light .lg-ongrid::before {
+  background: radial-gradient(320px circle at calc(var(--sx) + 40px) calc(var(--sy) + 40px), rgba(243, 138, 50, 0.16), transparent 70%);
+}
+@media (hover: none) {
+  .pg-light .lg-on-b {
+    color: var(--muted);
+  }
+}
+
+/* the same on London's blue pages */
+.lg.blue .pg-light .lg-days {
+  background: var(--btint);
+  box-shadow: inset 0 0 0 1px rgba(10, 34, 157, 0.1);
+}
+.lg.blue .pg-light .lg-day-pill {
+  background: var(--blue);
+  box-shadow: 0 12px 24px -12px rgba(10, 34, 157, 0.7);
+}
+.lg.blue .pg-light .lg-row-btn::before,
+.lg.blue .pg-light .lg-oncard {
+  background: var(--btint);
+}
+.lg.blue .pg-light .lg-oncard {
+  box-shadow: inset 0 0 0 1px rgba(10, 34, 157, 0.08);
+}
+.lg.blue .pg-light .lg-time,
+.lg.blue .pg-light .lg-on-ic {
+  color: var(--blue);
+}
+.lg.blue .pg-light .lg-oncard:hover,
+.lg.blue .pg-light .lg-oncard:focus-visible {
+  box-shadow: 0 40px 70px -36px rgba(6, 21, 102, 0.65);
+}
+.lg.blue .pg-light .lg-ongrid::before {
+  background: radial-gradient(320px circle at calc(var(--sx) + 40px) calc(var(--sy) + 40px), rgba(10, 34, 157, 0.12), transparent 70%);
+}
+
+/* press kit on white */
+.pg-light .md-kit li {
+  background: var(--rtint);
+  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.08);
+}
+.pg-light .md-kit li:hover {
+  background: var(--rtint2);
+}
+.pg-light .md-kit-ic {
+  background: var(--red);
+  color: #fff;
+}
+.pg-light .md-kit-t small {
+  color: var(--muted);
+}
+.pg-light .md-pressphoto {
+  box-shadow: 0 60px 100px -50px rgba(96, 16, 15, 0.6);
+}
+
+/* ---------- white versions: back copies, on demand, ten questions ---------- */
+/* the glass form on white */
+.pg-light .ft-form {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 50px 90px -50px rgba(96, 16, 15, 0.35);
+}
+.pg-light .ft-field label,
+.pg-light .ft-chips legend {
+  color: var(--muted);
+}
+.pg-light .ft-field input,
+.pg-light .ft-field textarea {
+  background: #faf7f5;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+.pg-light .ft-field input::placeholder,
+.pg-light .ft-field textarea::placeholder {
+  color: rgba(29, 21, 21, 0.38);
+}
+.pg-light .ft-field input:hover,
+.pg-light .ft-field textarea:hover {
+  background: #fff;
+}
+.pg-light .ft-field input:focus,
+.pg-light .ft-field textarea:focus {
+  background: #fff;
+}
+.pg-light .ft-chips span {
+  box-shadow: inset 0 0 0 1px rgba(29, 21, 21, 0.16);
+  color: var(--ink);
+}
+.pg-light .ft-chips label:hover span {
+  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.45);
+}
+.pg-light .ft-chips input:checked + span {
+  background: var(--red);
+  color: #fff;
+}
+.pg .pg-light .ft-form .thanks {
+  background: var(--rtint);
+}
+
+/* back copies */
+.pg-light .rv-step {
+  color: var(--muted);
+}
+.pg-light .rv-list,
+.pg-light .rv-list li {
+  border-color: var(--line);
+}
+.pg-light .rv-li-t small,
+.pg-light .rv-note,
+.pg-light .rv-fine {
+  color: var(--muted);
+}
+.pg-light .rv-step-ctl button {
+  box-shadow: inset 0 0 0 1px rgba(29, 21, 21, 0.2);
+  color: var(--ink);
+}
+.pg-light .rv-step-ctl button:hover:not(:disabled) {
+  color: #fff;
+  box-shadow: none;
+}
+.pg-light .rv-mini {
+  box-shadow: 0 6px 12px -6px rgba(29, 21, 21, 0.5);
+}
+.pg-light .rv-receipt {
+  background: var(--rtint);
+  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.1);
+}
+.pg-light .rv-receipt li {
+  color: var(--ink);
+}
+.pg-light .rv-tot {
+  border-top-color: rgba(173, 31, 31, 0.25);
+}
+.pg-light .rv-tot span:last-child {
+  color: var(--muted);
+}
+
+/* on demand: the session list and the archive card */
+.pg-light .wn-list {
+  background: #faf7f5;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.pg-light .wn-item {
+  color: var(--ink);
+}
+.pg-light .wn-item:hover {
+  background: rgba(173, 31, 31, 0.05);
+}
+.pg-light .wn-itembg {
+  background: #fff;
+  box-shadow: 0 14px 30px -18px rgba(96, 16, 15, 0.45);
+}
+.pg-light .wn-num {
+  color: rgba(29, 21, 21, 0.35);
+}
+.pg-light .wn-iwhen {
+  color: var(--muted);
+}
+.pg-light .wn-player {
+  box-shadow: 0 50px 90px -50px rgba(96, 16, 15, 0.6);
+}
+.pg-light .md-years span em {
+  color: inherit;
+}
+.pg-light .md-archive {
+  background: var(--rtint);
+  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.08);
+}
+.pg-light .md-archive-year {
+  -webkit-text-stroke: 1.5px rgba(173, 31, 31, 0.4);
+}
+.pg-light .md-archive-k {
+  color: var(--red);
+}
+.pg-light .md-archive p:not(.md-archive-k) {
+  color: var(--muted);
+}
+
+/* ten questions: the guest card */
+.pg-light .nw-guest-in {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 50px 90px -50px rgba(96, 16, 15, 0.4);
+}
+.pg-light .nw-guest-row p {
+  color: var(--muted);
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { footerColumns, socials } from "@/lib/site";
-import { SiteForm } from "@/components/features/interactive";
+import { SiteForm } from "@/components/ui/site-form";
 import { SocialIcon } from "@/components/ui/icons";
 import { BackToTop, FooterMark } from "@/components/layout/footer-mark";
 

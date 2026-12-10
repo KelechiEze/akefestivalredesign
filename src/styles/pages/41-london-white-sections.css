@@ -1,0 +1,109 @@
+/* ---------- Tickets checkout on white ---------- */
+.pg-light .tk-basket {
+  border-color: rgba(10, 34, 157, 0.25);
+  background: #f6f7fc;
+}
+.pg-light .tk-basket-k {
+  color: var(--muted);
+}
+.pg-light .tk-line {
+  background: #fff;
+  box-shadow: 0 14px 30px -20px rgba(6, 21, 102, 0.45);
+  color: var(--ink);
+}
+.pg-light .tk-line b,
+.pg-light .tk-would {
+  color: var(--blue);
+}
+.pg-light .tk-empty {
+  color: var(--ink);
+}
+.pg-light .tk-note {
+  color: var(--muted);
+}
+
+/* ---------- Eat the Book booking card on white ---------- */
+.pg-light .lg-venue-in {
+  background: #f6f7fc;
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 34, 157, 0.08),
+    0 40px 80px -50px rgba(6, 21, 102, 0.5);
+  color: var(--ink);
+}
+.lg.blue .pg-light .lg-venue-ic {
+  background: var(--blue);
+  color: #fff;
+}
+.pg-light .lg-venue-in p {
+  color: var(--muted);
+}
+.pg-light .lg-venue-tag {
+  background: var(--btint);
+  color: var(--blue);
+}
+
+/* ---------- London marquees: a blue strip with white words ---------- */
+.lg.blue .lg-marquee span {
+  color: #fff;
+}
+.lg.blue .pg-light .lg-marquee {
+  border-top: 0;
+  background: linear-gradient(160deg, var(--blue) 0%, #081a7a 55%, var(--navy) 100%);
+}
+.lg.blue .pg-light .lg-marquee span {
+  color: #fff;
+}
+
+/* ---------- Venue & Travel, Partners: white newsletter block ---------- */
+.ft-white .ft-top {
+  position: relative;
+  margin: calc(-1 * clamp(72px, 9vw, 130px)) calc(-1 * max(5vw, 20px)) clamp(56px, 6vw, 88px);
+  padding: clamp(72px, 9vw, 130px) max(5vw, 20px) clamp(56px, 6vw, 88px);
+  border-bottom: 0;
+  background: #fff;
+  color: var(--ink);
+}
+.ft-white .ft-eyebrow span {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+.ft-white .ft-big em {
+  color: var(--blue);
+}
+.ft-white .ft-lede {
+  color: var(--muted);
+}
+.ft-white .ft-top .ft-form {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 50px 90px -50px rgba(6, 21, 102, 0.35);
+}
+.ft-white .ft-top .ft-field label,
+.ft-white .ft-top .ft-chips legend {
+  color: var(--muted);
+}
+.ft-white .ft-top .ft-field input {
+  background: #f6f7fc;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+}
+.ft-white .ft-top .ft-field input::placeholder {
+  color: rgba(29, 21, 21, 0.38);
+}
+.ft-white .ft-top .ft-chips span {
+  box-shadow: inset 0 0 0 1px rgba(29, 21, 21, 0.16);
+  color: var(--ink);
+}
+.ft-white .ft-top .ft-chips input:checked + span {
+  background: var(--blue);
+  color: #fff;
+}
+
+/* phones: keep the portrait in frame on the Review and Media heroes */
+@media (max-width: 760px) {
+  .pg-hero .lg-hero-photo img:is([src*="review-portrait"], [src*="hero%2Fmedia"]) {
+    object-position: 24% 30% !important;
+  }
+}

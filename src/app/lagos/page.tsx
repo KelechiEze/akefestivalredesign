@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { sec } from "@/lib/site";
-import { LagosHero, SectionDock } from "@/components/features/lagos/hero";
+import { LagosHero } from "@/components/features/lagos/hero";
+import { SectionDock } from "@/components/shared/section-dock";
 import {
   GuestsBlock,
   InvolvedBlock,
@@ -18,7 +19,7 @@ const DOCK = [
   { id: S.theme, label: "Theme" },
   { id: S.programme, label: "Programme" },
   { id: S.guests, label: "Guests" },
-  { id: S.whatsOn, label: "What’s On" },
+  { id: S.whatsOn, label: "What's On" },
   { id: S.register, label: "Register" },
   { id: S.getInvolved, label: "Get involved" },
   { id: S.past, label: "Past festivals" },

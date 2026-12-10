@@ -1,0 +1,214 @@
+/* =====================================================================
+   Aké London · Partners
+   ===================================================================== */
+.lp-card {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  margin-left: auto;
+  padding: clamp(26px, 3vw, 38px);
+  border-radius: 30px;
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgba(243, 138, 50, 0.22), transparent 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 60px 100px -50px rgba(2, 8, 40, 0.9);
+  color: #fff;
+}
+.lp-k {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.lp-num {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: clamp(72px, 9vw, 132px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.lp-num i {
+  font-style: normal;
+  color: var(--orange);
+}
+.lp-sub {
+  margin-top: 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(20px, 2vw, 26px);
+  font-style: italic;
+  color: #b9c8ff;
+}
+.lp-logos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 28px;
+}
+.lp-logos .pm-logo {
+  height: 76px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  --h: 30px !important;
+}
+.lp-logos .pg-word span {
+  font-size: 14px;
+}
+
+/* packages */
+.lp-pk {
+  background: linear-gradient(180deg, #f6f7fc, #fff);
+}
+.lp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.lp-tier {
+  min-height: 380px;
+}
+.lp-places {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+}
+.lp-places b {
+  font-size: 15px;
+  font-weight: 800;
+  opacity: 0.7;
+}
+.lp-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-width: 150px;
+}
+.lp-dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--blue);
+  transition: background 0.4s;
+}
+.lp-tier:hover .lp-dots i {
+  background: var(--orange);
+}
+.lp-friend {
+  font-size: 30px;
+  line-height: 1;
+  color: var(--orange);
+}
+.lp-tier h3 {
+  margin-top: 44px;
+}
+
+/* stands */
+.lp-st-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 100px);
+  align-items: center;
+}
+.lp-stands .lg-head {
+  margin-bottom: 0;
+}
+.lp-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 460px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lp-slots li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.3;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.lp-note {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 1100px) {
+  .lp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .lp-st-grid {
+    grid-template-columns: 1fr;
+  }
+  .lp-card {
+    margin: 0 auto;
+  }
+}
+@media (max-width: 560px) {
+  .lp-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.lp-num {
+  font-size: clamp(56px, 6.2vw, 100px);
+}
+.lp-tier .lg-inv-n {
+  top: auto;
+  bottom: 18px;
+}
+.lp-places {
+  justify-content: flex-start;
+}
+.lp-tier .lg-inv-cta {
+  position: relative;
+  z-index: 1;
+}
+
+/* glass cards that sit on a photo hero get a deeper navy backing, so the
+   map and the numbers read over a busy picture (no backdrop blur: it
+   costs a layer on every scroll frame) */
+.pg-hero:not(.no-photo) .ve-map,
+.pg-hero:not(.no-photo) .lp-card {
+  background:
+    radial-gradient(60% 60% at 85% 70%, rgba(243, 138, 50, 0.16), transparent 70%),
+    linear-gradient(160deg, rgba(10, 22, 82, 0.82), rgba(4, 10, 38, 0.9));
+}
+
+/* phones: the copy spans the whole width of the photo, so the veil
+   evens out across it, and a short (compact) hero puts its facts in the
+   flow under the words instead of pinning them to the corner */
+@media (max-width: 760px) {
+  .pg-hero:not(.no-photo) .pg-shade {
+    background:
+      linear-gradient(180deg, rgba(14, 7, 6, 0.5) 0%, rgba(14, 7, 6, 0.32) 30%, rgba(14, 7, 6, 0.42) 60%, rgba(14, 7, 6, 0.8) 100%);
+  }
+  .pg-hero.blue:not(.no-photo) .pg-shade {
+    background:
+      linear-gradient(180deg, rgba(4, 10, 38, 0.52) 0%, rgba(4, 10, 38, 0.34) 30%, rgba(4, 10, 38, 0.44) 60%, rgba(4, 10, 38, 0.82) 100%);
+  }
+  .pg-hero.compact .pg-facts {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 2;
+    margin: 32px 0 0;
+  }
+}

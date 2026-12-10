@@ -1,0 +1,314 @@
+/* =====================================================================
+   Aké London: Hay-style festival tiles and banners
+   What's On reads like a festival index: a photo first, the number,
+   title and one line beneath, and the whole tile is the link. Take part
+   is two wide photo banners with the words over the picture.
+   ===================================================================== */
+.ld-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 28px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ld-tile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: var(--ink);
+  text-decoration: none;
+}
+.ld-tile-img {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--btint);
+  box-shadow: 0 30px 60px -40px rgba(6, 21, 102, 0.55);
+  isolation: isolate;
+}
+.ld-tile-img img {
+  object-fit: cover;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* the blue rises from the bottom on hover, like the London ticket stub */
+.ld-tile-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(10, 34, 157, 0.82), rgba(10, 34, 157, 0.1) 70%, transparent);
+  transform: translateY(101%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ld-tile-ic {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--blue);
+  box-shadow: 0 14px 28px -14px rgba(6, 21, 102, 0.6);
+  transition:
+    background 0.4s,
+    color 0.4s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ld-tile-ic svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ld-tile-n {
+  margin: 20px 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--orange);
+  font-variant-numeric: tabular-nums;
+}
+.ld-tile-t {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: clamp(20px, 1.7vw, 25px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+.ld-tile-t span {
+  background: linear-gradient(var(--blue), var(--blue)) 0 100% / 0% 2px no-repeat;
+  transition: background-size 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ld-tile-t svg {
+  flex: none;
+  margin-top: 6px;
+  color: var(--blue);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ld-tile-b {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.ld-tile:hover .ld-tile-img img,
+.ld-tile:focus-visible .ld-tile-img img {
+  transform: scale(1.07);
+}
+.ld-tile:hover .ld-tile-sweep,
+.ld-tile:focus-visible .ld-tile-sweep {
+  transform: none;
+}
+.ld-tile:hover .ld-tile-ic,
+.ld-tile:focus-visible .ld-tile-ic {
+  background: var(--orange);
+  color: #fff;
+  transform: rotate(-8deg) scale(1.06);
+}
+.ld-tile:hover .ld-tile-t span,
+.ld-tile:focus-visible .ld-tile-t span {
+  background-size: 100% 2px;
+}
+.ld-tile:hover .ld-tile-t svg,
+.ld-tile:focus-visible .ld-tile-t svg {
+  transform: translateX(5px);
+}
+.ld-tile:focus-visible {
+  outline: none;
+}
+.ld-tile:focus-visible .ld-tile-img {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
+}
+
+/* take part: two wide photo banners */
+.ld-banners {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2vw, 28px);
+}
+.ld-banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(380px, 34vw, 500px);
+  overflow: hidden;
+  border-radius: 30px;
+  color: #fff;
+  text-decoration: none;
+  isolation: isolate;
+  box-shadow: 0 50px 90px -50px rgba(6, 21, 102, 0.7);
+}
+.ld-banner-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.ld-banner-img img {
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ld-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(4, 10, 38, 0.05) 20%, rgba(4, 10, 38, 0.55) 60%, rgba(4, 10, 38, 0.9) 100%);
+  transition: opacity 0.6s;
+}
+.ld-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(160deg, rgba(10, 34, 157, 0.15), rgba(10, 34, 157, 0.85));
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.ld-banner-n {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  font-size: clamp(54px, 6vw, 92px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.55);
+}
+.ld-banner-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(24px, 3vw, 40px);
+}
+.ld-banner-ic {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  color: #fff;
+  transition:
+    background 0.4s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ld-banner-ic svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ld-banner h3 {
+  margin: 0;
+  font-size: clamp(28px, 2.8vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+.ld-banner p {
+  max-width: 36ch;
+  margin: 10px 0 22px;
+  font-size: 16px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.85);
+}
+.ld-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--blue);
+  transition:
+    background 0.4s,
+    color 0.4s;
+}
+.ld-banner-cta svg {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ld-banner:hover .ld-banner-img img,
+.ld-banner:focus-visible .ld-banner-img img {
+  transform: scale(1.06);
+}
+.ld-banner:hover::after,
+.ld-banner:focus-visible::after {
+  opacity: 1;
+}
+.ld-banner:hover .ld-banner-ic,
+.ld-banner:focus-visible .ld-banner-ic {
+  background: var(--orange);
+  transform: rotate(-8deg);
+}
+.ld-banner:hover .ld-banner-cta,
+.ld-banner:focus-visible .ld-banner-cta {
+  background: var(--orange);
+  color: #fff;
+}
+.ld-banner:hover .ld-banner-cta svg,
+.ld-banner:focus-visible .ld-banner-cta svg {
+  transform: translateX(4px);
+}
+.ld-banner:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 4px;
+}
+
+@media (max-width: 1100px) {
+  .ld-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .ld-banners {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .ld-tiles {
+    grid-template-columns: 1fr;
+  }
+  .ld-tile-img {
+    aspect-ratio: 16 / 11;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-tile-img img,
+  .ld-banner-img img,
+  .ld-tile-sweep {
+    transition: none;
+  }
+}
+
+/* phones: every hero's facts sit in the flow under the buttons */
+@media (max-width: 760px) {
+  .pg-hero .pg-facts {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: 2;
+    margin: 32px 0 0;
+  }
+}

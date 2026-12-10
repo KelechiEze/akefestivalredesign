@@ -1,0 +1,61 @@
+/* =====================================================================
+   Header menus (Festivals, Media, About Us): white panels
+   ===================================================================== */
+nav.main .drop .dpanel {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(29, 21, 21, 0.07),
+    0 40px 80px -30px rgba(60, 20, 15, 0.35),
+    0 12px 24px -12px rgba(60, 20, 15, 0.18);
+  color: var(--ink);
+}
+/* simple lists (Media, About Us) */
+nav.main .dd li a {
+  color: var(--ink);
+}
+nav.main .dd-hl,
+nav.main .mm-hl {
+  background: var(--rtint);
+  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.08);
+}
+nav.main .dd-ic {
+  background: var(--rtint);
+  color: var(--red);
+}
+nav.main .dd li a.on .dd-ic {
+  background: var(--red);
+  color: #fff;
+}
+nav.main .dd-t small {
+  color: var(--muted);
+}
+nav.main .dd li a.on .arr {
+  color: var(--red);
+}
+nav.main .dd-preview {
+  background: var(--rtint);
+}
+/* the Festivals mega menu: Lagos and London columns */
+nav.main .col {
+  --hi: var(--red);
+  background: #faf7f5;
+  box-shadow: inset 0 0 0 1px rgba(29, 21, 21, 0.06);
+}
+nav.main .col.london {
+  --hi: var(--blue);
+  background: #f6f7fc;
+}
+nav.main .col li a {
+  color: rgba(29, 21, 21, 0.78);
+}
+nav.main .mm-n {
+  color: rgba(29, 21, 21, 0.32);
+}
+nav.main .col li a:hover,
+nav.main .col li a:focus-visible {
+  color: var(--ink);
+}
+nav.main .col.london .mm-hl {
+  background: var(--btint);
+  box-shadow: inset 0 0 0 1px rgba(10, 34, 157, 0.08);
+}

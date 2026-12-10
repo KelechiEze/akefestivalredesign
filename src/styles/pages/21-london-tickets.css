@@ -1,0 +1,276 @@
+/* =====================================================================
+   Aké London · Tickets
+   ===================================================================== */
+.tk-banner {
+  overflow: hidden;
+  padding: 16px 0;
+  background: var(--orange);
+  white-space: nowrap;
+}
+.tk-banner > div {
+  display: inline-flex;
+  animation: pmslide 40s linear infinite;
+}
+.tk-banner span {
+  padding-right: 28px;
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #2b1300;
+}
+.tk-banner i {
+  margin: 0 14px;
+  font-style: normal;
+  color: #fff;
+}
+.tk-stubs {
+  background: linear-gradient(180deg, #f6f7fc, #fff);
+}
+.tk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+.tk-grid > div {
+  height: 100%;
+}
+.tk-stub {
+  --stub: #fff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 26px;
+  background: var(--stub);
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 34, 157, 0.1),
+    0 30px 60px -44px rgba(6, 21, 102, 0.5);
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.5s;
+}
+.tk-stub:hover {
+  transform: translateY(-10px) rotate(-0.6deg);
+  box-shadow:
+    inset 0 0 0 1px rgba(10, 34, 157, 0.2),
+    0 50px 70px -40px rgba(6, 21, 102, 0.6);
+}
+.tk-stub.hl {
+  --stub: var(--blue);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.15),
+    0 40px 70px -36px rgba(10, 34, 157, 0.8);
+}
+.tk-stub.on {
+  box-shadow:
+    inset 0 0 0 3px var(--orange),
+    0 50px 70px -40px rgba(243, 138, 50, 0.6);
+}
+.tk-top {
+  position: relative;
+  padding: 28px 26px 22px;
+}
+.tk-flag {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--orange);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.tk-top h3 {
+  margin: 0;
+  font-size: clamp(20px, 1.7vw, 24px);
+  letter-spacing: -0.02em;
+}
+.tk-price {
+  margin: 14px 0 0;
+  font-size: clamp(38px, 3.6vw, 54px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: var(--blue);
+}
+.tk-stub.hl .tk-price {
+  color: #fff;
+}
+/* the tear line, with a notch either side */
+.tk-perf {
+  position: relative;
+  display: block;
+  margin: 0 18px;
+  border-top: 2px dashed rgba(10, 34, 157, 0.18);
+}
+.tk-stub.hl .tk-perf {
+  border-top-color: rgba(255, 255, 255, 0.35);
+}
+.tk-perf::before,
+.tk-perf::after {
+  content: "";
+  position: absolute;
+  top: -14px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f6f7fc;
+}
+.tk-perf::before {
+  left: -32px;
+}
+.tk-perf::after {
+  right: -32px;
+}
+.tk-bottom {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 22px 26px 26px;
+}
+.tk-bottom ul {
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+.tk-bottom li {
+  position: relative;
+  padding: 6px 0 6px 24px;
+  font-size: 14px;
+  line-height: 1.45;
+  opacity: 0.82;
+}
+.tk-bottom li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 12px;
+  height: 7px;
+  border-left: 2px solid var(--orange);
+  border-bottom: 2px solid var(--orange);
+  transform: rotate(-45deg);
+}
+.tk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 13px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blue);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  --fill: var(--orange);
+  --fill-ink: #fff;
+}
+.tk-stub.hl .tk-btn {
+  background: #fff;
+  color: var(--navy);
+}
+.tk-btn.ghost {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(10, 34, 157, 0.25);
+  color: var(--blue);
+}
+.tk-btn[aria-pressed="true"] {
+  background: var(--orange);
+  box-shadow: none;
+  color: #fff;
+}
+
+/* checkout */
+.tk-check-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 100px);
+  align-items: start;
+}
+.tk-check .lg-head {
+  margin-bottom: 28px;
+}
+.tk-check .lg-title {
+  font-size: clamp(40px, 5vw, 76px);
+}
+.tk-basket {
+  padding: clamp(22px, 2.6vw, 32px);
+  border: 2px dashed rgba(143, 184, 255, 0.35);
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.tk-basket-k {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.tk-basket-list {
+  min-height: 64px;
+}
+.tk-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 3px 0 0 var(--orange);
+  font-size: 16px;
+  font-weight: 700;
+}
+.tk-line b {
+  color: #ffc79a;
+}
+.tk-empty {
+  margin: 0;
+  padding: 14px 0;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.tk-would {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #ffc79a;
+}
+.tk-note {
+  margin: 18px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@media (max-width: 1100px) {
+  .tk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .tk-check-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .tk-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-banner > div {
+    animation: none;
+  }
+}

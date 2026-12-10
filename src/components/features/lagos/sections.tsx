@@ -36,7 +36,7 @@ import {
   youtubeChannel,
   type Session,
 } from "@/lib/site";
-import { Arrow, EchoTitle, Eyebrow, Reveal, Shutter, ease } from "./kit";
+import { Arrow, EchoTitle, Eyebrow, Reveal, Shutter, ease } from "@/components/shared/motion-kit";
 
 const S = sec.lagos;
 const byId = (id: string) => sessions.find((s) => s.id === id) as Session;
@@ -71,14 +71,14 @@ export function ThemeBlock() {
               ry.set(0);
             }}
           >
-            <Image src="/images/2026_theme.png" alt="The 2026 theme artwork, Native Intelligence" fill sizes="(max-width: 900px) 90vw, 44vw" />
+            <Image src="/images/theme/2026-theme.png" alt="The 2026 theme artwork, Native Intelligence" fill sizes="(max-width: 900px) 90vw, 44vw" />
             <motion.span className="lg-art-glare" style={{ background: glare }} aria-hidden="true" />
           </motion.div>
           <span className="lg-art-tag">Aké 2026 · Theme artwork</span>
         </Reveal>
 
         <div>
-          <Eyebrow>The 2026 theme</Eyebrow>
+          <Eyebrow>The theme</Eyebrow>
           <EchoTitle id="lg-theme-t">Native Intelligence</EchoTitle>
           <Reveal as="p" className="lg-lede">
             <em>Native Intelligence</em> argued for the lasting value of deep reading. Writers, artists and thinkers asked what we
@@ -125,20 +125,18 @@ export function ProgrammeBlock() {
   const d = programme2026[day];
 
   return (
-    <section ref={ref} className="lg-sec lg-dark lg-prog" id={S.programme} aria-labelledby="lg-prog-t">
-      <Shutter target={ref} dir="h" />
-      <div className="lg-glow" aria-hidden="true" />
+    <section ref={ref} className="lg-sec pg-light lg-prog" id={S.programme} aria-labelledby="lg-prog-t">
       <div className="lg-wrap">
         <div className="lg-head">
           <div>
-            <Eyebrow dark>19 to 21 November 2026</Eyebrow>
-            <EchoTitle id="lg-prog-t" e2="#ffc79a">
+            <Eyebrow>19 to 21 November 2026</Eyebrow>
+            <EchoTitle id="lg-prog-t">
               Programme
             </EchoTitle>
           </div>
           <div className="lg-headside">
             <p>Three days of book chats, panels, film, poetry and music. Open a session for its people and its recording.</p>
-            <button type="button" className="lg-btn ghost fx" aria-disabled="true" title="The 2026 programme PDF is coming soon">
+            <button type="button" className="lg-btn dark fx" aria-disabled="true" title="The 2026 programme PDF is coming soon">
               Download PDF <span className="lg-soon">Soon</span>
             </button>
           </div>
@@ -258,7 +256,7 @@ export function GuestsBlock() {
           <div className="lg-headside">
             <p>Writers, panellists, performers and hosts from the 2026 programme. Each name opens their session.</p>
             <Link className="lg-btn dark fx" href={at(routes.media, sec.media.onDemand)}>
-              Watch their sessions <Arrow />
+              All 2026 guests <Arrow />
             </Link>
           </div>
         </div>
@@ -334,15 +332,13 @@ export function GuestsBlock() {
 export function WhatsOnBlock() {
   const ref = useRef<HTMLElement>(null);
   return (
-    <section ref={ref} className="lg-sec lg-dark lg-on" id={S.whatsOn} aria-labelledby="lg-on-t">
-      <Shutter target={ref} dir="v" />
-      <div className="lg-glow" aria-hidden="true" />
+    <section ref={ref} className="lg-sec pg-light lg-on" id={S.whatsOn} aria-labelledby="lg-on-t">
       <div className="lg-wrap">
         <div className="lg-head">
           <div>
-            <Eyebrow dark>Eight ways in</Eyebrow>
-            <EchoTitle id="lg-on-t" e2="#ffc79a">
-              What’s On
+            <Eyebrow>Eight ways in</Eyebrow>
+            <EchoTitle id="lg-on-t">
+              {"What's On"}
             </EchoTitle>
           </div>
           <div className="lg-headside">
@@ -500,7 +496,7 @@ export function PastBlock() {
                 <span className="lg-past-foot">
                   <span>
                     <b>{p.title}</b>
-                    <small>{p.note}</small>
+                    {p.note && <small>{p.note}</small>}
                   </span>
                 </span>
               </article>

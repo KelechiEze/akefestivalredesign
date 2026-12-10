@@ -1,7 +1,7 @@
 "use client";
 
 /*
-  Aké Lagos: the opening screen, and the floating section menu.
+  Aké Lagos: the opening screen.
 
   Hero: a full-screen festival photo on a slow drift, darkened toward the
   words. When the page is ready (after the preloader on a first visit), six
@@ -9,18 +9,15 @@
   eyebrow, the "Aké Lagos" headline with its echo, the theme line, the text
   and buttons rise in, and three facts settle along the foot. The photo eases
   toward the pointer and drifts upward as the page scrolls.
-
-  Dock: once the hero has scrolled away, a glass pill rises at the foot of
-  the screen with a link to each section; a highlight slides to whichever
-  section is on screen. It steps aside while the footer is in view.
 */
+
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { useRef } from "react";
 import { useApp } from "@/components/layout/providers";
 import { NEWSLETTER, routes } from "@/lib/site";
-import { Arrow, EchoTitle, ease } from "./kit";
+import { Arrow, EchoTitle, ease } from "@/components/shared/motion-kit";
 
 const COLS = 6;
 
@@ -54,7 +51,7 @@ export function LagosHero() {
     >
       <motion.div className="lg-hero-photo" style={reduce ? undefined : { y: photoY }}>
         <motion.div className="lg-hero-drift" style={reduce ? undefined : { x: sx, y: sy }}>
-          <Image src="/images/DSC04137.jpg" alt="" fill priority sizes="100vw" quality={92} />
+          <Image src="/images/hero/festivals.png" alt="" fill priority sizes="100vw" quality={92} style={{ objectPosition: "60% 35%" }} />
         </motion.div>
       </motion.div>
       <div className="lg-hero-shade" aria-hidden="true" />
@@ -75,17 +72,17 @@ export function LagosHero() {
       <motion.div className="lg-hero-body" style={reduce ? undefined : { opacity: fade }}>
         <Rise go={go} delay={d}>
           <p className="lg-eyebrow inv">
-            <span>14th edition · 19 to 21 November 2026</span>
+            <span>14th edition · Native Intelligence</span>
           </p>
         </Rise>
         <Rise go={go} delay={d + 0.1}>
-          <EchoTitle as="h1" id="lg-title" className="xl" e1="#f38a32" e2="#ffc79a">
-            Aké Lagos
+          <EchoTitle as="h1" id="lg-title" className="lg" e1="#f38a32" e2="#ffc79a">
+            Aké Arts &amp; Book Festival, Lagos
           </EchoTitle>
         </Rise>
         <Rise go={go} delay={d + 0.2}>
           <p className="lg-hero-theme">
-            <span>2026 theme</span> <em>Native Intelligence</em>
+            <em>19 to 21 November 2026 · Lagos</em>
           </p>
         </Rise>
         <Rise go={go} delay={d + 0.3}>
@@ -145,73 +142,5 @@ function Rise({ go, delay, children }: { go: boolean; delay: number; children: R
     >
       {children}
     </motion.div>
-  );
-}
-
-/* ---------- the floating section menu ---------- */
-export function SectionDock({ items }: { items: { id: string; label: string }[] }) {
-  const [show, setShow] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
-
-  useEffect(() => {
-    const els = items.map((it) => document.getElementById(it.id)).filter((e): e is HTMLElement => !!e);
-    const footer = document.querySelector("footer");
-    const update = () => {
-      const vh = window.innerHeight;
-      // the section crossing the middle of the screen is the active one
-      let cur: string | null = null;
-      for (const el of els) {
-        const r = el.getBoundingClientRect();
-        if (r.top <= vh * 0.5) cur = el.id;
-      }
-      const footTop = footer ? footer.getBoundingClientRect().top : Infinity;
-      setActive(cur);
-      setShow(window.scrollY > vh * 0.8 && footTop > vh * 0.92);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [items]);
-
-  // keep the active link in view inside the dock on small screens
-  const listRef = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const list = listRef.current;
-    const a = list?.querySelector<HTMLElement>("a.on");
-    if (!list || !a) return;
-    list.scrollTo({ left: a.offsetLeft - list.clientWidth / 2 + a.offsetWidth / 2, behavior: "smooth" });
-  }, [active]);
-
-  return (
-    <AnimatePresence>
-      {show && (
-        <motion.nav
-          className="lg-dock"
-          aria-label="On this page"
-          initial={{ opacity: 0, y: 30, x: "-50%" }}
-          animate={{ opacity: 1, y: 0, x: "-50%" }}
-          exit={{ opacity: 0, y: 30, x: "-50%" }}
-          transition={{ duration: 0.5, ease }}
-        >
-          <ul ref={listRef}>
-            {items.map((it) => (
-              <li key={it.id}>
-                <a href={`#${it.id}`} className={active === it.id ? "on" : undefined}>
-                  {active === it.id && <motion.span layoutId="lg-dock-on" className="lg-dock-pill" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
-                  <span className="lg-dock-t">{it.label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className="lg-dock-top" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
-            <Arrow up />
-          </button>
-        </motion.nav>
-      )}
-    </AnimatePresence>
   );
 }
