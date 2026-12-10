@@ -279,7 +279,7 @@
   align-items: center;
 }
 .ld-take {
-  background: linear-gradient(180deg, #f6f7fc, #fff);
+  background: #fff;
 }
 .ld-invgrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -288,7 +288,7 @@
   -webkit-text-stroke-color: rgba(10, 34, 157, 0.16);
 }
 .ld-faq {
-  background: linear-gradient(180deg, #fff, #f6f7fc);
+  background: #fff;
 }
 .ld-faq-grid {
   display: grid;

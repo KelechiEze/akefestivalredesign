@@ -144,7 +144,7 @@
 /* gallery: drifting columns */
 .md-gallery {
   overflow: hidden;
-  background: linear-gradient(180deg, #fff, #faf5f1);
+  background: #fff;
 }
 .md-tabs {
   background: rgba(29, 21, 21, 0.04);

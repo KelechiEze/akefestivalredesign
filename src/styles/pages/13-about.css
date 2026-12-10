@@ -95,7 +95,7 @@
 
 /* partners */
 .ab-partners {
-  background: linear-gradient(180deg, #faf6f3, #fff);
+  background: #fff;
 }
 
 /* contact */
@@ -197,7 +197,7 @@
 
 /* site map */
 .ab-map {
-  background: linear-gradient(180deg, #fff 0%, #faf5f1 100%);
+  background: #fff;
 }
 .ab-cols {
   display: grid;

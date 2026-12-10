@@ -38,12 +38,12 @@ nav.main .dd-preview {
 /* the Festivals mega menu: Lagos and London columns */
 nav.main .col {
   --hi: var(--red);
-  background: #faf7f5;
+  background: #fff;
   box-shadow: inset 0 0 0 1px rgba(29, 21, 21, 0.06);
 }
 nav.main .col.london {
   --hi: var(--blue);
-  background: #f6f7fc;
+  background: #fff;
 }
 nav.main .col li a {
   color: rgba(29, 21, 21, 0.78);

@@ -84,7 +84,7 @@
   border-radius: 5px;
 }
 .ve-line {
-  background: linear-gradient(180deg, #fff, #f6f7fc);
+  background: #fff;
 }
 .ve-card {
   cursor: default;
