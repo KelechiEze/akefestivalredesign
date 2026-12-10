@@ -2,9 +2,10 @@
 
 /*
   Site chrome: a floating glass header (approved menu, Festivals mega-menu,
-  London pill, WATCH LIVE, full-screen mobile menu), the blue London sub-bar,
-  and the footer slot. London pages get `.ldn`, which swaps the accent
-  colours, the logo and shows the sub-bar.
+  London pill, WATCH LIVE, full-screen mobile menu) and the footer slot.
+  London pages get `.ldn`, which swaps the accent colours and the logo, and
+  their header carries the London menu instead: Festivals, then the London
+  pages, Watch live and tickets.
 
   The header compacts once the page scrolls, tucks away while scrolling down
   and comes back on the way up. A pill slides between menu items on hover and
@@ -32,6 +33,12 @@ import {
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+/* the London header: the Festivals mega-menu, then each London page */
+const londonMenu: MenuItem[] = [
+  ...menu.filter((m) => m.key === "festivals"),
+  ...londonSubnav.map((l): MenuItem => ({ kind: "link", key: l.href, label: l.label, href: l.href })),
+];
+
 export function SiteShell({ children, footer }: { children: React.ReactNode; footer: React.ReactNode }) {
   const path = usePathname();
   const ldn = isLondon(path);
@@ -41,18 +48,6 @@ export function SiteShell({ children, footer }: { children: React.ReactNode; foo
     <div className={`site${ldn ? " ldn" : ""}${path === "/" ? " home" : ""}${ftWhite ? " ft-white" : ""}`}>
       {/* key: a fresh header per page closes any open menu after navigating */}
       <Header key={path} path={path} />
-      <div className="subbar" aria-label="Aké London">
-        <div className="wrap">
-          {londonSubnav.map((l) => (
-            <Link key={l.href} href={l.href} className={path === l.href ? "on" : undefined}>
-              {l.label}
-            </Link>
-          ))}
-          <Link className="btn" href={routes.londonTickets}>
-            Early bird tickets
-          </Link>
-        </div>
-      </div>
       <main>{children}</main>
       <OffscreenPause path={path} />
       {footer}
@@ -70,7 +65,10 @@ function Header({ path }: { path: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const active = activeMenuKey(path);
+  // London pages get their own menu: Festivals, then the London pages
+  const ldn = isLondon(path);
+  const items = ldn ? londonMenu : menu;
+  const active = ldn ? path : activeMenuKey(path);
 
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => {
@@ -121,7 +119,7 @@ function Header({ path }: { path: string }) {
 
         <nav className="main" aria-label="Main" onPointerLeave={() => setHoverKey(null)}>
           <ul>
-            {menu.map((m) => {
+            {items.map((m) => {
               const hasPanel = m.kind !== "link";
               const isOpen = openKey === m.key;
               return (
@@ -188,11 +186,13 @@ function Header({ path }: { path: string }) {
             <i />
             Watch live
           </Link>
-          {/* routes to the Aké London page */}
-          <Link className="navldn fx" href={routes.london}>
-            <span>London</span>3 July 2027
-            <Arrow />
-          </Link>
+          {/* routes to the Aké London page (already there on London pages) */}
+          {!ldn && (
+            <Link className="navldn fx" href={routes.london}>
+              <span>London</span>3 July 2027
+              <Arrow />
+            </Link>
+          )}
           <Link className="cta fx" href={routes.londonTickets}>
             Early bird tickets
             <Arrow />

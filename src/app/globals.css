@@ -1228,45 +1228,6 @@ li.london .mobsubs a:hover {
   }
 }
 
-/* ---------- London sub-menu ---------- */
-.subbar {
-  display: none;
-  background: var(--blue);
-  padding: 0 max(3vw, 16px);
-}
-.ldn .subbar {
-  display: block;
-}
-.subbar .wrap {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  overflow-x: auto;
-  min-height: 54px;
-}
-.subbar a {
-  color: #fff;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 15px;
-  padding: 8px 12px;
-  border-radius: 5px;
-  white-space: nowrap;
-  flex: none;
-}
-.subbar a.on,
-.subbar a:hover {
-  background: rgba(255, 255, 255, 0.16);
-}
-.subbar .btn {
-  margin-left: auto;
-  background: #fff;
-  color: var(--blue);
-  border-color: #fff;
-  min-height: 40px;
-  padding: 6px 16px;
-}
-
 /* ---------- home hero: 8-panel louver slider ---------- */
 .lv {
   --pad: max(4.5vw, 20px);

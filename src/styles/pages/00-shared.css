@@ -179,72 +179,8 @@
   background: rgba(4, 10, 38, 0.8);
 }
 
-/* the London sub-menu: a frosted pill floating over the top of the page */
 .site {
   position: relative;
-}
-.ldn .subbar {
-  position: absolute;
-  z-index: 40;
-  top: calc(var(--navh) + 10px);
-  left: 50%;
-  translate: -50% 0;
-  width: max-content;
-  max-width: calc(100vw - 24px);
-  padding: 5px;
-  border-radius: 999px;
-  background: rgba(4, 10, 38, 0.55);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
-}
-.ldn .subbar .wrap {
-  min-height: 0;
-  gap: 2px;
-  scrollbar-width: none;
-}
-.ldn .subbar .wrap::-webkit-scrollbar {
-  display: none;
-}
-.ldn .subbar a {
-  padding: 9px 16px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
-  transition:
-    background 0.3s,
-    color 0.3s;
-}
-.ldn .subbar a:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-.ldn .subbar a.on {
-  background: #fff;
-  color: var(--navy);
-}
-.ldn .subbar .btn {
-  margin-left: 6px;
-  min-height: 0;
-  padding: 9px 16px;
-  border: 0;
-  background: var(--orange);
-  color: #fff;
-  font-size: 13px;
-  --fill: #fff;
-  --fill-ink: var(--navy);
-}
-@media (max-width: 760px) {
-  .ldn .subbar {
-    top: calc(var(--navh) + 8px);
-  }
-  .ldn .subbar .btn {
-    display: none;
-  }
-  .ldn .subbar a {
-    padding: 8px 12px;
-  }
 }
 
 /* ---------- shared pieces ---------- */
