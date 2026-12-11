@@ -494,7 +494,6 @@
 .rv-dots li.on {
   width: 34px;
   background: var(--orange);
-  box-shadow: 0 6px 14px -6px rgba(243, 138, 50, 0.9);
 }
 .rv-dots li.done {
   width: 18px;
@@ -639,7 +638,6 @@
   margin-left: auto;
   background: var(--orange);
   color: #fff;
-  box-shadow: 0 12px 24px -12px rgba(243, 138, 50, 0.9);
 }
 .rv-navbtn.next:disabled {
   background: rgba(29, 21, 21, 0.1);
@@ -675,11 +673,13 @@
 /* the issue list asks for a choice while the last step waits */
 .rv-pick.ask .rv-list {
   border-radius: 5px;
+  outline: 2px solid transparent;
+  outline-offset: 6px;
   animation: rvask 1.6s ease-in-out infinite;
 }
 @keyframes rvask {
   50% {
-    box-shadow: 0 0 0 6px rgba(243, 138, 50, 0.18);
+    outline-color: rgba(243, 138, 50, 0.45);
   }
 }
 @media (prefers-reduced-motion: reduce) {
