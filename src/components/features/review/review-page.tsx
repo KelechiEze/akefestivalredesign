@@ -15,7 +15,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { issueColors, reviewIssues } from "@/lib/site";
-import { OrderSteps } from "./order-steps";
+// The step-by-step details form is switched off for now; see BackCopies below.
+// import { OrderSteps } from "./order-steps";
+import { OuidaLink } from "./ouida-link";
 import { RingEllipses } from "@/components/ui/wire";
 import { Marquee, PageHero, Reveal, SectionHead, TiltCard, ease } from "@/components/shared/page-kit";
 
@@ -141,8 +143,9 @@ function Issues({ onAdd, qty }: { onAdd: (k: number) => void; qty: number[] }) {
 /* ---------- back copies ---------- */
 function BackCopies({ qty, bump, flash }: { qty: number[]; bump: (k: number, d: number) => void; flash: number | null }) {
   const ref = useRef<HTMLElement>(null);
-  // set by the details steps while their last step waits for an issue
-  const [ask, setAsk] = useState(false);
+  // Switched off with the details form: set while its last step waits for an issue.
+  // const [ask, setAsk] = useState(false);
+  const ask = false;
 
   return (
     <section ref={ref} className="lg-sec pg-light rv-back" id={BACK} aria-labelledby="rv-back-t">
@@ -194,8 +197,12 @@ function BackCopies({ qty, bump, flash }: { qty: number[]; bump: (k: number, d: 
             <p className="rv-note">All 13 issues. Years and stock to be confirmed. Prices are set by Ouida Books.</p>
           </div>
 
-          {/* 2. details + receipt */}
+          {/* 2. details + receipt: the step-by-step form is switched off for now.
+              People go straight to Ouida Books instead. To bring the form back,
+              restore this line, the OrderSteps import and the ask state above.
           <OrderSteps qty={qty} onAsk={setAsk} />
+          */}
+          <OuidaLink qty={qty} />
         </form>
       </div>
       <Marquee words={["The Aké Review", "New writing", "Art", "Back copies", "Ouida Books"]} />

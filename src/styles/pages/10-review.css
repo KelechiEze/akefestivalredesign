@@ -680,3 +680,20 @@
     animation: none;
   }
 }
+
+/* back copies: the card that sends people to Ouida Books */
+.rv-go {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-self: start;
+}
+.rv-go .rv-step,
+.rv-go .rv-fine {
+  margin: 0;
+}
+.rv-go .rv-pay {
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+}
