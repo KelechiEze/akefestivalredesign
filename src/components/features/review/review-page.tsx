@@ -15,17 +15,11 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { issueColors, reviewIssues } from "@/lib/site";
+import { OrderSteps } from "./order-steps";
 import { RingEllipses } from "@/components/ui/wire";
-import { Arrow, Chips, Field, Marquee, PageHero, Reveal, SectionHead, TiltCard, ease } from "@/components/shared/page-kit";
+import { Marquee, PageHero, Reveal, SectionHead, TiltCard, ease } from "@/components/shared/page-kit";
 
 const BACK = "back-copies";
-const SHIP = {
-  "Nigeria": "Delivery in Nigeria",
-  "United Kingdom": "Delivery to the UK",
-  "Collect at Aké Lagos": "Collect at Aké Lagos",
-  "Collect at Aké London": "Collect at Aké London",
-} as const;
-type Ship = keyof typeof SHIP;
 const ink = (k: number) => (issueColors[k % issueColors.length] === "#F38A32" ? "#2b1300" : "#fff");
 
 export function ReviewPage() {
@@ -147,10 +141,8 @@ function Issues({ onAdd, qty }: { onAdd: (k: number) => void; qty: number[] }) {
 /* ---------- back copies ---------- */
 function BackCopies({ qty, bump, flash }: { qty: number[]; bump: (k: number, d: number) => void; flash: number | null }) {
   const ref = useRef<HTMLElement>(null);
-  const [del, setDel] = useState<Ship>("Nigeria");
-  const [msg, setMsg] = useState("");
-  const n = qty.reduce((a, b) => a + b, 0);
-  const needsAddress = del === "Nigeria" || del === "United Kingdom";
+  // set by the details steps while their last step waits for an issue
+  const [ask, setAsk] = useState(false);
 
   return (
     <section ref={ref} className="lg-sec pg-light rv-back" id={BACK} aria-labelledby="rv-back-t">
@@ -162,19 +154,9 @@ function BackCopies({ qty, bump, flash }: { qty: number[]; bump: (k: number, d: 
           side="Choose the issues you want and we send you to Ouida Books in Lagos to pay. Ouida handles payment and delivery."
         />
 
-        <form
-          className="rv-order"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setMsg(
-              n
-                ? "On the live site you would now go to Ouida Books to pay. This order form isn't connected yet, so nothing was sent."
-                : "Choose at least one issue first.",
-            );
-          }}
-        >
+        <form className="rv-order" onSubmit={(e) => e.preventDefault()}>
           {/* 1. choose issues */}
-          <div className="rv-pick">
+          <div className={`rv-pick${ask ? " ask" : ""}`}>
             <p className="rv-step">
               <span>1</span> Choose issues
             </p>
@@ -213,77 +195,7 @@ function BackCopies({ qty, bump, flash }: { qty: number[]; bump: (k: number, d: 
           </div>
 
           {/* 2. details + receipt */}
-          <div className="rv-slip ft-form">
-            <p className="rv-step">
-              <span>2</span> Your details
-            </p>
-            <div className="ft-fields">
-              <Field id="o-name" label="Full name" required auto="name" placeholder="Your full name" />
-              <Field id="o-email" label="Email" type="email" required auto="email" placeholder="you@example.com" />
-            </div>
-            <Field id="o-phone" label="Phone (for the courier)" auto="tel" placeholder="+234 or +44" />
-            <Chips name="o-del" legend="Delivery" options={Object.keys(SHIP)} value={del} onChange={(v) => setDel(v as Ship)} />
-            <AnimatePresence initial={false}>
-              {needsAddress && (
-                <motion.div
-                  key="addr"
-                  className="ft-field rv-addr"
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.45, ease }}
-                >
-                  <label htmlFor="o-addr">Delivery address</label>
-                  <textarea id="o-addr" placeholder="Street, city, postcode" />
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div className="rv-receipt" aria-live="polite">
-              {n ? (
-                <>
-                  <ul>
-                    <AnimatePresence initial={false}>
-                      {reviewIssues.map((iss, k) =>
-                        qty[k] ? (
-                          <motion.li
-                            key={iss.name}
-                            layout
-                            initial={{ opacity: 0, x: -10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: 10 }}
-                            transition={{ duration: 0.35, ease }}
-                          >
-                            <span>{iss.name}</span>
-                            <b>× {qty[k]}</b>
-                          </motion.li>
-                        ) : null,
-                      )}
-                    </AnimatePresence>
-                  </ul>
-                  <p className="rv-tot">
-                    <span>
-                      {n} cop{n > 1 ? "ies" : "y"}
-                    </span>
-                    <span>{SHIP[del]}</span>
-                  </p>
-                  <p className="rv-fine">Price and delivery cost shown on the Ouida Books page.</p>
-                </>
-              ) : (
-                <p className="rv-fine">Choose at least one issue.</p>
-              )}
-            </div>
-
-            <button className="ft-submit fx rv-pay" type="submit">
-              Continue to Ouida Books to pay <Arrow out />
-            </button>
-            <p className="rv-fine">Your choice of issues goes with you, so you do not have to pick them again.</p>
-            {msg && (
-              <div className="thanks" role="status">
-                {msg}
-              </div>
-            )}
-          </div>
+          <OrderSteps qty={qty} onAsk={setAsk} />
         </form>
       </div>
       <Marquee words={["The Aké Review", "New writing", "Art", "Back copies", "Ouida Books"]} />
