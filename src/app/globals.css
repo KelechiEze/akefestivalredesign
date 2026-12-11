@@ -3320,9 +3320,7 @@ details p {
 .pre-sheet {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 60% 50% at 50% 46%, #fff 0%, rgba(255, 255, 255, 0) 70%),
-    #f8f2ee;
+  background: #fff;
 }
 .pre-frame {
   position: absolute;
