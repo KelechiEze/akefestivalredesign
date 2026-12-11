@@ -8,39 +8,18 @@
   Past issues  white. All thirteen issues as covers on a shelf: each lifts and
                catches a band of light on hover, and "Add to order" puts a copy
                straight into the back-copies order below and glides there.
-  Back copies  Issues with steppers on the left; on the right the details,
-               asked one step at a time (name, email and phone, delivery,
-               address), each sliding in, ending on a summary and receipt
-               that hands off to Ouida Books in Lagos.
+  Back copies  dark, with the horizontal shutter. Issues with steppers on the
+               left; on the right a frosted order slip (details, delivery chips,
+               a live receipt) that hands off to Ouida Books in Lagos.
 */
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { issueColors, reviewIssues } from "@/lib/site";
+import { OrderSteps } from "./order-steps";
 import { RingEllipses } from "@/components/ui/wire";
-import { Arrow, Chips, Marquee, PageHero, Reveal, SectionHead, TiltCard, ease } from "@/components/shared/page-kit";
+import { Marquee, PageHero, Reveal, SectionHead, TiltCard, ease } from "@/components/shared/page-kit";
 
 const BACK = "back-copies";
-const SHIP = {
-  "Nigeria": "Delivery in Nigeria",
-  "United Kingdom": "Delivery to the UK",
-  "Collect at Aké Lagos": "Collect at Aké Lagos",
-  "Collect at Aké London": "Collect at Aké London",
-} as const;
-type Ship = keyof typeof SHIP;
-type StepKey = "name" | "contact" | "delivery" | "address" | "pay";
-const STEP_TITLE: Record<StepKey, string> = {
-  name: "Your name",
-  contact: "Email and phone",
-  delivery: "Delivery",
-  address: "Delivery address",
-  pay: "Check and pay",
-};
-/* each step slides in from the side it is coming from */
-const slide = {
-  enter: (dir: number) => ({ x: dir * 56, opacity: 0 }),
-  in: { x: 0, opacity: 1 },
-  out: (dir: number) => ({ x: dir * -56, opacity: 0 }),
-};
 const ink = (k: number) => (issueColors[k % issueColors.length] === "#F38A32" ? "#2b1300" : "#fff");
 
 export function ReviewPage() {
@@ -159,58 +138,11 @@ function Issues({ onAdd, qty }: { onAdd: (k: number) => void; qty: number[] }) {
   );
 }
 
-/* ---------- the order: issues and copies ---------- */
-function Receipt({ qty, n, del }: { qty: number[]; n: number; del: Ship }) {
-  return (
-    <div className="rv-receipt" aria-live="polite">
-      {n ? (
-        <>
-          <ul>
-            {reviewIssues.map((iss, k) =>
-              qty[k] ? (
-                <li key={iss.name}>
-                  <span>{iss.name}</span>
-                  <b>× {qty[k]}</b>
-                </li>
-              ) : null,
-            )}
-          </ul>
-          <p className="rv-tot">
-            <span>
-              {n} cop{n > 1 ? "ies" : "y"}
-            </span>
-            <span>{SHIP[del]}</span>
-          </p>
-          <p className="rv-fine">Price and delivery cost shown on the Ouida Books page.</p>
-        </>
-      ) : (
-        <p className="rv-fine">No issues chosen yet. Choose at least one on the left.</p>
-      )}
-    </div>
-  );
-}
-
 /* ---------- back copies ---------- */
 function BackCopies({ qty, bump, flash }: { qty: number[]; bump: (k: number, d: number) => void; flash: number | null }) {
   const ref = useRef<HTMLElement>(null);
-  const pane = useRef<HTMLDivElement>(null);
-  const moved = useRef(false);
-  const [del, setDel] = useState<Ship>("Nigeria");
-  const [d, setD] = useState({ name: "", email: "", phone: "", addr: "" });
-  const [at, setAt] = useState<StepKey>("name");
-  const [dir, setDir] = useState(1);
-  const [msg, setMsg] = useState("");
-  const n = qty.reduce((a, b) => a + b, 0);
-  const needsAddress = del === "Nigeria" || del === "United Kingdom";
-  const steps: StepKey[] = ["name", "contact", "delivery", ...(needsAddress ? (["address"] as const) : []), "pay"];
-  const i = Math.max(0, steps.indexOf(at));
-  const go = (to: StepKey) => {
-    setDir(steps.indexOf(to) > i ? 1 : -1);
-    moved.current = true;
-    setMsg("");
-    setAt(to);
-  };
-  const set = (k: keyof typeof d) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setD((v) => ({ ...v, [k]: e.target.value }));
+  // set by the details steps while their last step waits for an issue
+  const [ask, setAsk] = useState(false);
 
   return (
     <section ref={ref} className="lg-sec pg-light rv-back" id={BACK} aria-labelledby="rv-back-t">
@@ -222,21 +154,9 @@ function BackCopies({ qty, bump, flash }: { qty: number[]; bump: (k: number, d: 
           side="Choose the issues you want and we send you to Ouida Books in Lagos to pay. Ouida handles payment and delivery."
         />
 
-        <form
-          className="rv-order"
-          onSubmit={(e) => {
-            e.preventDefault();
-            // each step's fields are checked by the browser before this runs
-            if (at !== "pay") return go(steps[i + 1]);
-            setMsg(
-              n
-                ? "On the live site you would now go to Ouida Books to pay. This order form isn't connected yet, so nothing was sent."
-                : "Choose at least one issue first.",
-            );
-          }}
-        >
+        <form className="rv-order" onSubmit={(e) => e.preventDefault()}>
           {/* 1. choose issues */}
-          <div className="rv-pick">
+          <div className={`rv-pick${ask ? " ask" : ""}`}>
             <p className="rv-step">
               <span>1</span> Choose issues
             </p>
@@ -274,119 +194,8 @@ function BackCopies({ qty, bump, flash }: { qty: number[]; bump: (k: number, d: 
             <p className="rv-note">All 13 issues. Years and stock to be confirmed. Prices are set by Ouida Books.</p>
           </div>
 
-          {/* 2. details, one question at a time */}
-          <div className="rv-slip ft-form">
-            <p className="rv-step">
-              <span>2</span> Your details
-            </p>
-            <div className="rv-prog-row">
-              <span>
-                Step {i + 1} of {steps.length}
-              </span>
-              <b>{STEP_TITLE[at]}</b>
-            </div>
-            <ol className="rv-prog" aria-hidden="true">
-              {steps.map((s, k) => (
-                <li key={s} className={k <= i ? "on" : ""} />
-              ))}
-            </ol>
-
-            <div className="rv-stage">
-              <AnimatePresence mode="wait" initial={false} custom={dir}>
-                <motion.div
-                  key={at}
-                  ref={pane}
-                  className="rv-pane"
-                  custom={dir}
-                  variants={slide}
-                  initial="enter"
-                  animate="in"
-                  exit="out"
-                  transition={{ duration: 0.32, ease }}
-                  onAnimationComplete={(def) => {
-                    if (def !== "in" || !moved.current) return;
-                    pane.current?.querySelector<HTMLElement>("input:checked, input:not([type=radio]), textarea, .rv-pay")?.focus();
-                  }}
-                >
-                  {at === "name" && (
-                    <div className="ft-field">
-                      <label htmlFor="o-name">Full name</label>
-                      <input id="o-name" required autoComplete="name" placeholder="Your full name" value={d.name} onChange={set("name")} />
-                    </div>
-                  )}
-                  {at === "contact" && (
-                    <>
-                      <div className="ft-field">
-                        <label htmlFor="o-email">Email</label>
-                        <input id="o-email" type="email" required autoComplete="email" placeholder="you@example.com" value={d.email} onChange={set("email")} />
-                      </div>
-                      <div className="ft-field">
-                        <label htmlFor="o-phone">Phone</label>
-                        <input id="o-phone" type="tel" required autoComplete="tel" placeholder="+234 or +44" value={d.phone} onChange={set("phone")} />
-                      </div>
-                    </>
-                  )}
-                  {at === "delivery" && (
-                    <Chips name="o-del" legend="How should your copies reach you?" options={Object.keys(SHIP)} value={del} onChange={(v) => setDel(v as Ship)} />
-                  )}
-                  {at === "address" && (
-                    <div className="ft-field">
-                      <label htmlFor="o-addr">Delivery address</label>
-                      <textarea id="o-addr" required rows={4} autoComplete="street-address" placeholder="Street, city, postcode" value={d.addr} onChange={set("addr")} />
-                    </div>
-                  )}
-                  {at === "pay" && (
-                    <>
-                      <dl className="rv-sum">
-                        {(
-                          [
-                            ["Name", d.name, "name"],
-                            ["Email", d.email, "contact"],
-                            ["Phone", d.phone, "contact"],
-                            ["Delivery", del, "delivery"],
-                            ...(needsAddress ? [["Address", d.addr, "address"]] : []),
-                          ] as [string, string, StepKey][]
-                        ).map(([dt, dd, to]) => (
-                          <div key={dt}>
-                            <dt>{dt}</dt>
-                            <dd>{dd}</dd>
-                            <button type="button" onClick={() => go(to)} aria-label={`Change ${dt.toLowerCase()}`}>
-                              Change
-                            </button>
-                          </div>
-                        ))}
-                      </dl>
-                      <Receipt qty={qty} n={n} del={del} />
-                      <button className="ft-submit fx rv-pay" type="submit">
-                        Continue to Ouida Books to pay <Arrow out />
-                      </button>
-                      <p className="rv-fine">Your choice of issues goes with you, so you do not have to pick them again.</p>
-                      {msg && (
-                        <div className="thanks" role="status">
-                          {msg}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            <div className="rv-nav">
-              {i > 0 ? (
-                <button type="button" className="rv-prev" onClick={() => go(steps[i - 1])}>
-                  <Arrow back /> Back
-                </button>
-              ) : (
-                <span />
-              )}
-              {at !== "pay" && (
-                <button className="ft-submit fx rv-next" type="submit">
-                  Next <Arrow />
-                </button>
-              )}
-            </div>
-          </div>
+          {/* 2. details + receipt */}
+          <OrderSteps qty={qty} onAsk={setAsk} />
         </form>
       </div>
       <Marquee words={["The Aké Review", "New writing", "Art", "Back copies", "Ouida Books"]} />
