@@ -131,6 +131,70 @@ export const programmeTimes = ["10:00", "11:15", "12:30", "14:00", "15:30"];
 export const reviewIssues = Array.from({ length: 13 }, (_, i) => ({ name: `Issue ${i + 1}`, year: "Year to confirm" }));
 export const issueColors = ["#AD1F1F", "#60100F", "#F38A32", "#7A2E5E", "#2E5E4E", "#1F3A5F"];
 
+/* The Aké Review on Ouida Books' shop, newest first. Covers, volumes, cover
+   lines, cover stories and quotes are as printed on each issue; prices as
+   listed on Ouida Books (December 2026). */
+export type ShelfIssue = {
+  year: string;
+  volume?: string;
+  cover: string;
+  href: string;
+  quote?: string;
+  who?: string;
+  lines?: string[];
+  also?: string[];
+  price: string;
+};
+const ouida = (y: string) => `https://ouidalagos.com/product/ake-review-${y}/`;
+const shelfCover = (y: string) => `/images/books/review/ake-review-${y}.jpg`;
+const latest = ["Festival Guide", "Ten Questions", "Reflections", "Fiction", "Poetry", "Art", "Puzzle"];
+const classic = ["Interviews", "Ten Questions", "Short Fiction", "Poetry", "Art & Photography"];
+export const reviewShelf: ShelfIssue[] = [
+  { year: "2026", volume: "Volume XIII", lines: latest },
+  { year: "2025", volume: "Volume XII", lines: latest },
+  { year: "2023", volume: "Volume X", lines: ["Festival Guide", "Ten Questions", "Interviews", "Prose", "Poetry", "Art", "Programme of Events", "Photography"] },
+  {
+    year: "2022",
+    volume: "Volume 9",
+    quote: "For me, life is stronger than death. Resilience and survival are about continuing the cycle of life.",
+    who: "Interview with Véronique Tadjo",
+    lines: ["Interviews", "Ten Questions", "Reflections", "Poetry", "Art & Photography"],
+  },
+  {
+    year: "2021",
+    volume: "Volume 8",
+    quote: "Living among strangers to whom your alienness matters is alienating.",
+    who: "Interview with Abdulrazak Gurnah",
+    lines: classic,
+  },
+  { year: "2020", volume: "Volume 7", quote: "I simply hope my books will be read", who: "Interview with Maryse Condé", lines: classic },
+  {
+    year: "2018",
+    volume: "Volume 5",
+    quote: "The plan was to do a definitive work on dictatorships in Africa…",
+    who: "Interview with Nuruddin Farah",
+    lines: classic,
+  },
+  {
+    year: "2015",
+    volume: "Volume 2",
+    quote: "Ours Is Not Yet a Humane Society",
+    who: "Interview with Niyi Osundare",
+    lines: ["Interviews", "Ten Questions", "Short Fiction", "Poetry", "Art"],
+    also: ["Home Is Always A Slippery Word: interview with 2015 Caine Prize winner Namwali Serpell"],
+  },
+  {
+    year: "2014",
+    quote: "Celebrating Wole Soyinka at 80",
+    lines: ["Interviews", "Short Fiction", "Poetry", "Articles"],
+    also: [
+      "Injustice Breeds Injustice: Ken Saro-Wiwa Jr, 20 years on",
+      "If There's a Glass Ceiling, Take a Hammer and Smash It! Interview with Edwige Renée Dro and Hawa Golakai",
+    ],
+  },
+].map((i) => ({ ...i, cover: shelfCover(i.year), href: ouida(i.year), price: i.year === "2026" ? "₦25,000" : "₦20,000" }));
+export const shelfIssue = (year: string) => reviewShelf.find((i) => i.year === year);
+
 export const LONDON_DATE = "2027-07-03";
 export const calendarHref =
   "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Ak%C3%A9%20Festival%20London&dates=20270703T080000Z/20270703T200000Z&location=Gateway%20House%2C%20Woolwich%2C%20London";

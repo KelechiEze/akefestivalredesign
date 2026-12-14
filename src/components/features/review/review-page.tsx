@@ -18,22 +18,26 @@ import { issueColors, reviewIssues } from "@/lib/site";
 // The step-by-step details form is switched off for now; see BackCopies below.
 // import { OrderSteps } from "./order-steps";
 import { OuidaLink } from "./ouida-link";
+import { PastIssues } from "./past-issues";
 import { RingEllipses } from "@/components/ui/wire";
-import { Marquee, PageHero, Reveal, SectionHead, TiltCard, ease } from "@/components/shared/page-kit";
+// Reveal is used only by the switched-off Past issues grid below.
+import { Marquee, PageHero, /* Reveal, */ SectionHead, TiltCard, ease } from "@/components/shared/page-kit";
 
 const BACK = "back-copies";
 const ink = (k: number) => (issueColors[k % issueColors.length] === "#F38A32" ? "#2b1300" : "#fff");
 
 export function ReviewPage() {
   const [qty, setQty] = useState(() => reviewIssues.map(() => 0));
-  const [flash, setFlash] = useState<number | null>(null);
+  // setFlash is used only by the switched-off "Add to order" (see add below).
+  const [flash /* , setFlash */] = useState<number | null>(null);
   const bump = (k: number, d: number) => setQty((q) => q.map((v, i) => (i === k ? Math.max(0, Math.min(10, v + d)) : v)));
-  const add = (k: number) => {
-    bump(k, 1);
-    setFlash(k);
-    window.setTimeout(() => setFlash(null), 1400);
-    document.getElementById(BACK)?.scrollIntoView({ behavior: "smooth" });
-  };
+  // Used by the old Past issues grid's "Add to order" (switched off, see below).
+  // const add = (k: number) => {
+  //   bump(k, 1);
+  //   setFlash(k);
+  //   window.setTimeout(() => setFlash(null), 1400);
+  //   document.getElementById(BACK)?.scrollIntoView({ behavior: "smooth" });
+  // };
 
   return (
     <div className="lg pg">
@@ -55,7 +59,8 @@ export function ReviewPage() {
         ]}
         art={<CoverFan />}
       />
-      <Issues onAdd={add} qty={qty} />
+      {/* <Issues onAdd={add} qty={qty} /> */}
+      <PastIssues />
       <BackCopies qty={qty} bump={bump} flash={flash} />
     </div>
   );
@@ -88,7 +93,11 @@ function CoverFan() {
   );
 }
 
-/* ---------- past issues ---------- */
+/* ---------- past issues ----------
+   The grid of drawn covers below is switched off: Past issues now shows the
+   real covers from Ouida Books (see past-issues.tsx). To bring the grid back,
+   uncomment this function, the onAdd helper in ReviewPage and its <Issues />.
+
 function Issues({ onAdd, qty }: { onAdd: (k: number) => void; qty: number[] }) {
   return (
     <section className="lg-sec rv-issues" id="past-issues" aria-labelledby="rv-issues-t">
@@ -139,6 +148,7 @@ function Issues({ onAdd, qty }: { onAdd: (k: number) => void; qty: number[] }) {
     </section>
   );
 }
+*/
 
 /* ---------- back copies ---------- */
 function BackCopies({ qty, bump, flash }: { qty: number[]; bump: (k: number, d: number) => void; flash: number | null }) {
