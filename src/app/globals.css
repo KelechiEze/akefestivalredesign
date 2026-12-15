@@ -1456,10 +1456,8 @@ li.london .mobsubs a:hover {
   --fill: #fff;
   --fill-ink: #000;
   color: #fff;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(20, 12, 10, 0.32); /* a tint, not a backdrop blur: the slats move behind it */
   border: 1px solid rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 
 .lv-nav {
@@ -1540,9 +1538,7 @@ li.london .mobsubs a:hover {
   height: 50px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(20, 12, 10, 0.28); /* a tint, not a backdrop blur: the slats move behind it */
   color: #fff;
   cursor: pointer;
   --fill: #fff;

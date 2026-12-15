@@ -1,7 +1,7 @@
 "use client";
 
 /*
-  Past issues: every Aké Review cover as a numbered card that lifts and
+  Past issues: every Aké Review cover as a card that lifts and
   catches a band of light on hover. Under each cover the year, the volume
   and the price, and "Add to cart": issues are sold on the site now, through
   the shop's cart. The cover opens the issue's own page (/review/<year>).
@@ -38,9 +38,6 @@ export function PastIssues() {
             <Reveal as="li" key={iss.year} delay={(k % 3) * 0.08}>
               <div className="rv-card">
                 <Link className="rv-card-link" href={`${routes.review}/${iss.year}`} aria-label={`The Aké Review ${iss.year}, ${iss.price}`}>
-                  <span className="rv-card-n" aria-hidden="true">
-                    {String(k + 1).padStart(2, "0")}
-                  </span>
                   <span className="rv-card-cover">
                     <span className="rv-real-cover">
                       <Image src={iss.cover} alt="" fill sizes="(max-width: 700px) 30vw, 420px" quality={92} draggable={false} />

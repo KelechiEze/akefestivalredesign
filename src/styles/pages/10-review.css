@@ -133,21 +133,6 @@
   position: relative;
   perspective: 900px;
 }
-.rv-card-n {
-  position: absolute;
-  z-index: 0;
-  top: -0.42em;
-  right: 2px;
-  font-size: clamp(48px, 4.6vw, 72px);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.06em;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(29, 21, 21, 0.16);
-  transition:
-    -webkit-text-stroke-color 0.5s,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
 .rv-card-cover {
   position: relative;
   z-index: 1;
@@ -165,10 +150,6 @@
 .rv-card:hover .rv-sheen {
   transform: translateX(130%);
   transition: transform 1.3s cubic-bezier(0.45, 0, 0.2, 1);
-}
-.rv-card:hover .rv-card-n {
-  -webkit-text-stroke-color: var(--orange);
-  transform: translateY(-8px);
 }
 .rv-card-foot {
   display: flex;

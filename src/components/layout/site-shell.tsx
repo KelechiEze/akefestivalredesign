@@ -142,7 +142,7 @@ function Header({ path }: { path: string }) {
         animate={{ y: hidden ? "-170%" : "0%" }}
         transition={{ duration: 0.35, ease }}
       >
-        <Link className="logo" href={routes.home} aria-label="Aké Arts & Book Festival, home">
+        <Link className="logo" href={ldn ? routes.london : routes.home} aria-label={ldn ? "Aké London, home" : "Aké Arts & Book Festival, home"}>
           <Image className="la" src="/images/brand/ake-logo.png" alt="Aké Arts & Book Festival" width={451} height={180} preload />
           <Image className="lo" src="/images/brand/ake-london-logo.png" alt="Aké Arts & Book Festival London" width={420} height={240} />
         </Link>
@@ -264,6 +264,7 @@ const DROP_INFO: Record<string, DropInfo> = {
   Partners: { desc: "The organisations behind the festival", img: "/images/gallery/DSC_2830.jpg", icon: "hands" },
   Contact: { desc: "Write to the Aké team", img: "/images/gallery/IMG_9144.jpg", icon: "mail" },
   "About the day": { desc: "Saturday 3 July 2027, Gateway House", img: "/images/hero/london.png", icon: "org" },
+  Programme: { desc: "The day, 09:00 to 21:00", img: "/images/gallery/DSC04384.jpg", icon: "org" },
   "Eat the Book": { desc: "Dishes from African novels, at lunch", img: "/images/gallery/IMG_9125.jpg", icon: "hands" },
   FAQs: { desc: "Questions from the press", img: "/images/gallery/DSC04149.jpg", icon: "press" },
   News: { desc: "Stories from the festival", img: "/images/gallery/DSC04384.jpg", icon: "press" },
@@ -438,8 +439,7 @@ type Group = { key: string; label: string; href: string; links: MenuLink[]; tone
 
 /** Flattens the menu into rows; the Festivals mega-menu becomes Lagos and London (London first on London pages). */
 function mobileRows(ldn: boolean): Group[] {
-  if (ldn) return londonMenu.map((m) => ({ key: m.key, label: m.label, href: m.href, links: m.kind === "drop" ? m.links : [] }));
-  return menu.flatMap((m): Group[] => {
+  return (ldn ? londonMenu : menu).flatMap((m): Group[] => {
     if (m.kind === "mega") {
       const lagos: Group = { key: "lagos", label: m.lagos[0].label, href: m.lagos[0].href, links: m.lagos.slice(1) };
       const london: Group = { key: "london", label: m.london[0].label, href: m.london[0].href, links: m.london.slice(1), tone: "london" };
@@ -466,7 +466,13 @@ function MobileMenu({ close, active, path }: { close: () => void; active: string
   const rows = mobileRows(ldnPage);
   const home: Group = { key: "home", label: "Home", href: routes.home, links: [] };
   const groups = ldnPage
-    ? [[{ key: "london", label: "Aké London", href: routes.london, links: [], tone: "london" as const }, ...rows.slice(0, 3)], rows.slice(3), [{ key: "lagos", label: "Aké Lagos", href: routes.lagos, links: [] }]]
+    ? (() => {
+        // London first with its festival links, then the London menu, then Aké Lagos with its links
+        const rest = rows.filter((r) => r.key !== "london" && r.key !== "lagos");
+        const lon = rows.find((r) => r.key === "london")!;
+        const lag = rows.find((r) => r.key === "lagos")!;
+        return [[lon, ...rest.slice(0, 2)], rest.slice(2), [lag]];
+      })()
     : [
         [home, ...rows.filter((r) => ["lagos", "london", "review"].includes(r.key))],
         rows.filter((r) => ["media", "news", "shop", "about"].includes(r.key)),

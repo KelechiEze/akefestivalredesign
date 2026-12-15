@@ -91,11 +91,16 @@ export function activeMenuKey(path: string) {
   return "";
 }
 
-/** London pages: their own menu (Lagos pages keep `menu`). Eat the Book sits under About the day; tickets are the ticket button. */
-/** Links to shared pages (Media, News, Merch, About) go to their /london copies, so you stay in London. */
+/**
+  London pages: their own menu (Lagos pages keep `menu`). It opens with the
+  same Festivals mega-menu, where London pages show the London column on the
+  left and Lagos on the right. Programme and Eat the Book sit under About the
+  day; tickets are the ticket button. Links to shared pages (Media, News,
+  Merch, About) go to their /london copies, so you stay in London.
+*/
 export const londonMenu: MenuItem[] = ([
+  menu[0],
   { kind: "link", key: "ldn-venue", label: "Venue", href: routes.londonVenue },
-  { kind: "link", key: "ldn-programme", label: "Programme", href: at(routes.london, sec.london.day) },
   {
     kind: "drop",
     key: "ldn-day",
@@ -103,6 +108,7 @@ export const londonMenu: MenuItem[] = ([
     href: routes.london,
     links: [
       { label: "About the day", href: routes.london },
+      { label: "Programme", href: at(routes.london, sec.london.day) },
       { label: "Eat the Book", href: routes.londonEat },
     ],
   },

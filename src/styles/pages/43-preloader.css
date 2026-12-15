@@ -49,35 +49,20 @@
 .pl-corner.tr {
   right: clamp(18px, 3vw, 40px);
 }
-.pl-count {
-  position: absolute;
-  right: clamp(18px, 3vw, 40px);
-  bottom: clamp(14px, 2.4vw, 30px);
-  display: flex;
-  align-items: flex-start;
-  gap: 4px;
-  margin: 0;
-  font-size: clamp(36px, 5vw, 64px);
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-.pl-count i {
-  font-style: normal;
-  font-size: 0.32em;
-  color: var(--red);
-}
-
 /* the word */
 .pl-word {
   width: min(92vw, 1240px);
 }
+.pl-w {
+  position: relative;
+  width: 100%;
+}
 .pl-svg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   overflow: visible;
 }
 .pl-svg text {
@@ -85,19 +70,25 @@
   font-weight: 900;
   font-variation-settings: "opsz" 32;
 }
+.pl-knock {
+  mix-blend-mode: screen;
+}
+.pl-hole {
+  fill: #000;
+}
 .pl-ghost {
   fill: none;
   stroke: rgba(173, 31, 31, 0.14);
   stroke-width: 2;
 }
-.pl-svg.tall {
+.pl-w.tall {
   display: none;
 }
 @media (max-width: 700px) {
-  .pl-svg.wide {
+  .pl-w.wide {
     display: none;
   }
-  .pl-svg.tall {
+  .pl-w.tall {
     display: block;
   }
   .pl-word {
@@ -105,10 +96,29 @@
   }
 }
 
-/* six columns of photos drifting against each other inside the letters */
+/* the photos: six HTML columns under the lettering, sliding on the compositor */
+.pl-w {
+  isolation: isolate;
+}
+.pl-window {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: hidden;
+  background: #ad1f1f;
+}
 .pl-col {
-  transform-box: fill-box;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  height: 300%;
+  will-change: transform;
   animation: pldrift 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+.pl-col span {
+  flex: 1 1 0;
+  background-position: center;
+  background-size: cover;
 }
 .pl-col.c1,
 .pl-col.c3,

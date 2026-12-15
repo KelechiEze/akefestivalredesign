@@ -3,9 +3,8 @@
 /*
   Aké London · Venue & Travel.
 
-  Hero       navy. A drawn map of the Thames bend with the Elizabeth line
-             running east from central London to Woolwich, where a pin pulses
-             over Gateway House; the photo of the venue sits on the map.
+  Intro      white, words only (no hero): the title, the address, the
+             line about the venue, the two links and three quick facts.
   The line   white. The Elizabeth line drawn as you scroll.
   The day    navy, vertical shutter. Accessibility, where to stay and the day
              itself, as cards that fill with blue from the bottom on hover.
@@ -13,11 +12,19 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useRef } from "react";
 import { mapsHref } from "@/lib/site";
-import { Photo } from "@/components/ui/wire";
-import { PageHero, Reveal, SectionHead, Shutter, TiltCard } from "@/components/shared/page-kit";
+import { Reveal, SectionHead, Shutter } from "@/components/shared/page-kit";
 import { LineJourney } from "./elizabeth-line";
 
 const LINE = "by-elizabeth-line";
+const FACTS: [string, string][] = [
+  ["Station", "Woolwich"],
+  ["Line", "Elizabeth"],
+  ["Doors", "09:00"],
+];
+const rise = {
+  hidden: { opacity: 0, y: 26 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] as const } },
+};
 const CARDS = [
   {
     t: "Accessibility",
@@ -53,33 +60,45 @@ const CARDS = [
 ];
 
 export function VenuePage() {
+  const reduce = useReducedMotion();
   return (
     <div className="lg pg blue">
-      <PageHero
-        photo="/images/photos/DSC04137.jpg"
-        photoPos="50% 45%"
-        tone="blue"
-        eyebrow="Aké London · the venue"
-        title="Venue & Travel"
-        size="lg"
-        line={
-          <>
-            <span>Gateway House, Woolwich</span>
-            <em>South-east London · Elizabeth line</em>
-          </>
-        }
-        text={<p>A modern conference venue with its own kitchen, a short walk from Woolwich station.</p>}
-        ctas={[
-          { label: "Open in Google Maps", href: mapsHref },
-          { label: "By Elizabeth line", href: `#${LINE}`, kind: "ghost" },
-        ]}
-        facts={[
-          { dt: "Station", dd: "Woolwich" },
-          { dt: "Line", dd: "Elizabeth" },
-          { dt: "Doors", dd: "09:00" },
-        ]}
-        art={<MapArt />}
-      />
+      {/* the first section: words only, no hero */}
+      <section className="ve-intro" aria-labelledby="ve-title">
+        <motion.div className="ve-intro-in" initial={reduce ? false : "hidden"} animate="show" variants={{ show: { transition: { staggerChildren: 0.08 } } }}>
+          <motion.p className="ve-eyebrow" variants={rise}>
+            Aké London · the venue
+          </motion.p>
+          <motion.h1 id="ve-title" className="ve-title" variants={rise}>
+            Venue &amp; Travel
+          </motion.h1>
+          <motion.div className="ve-intro-row" variants={rise}>
+            <div>
+              <p className="ve-where">
+                <b>Gateway House, Woolwich</b>
+                <span>South-east London · Elizabeth line</span>
+              </p>
+              <p className="ve-text">A modern conference venue with its own kitchen, a short walk from Woolwich station.</p>
+              <div className="ve-ctas">
+                <a className="ve-btn" href={mapsHref} target="_blank" rel="noreferrer">
+                  Open in Google Maps
+                </a>
+                <a className="ve-btn ghost" href={`#${LINE}`}>
+                  By Elizabeth line
+                </a>
+              </div>
+            </div>
+            <dl className="ve-facts">
+              {FACTS.map(([dt, dd]) => (
+                <div key={dt}>
+                  <dt>{dt}</dt>
+                  <dd>{dd}</dd>
+                </div>
+              ))}
+            </dl>
+          </motion.div>
+        </motion.div>
+      </section>
 
       <section className="lg-sec ve-line" id={LINE} aria-labelledby="ve-l-t">
         <div className="lg-wrap">
@@ -96,70 +115,6 @@ export function VenuePage() {
 
       <DayCards />
     </div>
-  );
-}
-
-/* ---------- the drawn map ---------- */
-function MapArt() {
-  const reduce = useReducedMotion();
-  const draw = (delay: number) =>
-    reduce ? {} : { initial: { pathLength: 0 }, animate: { pathLength: 1 }, transition: { delay, duration: 2.2, ease: [0.65, 0, 0.35, 1] as const } };
-  return (
-    <TiltCard className="ve-map" max={7}>
-      <svg viewBox="0 0 560 420" aria-hidden="true">
-        <defs>
-          <pattern id="ve-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-            <path d="M28 0H0V28" fill="none" stroke="rgba(255,255,255,.06)" strokeWidth="1" />
-          </pattern>
-        </defs>
-        <rect width="560" height="420" fill="url(#ve-grid)" />
-        {/* the Thames */}
-        <motion.path
-          d="M-20 150 C 60 140, 110 210, 170 205 S 250 120, 310 150 S 360 285, 420 270 S 500 210, 590 230"
-          fill="none"
-          stroke="rgba(143,184,255,.35)"
-          strokeWidth="26"
-          strokeLinecap="round"
-          {...draw(0.6)}
-        />
-        {/* the Elizabeth line */}
-        <motion.path
-          d="M20 110 L 150 110 L 240 150 L 330 175 L 410 238 L 520 250"
-          fill="none"
-          stroke="#6950A1"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          {...draw(1)}
-        />
-        {[
-          [20, 110],
-          [150, 110],
-          [240, 150],
-          [330, 175],
-        ].map(([x, y]) => (
-          <circle key={x} cx={x} cy={y} r="7" fill="#fff" stroke="#6950A1" strokeWidth="4" />
-        ))}
-        <circle cx="520" cy="250" r="7" fill="#fff" stroke="#6950A1" strokeWidth="4" />
-        <text x="20" y="90" className="ve-t">
-          Paddington
-        </text>
-        <text x="210" y="132" className="ve-t">
-          Central London
-        </text>
-        <text x="470" y="276" className="ve-t">
-          Abbey Wood
-        </text>
-      </svg>
-      <span className="ve-pin" aria-hidden="true">
-        <i />
-        <b>Woolwich</b>
-        <em>Gateway House</em>
-      </span>
-      <span className="ve-photo">
-        <Photo london label="Gateway House" />
-      </span>
-    </TiltCard>
   );
 }
 
