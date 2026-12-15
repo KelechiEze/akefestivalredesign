@@ -1,0 +1,51 @@
+/* =====================================================================
+   London pages: blue and white only. Every orange highlight becomes a
+   bright mid-blue (readable on white and on navy); peach becomes pale blue.
+   ===================================================================== */
+.ldn {
+  --orange: #3b57e8;
+  --hi: #3b57e8;
+}
+.ldn [stroke="#F38A32"],
+.ldn [stroke="#f38a32"] {
+  stroke: #3b57e8;
+}
+.ldn [fill="#F38A32"],
+.ldn [fill="#f38a32"] {
+  fill: #3b57e8;
+}
+.ldn .tk-line b,
+.ldn .tk-would,
+.ldn .ve-pin em {
+  color: #c9d3ff;
+}
+
+/* the London menu's drop-downs: blue tiles and highlights */
+.ldn nav.main .dd-hl,
+.ldn nav.main .mm-hl {
+  background: var(--btint);
+  box-shadow: inset 0 0 0 1px rgba(10, 34, 157, 0.08);
+}
+.ldn nav.main .dd-ic {
+  background: var(--btint);
+  color: var(--blue);
+}
+.ldn nav.main .dd li a.on .dd-ic {
+  background: var(--blue);
+}
+.ldn nav.main .dd li a.on .arr,
+.ldn nav.main .dd-cap small {
+  color: var(--blue);
+}
+.ldn nav.main .dd-cap small {
+  color: #c9d3ff;
+}
+
+/* London copies of shared pages (/london/media, /london/news, /london/merch,
+   the shop and cart): the Lagos reds those pages use become London blues. */
+.ldn-shared main {
+  --red: var(--blue);
+  --brown: var(--navy);
+  --rtint: var(--btint);
+  --rtint2: var(--btint2);
+}

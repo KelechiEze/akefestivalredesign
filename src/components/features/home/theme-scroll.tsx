@@ -1,218 +1,124 @@
 "use client";
 
 /*
-  Home: the 2026 theme as a horizontal scroll reveal.
+  Home: the 2026 theme, straight under the hero. A plain vertical section,
+  no pinning and no sideways scroll.
 
-  The section pins to the screen while the page scrolls; that vertical
-  scroll drives a row of panels sideways: the intro (eyebrow, title, theme
-  text), the theme artwork (slowly zooming as it passes), the four pillars
-  the theme names, and a closing question with the next steps. Behind them a
-  giant outlined "Native Intelligence" drifts at a slower speed. Each card
-  rises in as it enters the screen, and a bar at the foot tracks progress.
+  Top     the intro (edition, "2026 theme", Native Intelligence with the
+          hero's echo, the theme text, a link to the theme page) beside the
+          theme artwork, which settles from a slight zoom as it scrolls by.
+  Grid    the four pillars, two to a row, each in a brand colour. They
+          slide in from their own side (left column from the left, right
+          column from the right), a beat apart. If the count is ever odd,
+          the last pillar stretches across the row.
+  Close   the theme's question as one full-width card, with the links.
 
-  On the way in, six white shutter columns cover the section as it rises
-  out of the hero, then lift away upward, left to right with a stagger,
-  tied to the scroll, uncovering the content beneath.
-
-  The section is exactly as tall as the sideways distance plus one screen,
-  measured from the row itself, so the pin releases as the last card lands.
-  With reduced motion it becomes a plain swipeable row.
+  Behind it all a giant outlined "Native Intelligence" drifts slowly
+  sideways as the section passes (a CSS scroll timeline, on the compositor).
 */
 import Image from "next/image";
-import Link from "next/link";
-import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useEffect, useRef, useState } from "react";
-import { at, photos, routes, sec, theme2026 } from "@/lib/site";
+import Link from "@/components/shared/site-link";
+import { motion, useReducedMotion, type Variants } from "motion/react";
+import { photos, routes, theme2026 } from "@/lib/site";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
+const rise: Variants = {
+  hidden: { opacity: 0, y: 28 },
+  show: (d: number = 0) => ({ opacity: 1, y: 0, transition: { delay: d, duration: 0.85, ease } }),
+};
+/* pillars: in from their own side, a beat apart */
+const pillar: Variants = {
+  hidden: (i: number) => ({ opacity: 0, x: i % 2 ? 60 : -60, y: 24 }),
+  show: (i: number) => ({ opacity: 1, x: 0, y: 0, transition: { delay: 0.08 * i, duration: 0.9, ease } }),
+};
+
 export function ThemeScroll() {
   const reduce = useReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const dist = useMotionValue(0);
-  const [height, setHeight] = useState<number | null>(null);
-
-  // measure how far the row has to travel; the section's height follows
-  useEffect(() => {
-    if (reduce) return;
-    const track = trackRef.current;
-    if (!track) return;
-    const measure = () => {
-      // to the last card’s right edge plus the row’s side padding (scrollWidth skips it)
-      const last = track.lastElementChild as HTMLElement | null;
-      const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
-      const end = last ? last.offsetLeft + last.offsetWidth + pad : track.scrollWidth;
-      const d = Math.max(0, end - window.innerWidth);
-      dist.set(d);
-      setHeight(d + window.innerHeight);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(track);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [dist, reduce]);
-
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
-  const x = useTransform(() => -scrollYProgress.get() * dist.get());
-  const bgX = useTransform(scrollYProgress, [0, 1], ["4%", "-38%"]);
-  const artScale = useTransform(scrollYProgress, [0, 0.5], [1.12, 1]);
-  const bar = useTransform(scrollYProgress, [0, 1], [0, 1]);
-
-  // shutter: progress of the section’s top edge travelling up the screen
-  const { scrollYProgress: enter } = useScroll({ target: sectionRef, offset: ["start end", "start start"] });
-
   const t = theme2026;
+  const view = { once: true, amount: 0.3 } as const;
+  const anim = reduce ? {} : { initial: "hidden", whileInView: "show", viewport: view };
 
   return (
-    <section
-      ref={sectionRef}
-      className={`ni${reduce ? " still" : ""}`}
-      aria-labelledby="ni-title"
-      style={!reduce && height ? { height } : undefined}
-    >
-      <div className="ni-pin">
-        {/* 6-column white shutter: covers the section as it arrives, then opens left to right */}
-        {!reduce && (
-          <div className="ni-shutters" aria-hidden="true">
-            {Array.from({ length: SHUTTERS }, (_, i) => (
-              <Shutter key={i} i={i} enter={enter} />
-            ))}
-          </div>
-        )}
-        <motion.p className="ni-giant" aria-hidden="true" style={reduce ? undefined : { x: bgX }}>
-          Native Intelligence
-        </motion.p>
+    <section className="ni" aria-labelledby="ni-title">
+      <p className="ni-giant" aria-hidden="true">
+        Native Intelligence
+      </p>
 
-        <motion.div ref={trackRef} className="ni-track" style={reduce ? undefined : { x }}>
-          {/* 1. intro */}
+      <div className="ni-wrap">
+        {/* intro + artwork */}
+        <div className="ni-top">
           <div className="ni-intro">
-            <Reveal>
-              <p className="ni-eyebrow">
-                <span>{t.edition}</span>
-              </p>
-            </Reveal>
+            <motion.p className="ni-eyebrow" variants={rise} custom={0} {...anim}>
+              <span>{t.edition}</span>
+            </motion.p>
             <h2 id="ni-title" className="ni-title">
-              <Reveal delay={0.05}>
-                <span className="ni-kicker">{t.eyebrow}</span>
-              </Reveal>
-              <Reveal delay={0.12}>
+              <motion.span className="ni-kicker" variants={rise} custom={0.06} {...anim}>
+                {t.eyebrow}
+              </motion.span>
+              <motion.span variants={rise} custom={0.12} {...anim} className="ni-name" style={{ "--e1": "#f38a32", "--e2": "#ad1f1f" } as React.CSSProperties}>
                 {/* echo, as in the hero: two blurred copies grow from the word’s centre */}
-                <span className="ni-name" style={{ "--e1": "#f38a32", "--e2": "#ad1f1f" } as React.CSSProperties}>
-                  <span className="lv-echo e1" aria-hidden="true">
-                    {t.title}
-                  </span>
-                  <span className="lv-echo e2" aria-hidden="true">
-                    {t.title}
-                  </span>
-                  <span className="ni-crisp">{t.title}</span>
+                <span className="lv-echo e1" aria-hidden="true">
+                  {t.title}
                 </span>
-              </Reveal>
+                <span className="lv-echo e2" aria-hidden="true">
+                  {t.title}
+                </span>
+                <span className="ni-crisp">{t.title}</span>
+              </motion.span>
             </h2>
-            <Reveal delay={0.2}>
-              <p className="ni-text">{t.text}</p>
-            </Reveal>
-            <Reveal delay={0.28}>
-              <div className="ni-ctas">
-                <Link className="ni-btn fx solid" href={at(routes.lagos, sec.lagos.theme)}>
-                  Read about the theme
-                  <Arrow />
-                </Link>
-                <span className="ni-hint" aria-hidden="true">
-                  Scroll
-                  <Arrow />
-                </span>
-              </div>
-            </Reveal>
+            <motion.p className="ni-text" variants={rise} custom={0.2} {...anim}>
+              {t.text}
+            </motion.p>
+            <motion.div className="ni-ctas" variants={rise} custom={0.28} {...anim}>
+              <Link className="ni-btn fx solid" href={routes.lagosTheme}>
+                Read about the theme
+                <Arrow />
+              </Link>
+            </motion.div>
           </div>
 
-          {/* 2. artwork */}
-          <Card className="ni-art">
-            <motion.div className="ni-art-img" style={reduce ? undefined : { scale: artScale }}>
-              <Image src={photos.themeArt} alt="Native Intelligence, the 2026 theme artwork" fill sizes="(min-width: 900px) 560px, 80vw" />
-            </motion.div>
-            <span className="ni-tag">Theme artwork · 2026</span>
-          </Card>
+          <motion.figure
+            className="ni-art"
+            initial={reduce ? false : { opacity: 0, scale: 0.94 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={view}
+            transition={{ duration: 1.1, ease }}
+          >
+            <span className="ni-art-img">
+              <Image src={photos.themeArt} alt="Native Intelligence, the 2026 theme artwork" fill sizes="(min-width: 900px) 520px, 90vw" />
+            </span>
+          </motion.figure>
+        </div>
 
-          {/* 3. the four pillars */}
+        {/* the four pillars, two to a row */}
+        <div className="ni-grid">
           {t.pillars.map((p, i) => (
-            <Card key={p.n} className={`ni-pillar p${i + 1}`} delay={0.04 * i}>
+            <motion.article key={p.n} className={`ni-pillar p${(i % 4) + 1}`} variants={pillar} custom={i} {...(reduce ? {} : { initial: "hidden", whileInView: "show", viewport: { once: true, amount: 0.35 } })}>
               <span className="ni-n">{p.n}</span>
               <div>
                 <h3>{p.t}</h3>
                 <p>{p.d}</p>
               </div>
-            </Card>
+            </motion.article>
           ))}
+        </div>
 
-          {/* 4. close */}
-          <Card className="ni-close">
-            <p className="ni-q">{t.question}</p>
-            <div className="ni-ctas">
-              <Link className="ni-btn fx light" href={at(routes.lagos, sec.lagos.theme)}>
-                The full theme
-                <Arrow />
-              </Link>
-              <Link className="ni-btn fx ghost" href={routes.media}>
-                Watch 2026 sessions
-              </Link>
-            </div>
-          </Card>
-        </motion.div>
-
-        {!reduce && (
-          <div className="ni-progress" aria-hidden="true">
-            <motion.span style={{ scaleX: bar }} />
+        {/* the question, across the full width */}
+        <motion.article className="ni-close" variants={rise} custom={0} {...anim}>
+          <p className="ni-q">{t.question}</p>
+          <div className="ni-ctas">
+            <Link className="ni-btn fx light" href={routes.lagosTheme}>
+              The full theme
+              <Arrow />
+            </Link>
+            <Link className="ni-btn fx ghost" href={routes.media}>
+              Watch 2026 sessions
+            </Link>
           </div>
-        )}
+        </motion.article>
       </div>
     </section>
-  );
-}
-
-const SHUTTERS = 6;
-
-/** One shutter column: lifts away upward, a beat after the one to its left. */
-function Shutter({ i, enter }: { i: number; enter: MotionValue<number> }) {
-  const start = 0.12 + i * 0.075;
-  const scaleY = useTransform(enter, [start, start + 0.42], [1, 0], {
-    clamp: true,
-    ease: (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2),
-  });
-  return <motion.span style={{ scaleY }} />;
-}
-
-/** Fades and rises in once it is on screen. */
-function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
-  return (
-    <motion.span
-      className="ni-reveal"
-      initial={{ opacity: 0, y: 28, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, amount: 0.4 }}
-      transition={{ delay, duration: 0.9, ease }}
-    >
-      {children}
-    </motion.span>
-  );
-}
-
-/** A panel that rises and un-tilts as it slides onto the screen. */
-function Card({ className, delay = 0, children }: { className: string; delay?: number; children: React.ReactNode }) {
-  return (
-    <motion.article
-      className={`ni-card ${className}`}
-      initial={{ opacity: 0, y: 60, rotate: 2.5, scale: 0.96 }}
-      whileInView={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ delay, duration: 1, ease }}
-    >
-      {children}
-    </motion.article>
   );
 }
 

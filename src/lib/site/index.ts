@@ -13,3 +13,8 @@ export * from "./media";
 export * from "./home";
 export * from "./lagos";
 export * from "./pages";
+export * from "./lagos-pages";
+export * from "./archive";
+export * from "./festival-books";
+export * from "./interviews";
+export * from "./press";

@@ -1,0 +1,100 @@
+/* =====================================================================
+   Motion that runs off the main thread.
+
+   Section shutters and the hero parallax are CSS scroll-driven animations
+   (no JavaScript scroll tracking); the hero's opening columns are a plain
+   CSS animation, removed once done. Browsers without scroll-driven
+   animations simply skip the scroll effects; reduced motion skips them all.
+   ===================================================================== */
+@keyframes shut-v {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+@keyframes shut-h {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* the opening screen's six columns: wait white until the page is ready, then lift */
+.lg-shutter.hero span {
+  will-change: auto;
+}
+.lg-shutter.hero.go span {
+  /* the last column is gone by 0.9 s */
+  animation: shut-v 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* section shutters, tied to the section coming into view */
+.lg-shutter.sd {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  .lg-shutter.sd {
+    display: block;
+    view-timeline: --ake-shut block;
+  }
+  .lg-shutter.sd.v {
+    display: flex;
+  }
+  .lg-shutter.sd span {
+    will-change: auto;
+    animation: shut-v linear both;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+    animation-timeline: --ake-shut;
+  }
+  .lg-shutter.sd.h span {
+    animation-name: shut-h;
+  }
+
+  /* hero parallax: the photo sinks, the words fade, the art rises as the page scrolls */
+  @keyframes px-photo {
+    to {
+      transform: translateY(18%);
+    }
+  }
+  @keyframes px-fade {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes px-rise {
+    to {
+      transform: translateY(-14%);
+    }
+  }
+  .px-hero {
+    animation: px-photo linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
+  .px-fade {
+    animation: px-fade linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 70vh;
+  }
+  .px-art {
+    animation: px-rise linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 100vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-shutter.sd,
+  .lg-shutter.hero {
+    display: none;
+  }
+  .px-hero,
+  .px-fade,
+  .px-art {
+    animation: none;
+  }
+}

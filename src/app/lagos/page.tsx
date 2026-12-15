@@ -8,7 +8,6 @@ import {
   PastBlock,
   ProgrammeBlock,
   RegisterBlock,
-  ThemeBlock,
   WhatsOnBlock,
 } from "@/components/features/lagos/sections";
 
@@ -16,7 +15,6 @@ export const metadata: Metadata = { title: "Aké Lagos" };
 
 const S = sec.lagos;
 const DOCK = [
-  { id: S.theme, label: "Theme" },
   { id: S.programme, label: "Programme" },
   { id: S.guests, label: "Guests" },
   { id: S.whatsOn, label: "What's On" },
@@ -25,12 +23,11 @@ const DOCK = [
   { id: S.past, label: "Past festivals" },
 ];
 
-/* Aké Lagos — the whole festival on one page; the Festivals menu jumps to its sections. */
+/* Aké Lagos — the festival overview. The Native Intelligence (theme) section lives only on /lagos/theme. */
 export default function LagosPage() {
   return (
     <div className="lg">
       <LagosHero />
-      <ThemeBlock />
       <ProgrammeBlock />
       <GuestsBlock />
       <WhatsOnBlock />

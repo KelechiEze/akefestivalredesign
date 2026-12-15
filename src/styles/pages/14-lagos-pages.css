@@ -1,0 +1,1025 @@
+/* =====================================================================
+   Aké Lagos sub-pages: Theme, Programme + venue, Guests, Apply,
+   Volunteering, Vendors, What's On
+   ===================================================================== */
+
+/* the compact page head, in place of a hero */
+.lgs-head {
+  padding-top: calc(var(--navh) + clamp(36px, 5vw, 64px));
+  padding-bottom: clamp(28px, 3.4vw, 48px);
+}
+.lgs-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: clamp(18px, 2.4vw, 30px);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.lgs-trail span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.lgs-trail a {
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.lgs-trail a:hover {
+  color: var(--red);
+}
+.lgs-trail i {
+  font-style: normal;
+  color: rgba(29, 21, 21, 0.25);
+}
+.lgs-trail b {
+  color: var(--ink);
+}
+.lgs-headrow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+.lgs-lead {
+  max-width: 440px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  text-align: right;
+  color: var(--muted);
+}
+.lgs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: clamp(24px, 3vw, 36px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lgs-chips a {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--rtint);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brown);
+  text-decoration: none;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.lgs-chips a:hover {
+  background: var(--red);
+  color: #fff;
+}
+/* sections that follow the head need no extra white gap above */
+.lgs-head + .lg-sec {
+  padding-top: clamp(24px, 3vw, 44px);
+}
+
+/* links between pages */
+.lgs-other {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--red);
+  text-decoration: none;
+}
+.lgs-other svg {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lgs-other:hover svg {
+  transform: translateX(4px);
+}
+
+/* ---------- venue and where to stay ---------- */
+.lgs-venue {
+  border-top: 1px solid var(--line);
+}
+.lgs-venue-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 56px);
+  margin-top: clamp(28px, 3vw, 40px);
+}
+.lgs-place {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--rtint);
+}
+.lgs-place-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.lgs-place-photo img {
+  object-fit: cover;
+}
+.lgs-place-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: clamp(20px, 2.4vw, 30px);
+}
+.lgs-place-k {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.lgs-place h3 {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.lgs-place-a {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.lgs-stay p {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.lgs-stay a {
+  color: var(--red);
+  font-weight: 700;
+}
+.lgs-hotels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+  margin: clamp(28px, 3vw, 44px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lgs-hotel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: #fff;
+  transition:
+    border-color 0.3s,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lgs-hotel:hover {
+  border-color: rgba(173, 31, 31, 0.35);
+  transform: translateY(-4px);
+}
+.lgs-hotel-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--rtint);
+}
+.lgs-hotel-photo img {
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lgs-hotel:hover .lgs-hotel-photo img {
+  transform: scale(1.04);
+}
+/* hotels with no photo yet: a quiet branded panel */
+.lgs-hotel-ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background:
+    radial-gradient(60% 80% at 80% 10%, rgba(243, 138, 50, 0.22), transparent 70%),
+    linear-gradient(160deg, #f8ebe4, #f1dcd2);
+  color: var(--red);
+}
+.lgs-hotel-ph b {
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.lgs-hotel-ph small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brown);
+  opacity: 0.7;
+}
+.lgs-hotel-photo .lgs-dist {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+}
+.lgs-hotel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px 20px;
+}
+.lgs-hotel h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.lgs-dist {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brown);
+}
+.lgs-addr {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.lgs-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: auto 0 0;
+  padding-top: 8px;
+  font-size: 13px;
+}
+.lgs-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 700;
+  transition:
+    border-color 0.25s,
+    color 0.25s;
+}
+.lgs-contact a:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+.lgs-hotels-note {
+  margin: 18px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ---------- Volunteering / Vendors ---------- */
+.lgs-apply {
+  border-top: 1px solid var(--line);
+}
+.lgs-apply-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(32px, 5vw, 80px);
+}
+.lgs-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--rtint);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brown);
+}
+.lgs-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+}
+.lgs-apply h2 {
+  margin: 0 0 12px;
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.lgs-apply-note {
+  margin: 0 0 22px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.lgs-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(22px, 2.6vw, 32px);
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+.lgs-form .ft-submit {
+  align-self: flex-start;
+}
+
+/* ---------- What's On: one section per strand ---------- */
+.lgs-strand {
+  padding-block: clamp(44px, 5vw, 76px);
+  border-top: 1px solid var(--line);
+}
+.lgs-strand-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 80px);
+}
+.lgs-strand.flip .lgs-strand-art {
+  order: 2;
+}
+.lgs-strand-art {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--rtint);
+}
+.lgs-strand-art img {
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lgs-strand:hover .lgs-strand-art img {
+  transform: scale(1.04);
+}
+.lgs-strand-art.noimg {
+  display: grid;
+  place-items: center;
+}
+.lgs-bigic {
+  display: grid;
+  place-items: center;
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--red);
+}
+.lgs-bigic svg {
+  width: 46%;
+  height: 46%;
+}
+.lgs-strand-n {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  mix-blend-mode: difference;
+}
+.lgs-strand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.lgs-strand-ic {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--rtint);
+  color: var(--red);
+}
+.lgs-strand-ic svg {
+  width: 24px;
+  height: 24px;
+}
+.lgs-strand-text h2 {
+  margin: 0;
+  font-size: clamp(32px, 3.6vw, 52px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.lgs-strand-text p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.lgs-strand-text .lgs-strand-short {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+/* ---------- Marketplace (the page's colour section) ---------- */
+.lgs-market .lg-wrap {
+  position: relative;
+}
+.lgs-market-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+.lgs-market-head p {
+  max-width: 380px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.85);
+}
+.lgs-stalls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+  margin: clamp(32px, 4vw, 52px) 0;
+  padding: 0;
+  list-style: none;
+}
+.lgs-stalls li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 200px;
+  padding: 22px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  transition: background 0.3s;
+}
+.lgs-stalls li:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+/* a striped awning along the top of each stall */
+.lgs-awning {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26px;
+  background: repeating-linear-gradient(90deg, var(--orange) 0 22px, #fff 22px 44px);
+  -webkit-mask: radial-gradient(11px 10px at 11px 0, #000 98%, transparent) 0 100% / 22px 100% repeat-x,
+    linear-gradient(#000, #000) 0 0 / 100% 16px no-repeat;
+  mask: radial-gradient(11px 10px at 11px 0, #000 98%, transparent) 0 100% / 22px 100% repeat-x,
+    linear-gradient(#000, #000) 0 0 / 100% 16px no-repeat;
+  transform-origin: 50% 0;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lgs-stalls li:hover .lgs-awning {
+  transform: scaleY(1.25);
+}
+.lgs-stall-n {
+  font-size: 13px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.55);
+}
+.lgs-stalls b {
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.lgs-market-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.lgs-market-foot p {
+  margin: 0;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+@media (max-width: 900px) {
+  .lgs-headrow,
+  .lgs-market-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .lgs-lead,
+  .lgs-market-head p {
+    text-align: left;
+  }
+  .lgs-venue-grid,
+  .lgs-apply-grid,
+  .lgs-strand-grid {
+    grid-template-columns: 1fr;
+  }
+  .lgs-strand.flip .lgs-strand-art {
+    order: 0;
+  }
+  .lgs-hotels {
+    grid-template-columns: 1fr;
+  }
+  .lgs-stalls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lgs-stalls li {
+    min-height: 150px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .lgs-hotels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lgs-hotel,
+  .lgs-strand-art img,
+  .lgs-awning {
+    transition: none;
+  }
+}
+
+/* compact head: just the trail, the first section brings the heading */
+.lgs-head.compact {
+  padding-bottom: 0;
+}
+.lgs-head.compact .lgs-trail {
+  margin-bottom: 0;
+}
+.lgs-head.compact + .lg-sec {
+  padding-top: clamp(28px, 3.4vw, 48px);
+}
+
+/* line icons (the shared Icon is drawn in strokes) */
+.lgs-bigic svg,
+.lgs-strand-ic svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lgs-bigic svg {
+  stroke-width: 1.3;
+}
+
+/* visually hidden, still read by screen readers */
+.lgs-head .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Lagos page, Register: the venue card links to the Programme page's venue */
+.lg-venue-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+}
+.lg-venue-go svg {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lg-venue-go:hover svg {
+  transform: translateX(4px);
+}
+
+/* ---------- Guests: three photos a row; a click opens the guest ---------- */
+.lg-ggrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(26px, 3vw, 44px) clamp(16px, 2vw, 28px);
+  margin: clamp(28px, 3vw, 44px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lg-gcard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.lg-gcard-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--rtint);
+}
+.lg-gcard-photo img {
+  object-fit: cover;
+  object-position: 50% 20%;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lg-gcard:hover .lg-gcard-photo img,
+.lg-gcard:focus-visible .lg-gcard-photo img {
+  transform: scale(1.05);
+}
+.lg-gcard-role {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.lg-gcard-more {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  transform: scale(0.6);
+  opacity: 0;
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s;
+}
+.lg-gcard:hover .lg-gcard-more,
+.lg-gcard:focus-visible .lg-gcard-more {
+  transform: scale(1);
+  opacity: 1;
+}
+.lg-gcard-name {
+  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  transition: color 0.25s;
+}
+.lg-gcard:hover .lg-gcard-name {
+  color: var(--red);
+}
+.lg-gcard-book {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.lg-gmodal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.lg-gveil {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 10, 9, 0.62);
+}
+.lg-gpanel {
+  position: relative;
+  width: min(900px, 100%);
+  max-height: calc(100svh - 40px);
+  overflow: auto;
+  border-radius: 6px;
+  background: #fff;
+}
+.lg-gpanel-in {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+}
+.lg-gpanel-photo {
+  position: relative;
+  display: block;
+  min-height: 420px;
+  background: var(--rtint);
+}
+.lg-gpanel-photo img {
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+.lg-gpanel-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: clamp(26px, 3.4vw, 44px) clamp(22px, 3vw, 40px) 84px;
+}
+.lg-gpanel-k {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+.lg-gpanel-text h3 {
+  margin: 0;
+  padding-right: 40px;
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.lg-gpanel-book {
+  margin: 0;
+  font-size: 17px;
+}
+.lg-gpanel-book small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lg-gpanel-book em {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--red);
+}
+.lg-gpanel-bio {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.lg-gpanel-session {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  margin: 4px 0 8px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--orange);
+  border-radius: 0 5px 5px 0;
+  background: var(--rtint);
+}
+.lg-gpanel-session small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lg-gpanel-session b {
+  font-size: 15px;
+  font-weight: 800;
+}
+.lg-gpanel-session span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.lg-gpanel-nav {
+  position: absolute;
+  right: clamp(22px, 3vw, 40px);
+  bottom: 24px;
+  display: flex;
+  gap: 8px;
+}
+.lg-gpanel-nav button,
+.lg-gpanel-close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    color 0.25s;
+}
+.lg-gpanel-nav button:hover,
+.lg-gpanel-close:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+.lg-gpanel-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+@media (max-width: 900px) {
+  .lg-ggrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .lg-gpanel-in {
+    grid-template-columns: 1fr;
+  }
+  .lg-gpanel-photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
+@media (max-width: 480px) {
+  .lg-ggrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Apply: the red band's marquee in solid white */
+.lg-apply .lg-reg .lg-marquee span {
+  color: #fff;
+}
+
+/* guests: smaller cards, four to a row, in full colour */
+.lg-ggrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+}
+.lg-gcard-photo {
+  aspect-ratio: 1 / 1.08;
+}
+.lg-gcard-photo img {
+  filter: none;
+  object-position: 50% 25%;
+}
+.lg-gcard-name {
+  font-size: 17px;
+}
+.lg-gpanel-credit {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: rgba(20, 10, 9, 0.62);
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #fff;
+}
+@media (max-width: 1100px) {
+  .lg-ggrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .lg-ggrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* =====================================================================
+   What's On: scroll animations (motion runs the entrances; CSS timelines
+   run the reading bar and the photo drift)
+   ===================================================================== */
+.wo-progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 60;
+  height: 3px;
+  background: linear-gradient(90deg, var(--red), var(--orange));
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  animation: wogrow linear both;
+  animation-timeline: scroll(root);
+  pointer-events: none;
+}
+@keyframes wogrow {
+  to {
+    transform: scaleX(1);
+  }
+}
+.wo-strand {
+  overflow: hidden;
+}
+.wo-art-wrap {
+  position: relative;
+}
+.wo-n {
+  position: absolute;
+  top: -0.42em;
+  left: -0.04em;
+  z-index: 0;
+  font-size: clamp(90px, 11vw, 170px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: var(--rtint);
+  pointer-events: none;
+  user-select: none;
+}
+.wo-strand.flip .wo-n {
+  left: auto;
+  right: -0.04em;
+}
+.wo-art {
+  position: relative;
+  z-index: 1;
+}
+/* the photo drifts as its section scrolls past */
+.wo-parallax {
+  position: absolute;
+  inset: -9% 0;
+  animation: wodrift linear both;
+  animation-timeline: view();
+}
+.wo-parallax img {
+  object-fit: cover;
+}
+@keyframes wodrift {
+  from {
+    transform: translateY(-6%) scale(1.06);
+  }
+  to {
+    transform: translateY(6%) scale(1.06);
+  }
+}
+.wo-title {
+  display: flex;
+  flex-wrap: wrap;
+}
+.wo-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  white-space: pre;
+}
+.wo-word {
+  display: inline-block;
+}
+.wo-rule {
+  display: block;
+  width: 72px;
+  height: 4px;
+  margin: -4px 0 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--red), var(--orange));
+  transform-origin: 0 50%;
+}
+.wo-link svg {
+  animation: wonudge 1.8s ease-in-out infinite;
+}
+@keyframes wonudge {
+  50% {
+    transform: translateX(5px);
+  }
+}
+.lgs-chips li {
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wo-progress,
+  .wo-parallax,
+  .wo-link svg {
+    animation: none;
+  }
+  .wo-progress {
+    display: none;
+  }
+}

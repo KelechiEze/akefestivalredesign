@@ -14,12 +14,14 @@
   Register       red, horizontal shutter. The 2027 call to action, the venue
                  note, and a slow marquee.
   Get involved   white. Three ways to take part.
-  Past festivals white. The editions, each revealing its picture on hover.
+  Past festivals white. The editions, in colour, each picture easing in on hover.
 */
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/shared/site-link";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { useScrollLock } from "@/lib/use-scroll-lock";
 import { Icon } from "@/components/ui/icons";
 import {
   at,
@@ -30,6 +32,7 @@ import {
   routes,
   sec,
   sessions,
+  strands,
   theme2026,
   whatsOn,
   whatsOnPhotos,
@@ -39,6 +42,7 @@ import {
 import { Arrow, EchoTitle, Eyebrow, Reveal, Shutter, ease } from "@/components/shared/motion-kit";
 
 const S = sec.lagos;
+const noopSub = () => () => {};
 const byId = (id: string) => sessions.find((s) => s.id === id) as Session;
 const ytUrl = (s: Session) => (s.yt ? `https://www.youtube.com/watch?v=${s.yt}` : youtubeChannel);
 
@@ -235,15 +239,8 @@ export function ProgrammeBlock() {
 /* ================= Guests ================= */
 export function GuestsBlock() {
   const [cur, setCur] = useState<number | null>(null);
-  const listRef = useRef<HTMLDivElement>(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const fx = useSpring(mx, { stiffness: 260, damping: 26, mass: 0.6 });
-  const fy = useSpring(my, { stiffness: 260, damping: 26, mass: 0.6 });
-  const vx = useMotionValue(0);
-  const tilt = useSpring(useTransform(vx, [-30, 30], [-8, 8], { clamp: true }), { stiffness: 200, damping: 20 });
-  const g = cur !== null ? guests2026[cur] : null;
-  const gs = g ? byId(g.session) : null;
+  const mounted = useSyncExternalStore(noopSub, () => true, () => false);
+  const step = (d: number) => setCur((c) => (c === null ? c : (c + d + guests2026.length) % guests2026.length));
 
   return (
     <section className="lg-sec lg-guests" id={S.guests} aria-labelledby="lg-guests-t">
@@ -254,77 +251,111 @@ export function GuestsBlock() {
             <EchoTitle id="lg-guests-t">Guests</EchoTitle>
           </div>
           <div className="lg-headside">
-            <p>Writers, panellists, performers and hosts from the 2026 programme. Each name opens their session.</p>
+            <p>Writers, panellists, performers and hosts from the 2026 programme. Open a guest to meet them and their session.</p>
             <Link className="lg-btn dark fx" href={at(routes.media, sec.media.onDemand)}>
-              All 2026 guests <Arrow />
+              Watch their sessions <Arrow />
             </Link>
           </div>
         </div>
 
-        <div
-          ref={listRef}
-          className="lg-glist"
-          onPointerMove={(e) => {
-            const r = listRef.current?.getBoundingClientRect();
-            if (!r) return;
-            vx.set(e.clientX - r.left - mx.get());
-            mx.set(e.clientX - r.left);
-            my.set(e.clientY - r.top);
-          }}
-          onPointerLeave={() => setCur(null)}
-        >
-          {guests2026.map((gu, i) => {
-            const s = byId(gu.session);
-            return (
-              <Reveal key={gu.name} delay={(i % 2) * 0.06}>
-                <a
-                  className={`lg-g${cur === i ? " on" : ""}`}
-                  href={ytUrl(s)}
-                  target="_blank"
-                  rel="noreferrer"
-                  onPointerEnter={(e) => e.pointerType === "mouse" && setCur(i)}
-                  onFocus={() => setCur(i)}
-                >
-                  <span className="lg-g-n">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="lg-g-name">{gu.name}</span>
-                  <span className="lg-g-meta">
-                    <span className="lg-g-role">{gu.role}</span>
-                    <span className="lg-g-s">{s.title}</span>
+        <ul className="lg-ggrid">
+          {guests2026.map((gu, i) => (
+            <Reveal as="li" key={gu.name} delay={(i % 3) * 0.07}>
+              <button type="button" className="lg-gcard" onClick={() => setCur(i)} aria-haspopup="dialog">
+                <span className="lg-gcard-photo">
+                  <Image src={gu.photo} alt="" fill sizes="(max-width: 600px) 90vw, (max-width: 900px) 45vw, 30vw" />
+                  <span className="lg-gcard-role">{gu.role}</span>
+                  <span className="lg-gcard-more" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="16" height="16">
+                      <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                    </svg>
                   </span>
-                  <span className="lg-g-arrow">
-                    <Arrow out />
-                  </span>
-                </a>
-              </Reveal>
-            );
-          })}
-
-          <motion.div
-            className="lg-gfloat"
-            aria-hidden="true"
-            style={{ x: fx, y: fy, rotate: tilt }}
-            animate={{ opacity: g ? 1 : 0, scale: g ? 1 : 0.7 }}
-            transition={{ duration: 0.3, ease }}
-          >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {gs && (
-                <motion.span
-                  key={gs.id}
-                  className="lg-gfloat-img"
-                  initial={{ clipPath: "inset(100% 0 0 0)" }}
-                  animate={{ clipPath: "inset(0% 0 0 0)" }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.45, ease }}
-                >
-                  <Image src={gs.thumb} alt="" fill sizes="300px" />
-                </motion.span>
-              )}
-            </AnimatePresence>
-            {gs && <span className="lg-gfloat-cap">{gs.kind}</span>}
-          </motion.div>
-        </div>
+                </span>
+                <span className="lg-gcard-name">{gu.name}</span>
+                {gu.book && <span className="lg-gcard-book">{gu.book}</span>}
+              </button>
+            </Reveal>
+          ))}
+        </ul>
       </div>
+      {mounted && createPortal(<GuestPanel i={cur} onClose={() => setCur(null)} onStep={step} />, document.body)}
     </section>
+  );
+}
+
+/* ---------- one guest, opened ---------- */
+function GuestPanel({ i, onClose, onStep }: { i: number | null; onClose: () => void; onStep: (d: number) => void }) {
+  useScrollLock(i !== null, ".lg-gpanel");
+  useEffect(() => {
+    if (i === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onStep(1);
+      if (e.key === "ArrowLeft") onStep(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [i, onClose, onStep]);
+  const g = i === null ? null : guests2026[i];
+  const s = g ? byId(g.session) : null;
+
+  return (
+    <AnimatePresence>
+      {g && s && (
+        <motion.div className="lg-gmodal" role="dialog" aria-modal="true" aria-label={g.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+          <div className="lg-gveil" onClick={onClose} />
+          <motion.div
+            className="lg-gpanel"
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.98 }}
+            transition={{ duration: 0.4, ease }}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={g.name} className="lg-gpanel-in" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+                <span className="lg-gpanel-photo">
+                  <Image src={g.photo} alt={g.name} fill sizes="(max-width: 760px) 70vw, 340px" />
+                  {g.credit && <small className="lg-gpanel-credit">{g.credit}</small>}
+                </span>
+                <div className="lg-gpanel-text">
+                  <p className="lg-gpanel-k">
+                    {g.role} · Aké 2026
+                  </p>
+                  <h3>{g.name}</h3>
+                  {g.book && (
+                    <p className="lg-gpanel-book">
+                      <small>Book</small> <em>{g.book}</em>
+                    </p>
+                  )}
+                  <p className="lg-gpanel-bio">{g.bio ?? `${g.name} joined the 2026 festival as ${g.role === "Host" ? "the host of" : g.role === "Performer" ? "the performer in" : "a guest in"} the session below.`}</p>
+                  <div className="lg-gpanel-session">
+                    <small>{s.kind}</small>
+                    <b>{s.title}</b>
+                    <span>{s.when}</span>
+                  </div>
+                  <a className="lg-btn dark fx" href={ytUrl(s)} target="_blank" rel="noopener noreferrer">
+                    {s.yt ? "Watch the session" : "On our YouTube channel"} <Arrow out />
+                  </a>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+            <div className="lg-gpanel-nav">
+              <button type="button" onClick={() => onStep(-1)} aria-label="Previous guest">
+                <Arrow back />
+              </button>
+              <button type="button" onClick={() => onStep(1)} aria-label="Next guest">
+                <Arrow />
+              </button>
+            </div>
+            <button type="button" className="lg-gpanel-close" onClick={onClose} aria-label="Close" autoFocus>
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -357,7 +388,7 @@ export function WhatsOnBlock() {
             const photo = whatsOnPhotos[icon];
             return (
               <Reveal key={title} delay={(i % 4) * 0.07}>
-                <a className={`lg-oncard${photo ? "" : " nophoto"}`} href={`#${S.programme}`}>
+                <a className={`lg-oncard${photo ? "" : " nophoto"}`} href={`${routes.lagosWhatsOn}#${strands.find((x) => x.title === title)?.slug ?? ""}`}>
                   {photo && (
                     <span className="lg-onphoto" aria-hidden="true">
                       <Image src={photo} alt="" fill sizes="(max-width: 760px) 50vw, 25vw" />
@@ -404,7 +435,7 @@ export function RegisterBlock() {
           </Reveal>
         </div>
         <Reveal className="lg-venue" delay={0.15}>
-          <div id={S.venue} className="lg-venue-in">
+          <div className="lg-venue-in">
             <span className="lg-venue-ic" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
@@ -414,6 +445,9 @@ export function RegisterBlock() {
             <h3>Festival venue and where to stay</h3>
             <p>Venue, map and nearby hotels for 2027 go here with the dates. One page per year, so old venue details never linger.</p>
             <span className="lg-venue-tag">Announced with the 2027 dates</span>
+            <Link className="lg-venue-go" href={`${routes.lagosProgramme}#${S.venue}`}>
+              See the 2026 venue and hotels <Arrow />
+            </Link>
           </div>
         </Reveal>
       </div>
@@ -432,8 +466,8 @@ export function RegisterBlock() {
 
 /* ================= Get involved ================= */
 const ROLES = [
-  { icon: "panel" as const, t: "Volunteer", d: "Help run three days of sessions, signings and shows.", cta: "Apply to volunteer", href: at(routes.about, sec.about.contact) },
-  { icon: "shop" as const, t: "Vendors", d: "Food, books, crafts and fashion stands at the festival.", cta: "Apply for a stand", href: at(routes.about, sec.about.contact) },
+  { icon: "panel" as const, t: "Volunteer", d: "Help run three days of sessions, signings and shows.", cta: "Apply to volunteer", href: routes.lagosVolunteer },
+  { icon: "shop" as const, t: "Vendors", d: "Food, books, crafts and fashion stands at the festival.", cta: "Apply for a stand", href: routes.lagosVendors },
   { icon: "mic" as const, t: "Press pass", d: "Accreditation for journalists and content creators.", cta: "Apply for a pass", href: at(routes.media, sec.media.press) },
 ];
 export function InvolvedBlock() {

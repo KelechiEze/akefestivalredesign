@@ -22,7 +22,7 @@
   bars, the arrow keys and swipes move between slides.
 */
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/shared/site-link";
 import {
   AnimatePresence,
   motion,
@@ -32,7 +32,8 @@ import {
   type MotionValue,
 } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { heroSlides, type HeroSlide } from "@/lib/site";
+import { heroSlides, socials, type HeroSlide } from "@/lib/site";
+import { SocialIcon } from "@/components/ui/icons";
 import { useApp } from "@/components/layout/providers";
 
 const SLATS = 8;
@@ -161,6 +162,7 @@ export function LouverHero() {
             angle={angle}
             dir={dir}
             turning={turning}
+            ready={ready}
             onDone={i === SLATS - 1 ? finish : undefined}
           />
         ))}
@@ -174,19 +176,23 @@ export function LouverHero() {
       </div>
 
       {/* flat layer: paragraph, buttons, counter */}
-      <div className="lv-ui">
+      <motion.div
+        className="lv-ui"
+        initial={false}
+        animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+        transition={{ duration: 0.8, delay: ready ? 0.75 : 0, ease }}
+      >
         <div className="lv-copy">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={slide.key}
-              initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{
                 opacity: 1,
                 y: 0,
-                filter: "blur(0px)",
                 transition: { delay: turning ? 0.5 : 0, duration: 0.8, ease },
               }}
-              exit={{ opacity: 0, y: -10, filter: "blur(4px)", transition: { duration: 0.35, ease } }}
+              exit={{ opacity: 0, y: -10, transition: { duration: 0.35, ease } }}
             >
               {slide.line && <p className="lv-line">{slide.line}</p>}
               <p>{slide.text}</p>
@@ -203,6 +209,15 @@ export function LouverHero() {
         </div>
 
         <div className="lv-nav">
+          <ul className="lv-social" aria-label="Aké on social media">
+            {socials.map((x) => (
+              <li key={x.label}>
+                <a className="fx" href={x.href} target="_blank" rel="noopener noreferrer" aria-label={`Aké on ${x.label}`}>
+                  <SocialIcon name={x.label} size={17} />
+                </a>
+              </li>
+            ))}
+          </ul>
           <span className="lv-count">
             <b>{String(cur + 1).padStart(2, "0")}</b> / {String(n).padStart(2, "0")}
           </span>
@@ -238,7 +253,7 @@ export function LouverHero() {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
@@ -256,6 +271,7 @@ function Slat({
   angle,
   dir,
   turning,
+  ready,
   onDone,
 }: {
   i: number;
@@ -267,6 +283,8 @@ function Slat({
   angle: number;
   dir: Dir;
   turning: boolean;
+  /** the preloader has lifted: the slats arrive from the front, left to right */
+  ready: boolean;
   onDone?: () => void;
 }) {
   // lean toward the pointer: strongest beside it, fading with distance
@@ -281,7 +299,13 @@ function Slat({
   const t = { duration: TURN, delay, ease: turnEase };
 
   return (
-    <motion.div className="lv-slot" style={{ rotateY }}>
+    <motion.div
+      className="lv-slot"
+      style={{ rotateY }}
+      initial={false}
+      animate={ready ? { scale: 1, opacity: 1 } : { scale: 1.28, opacity: 0 }}
+      transition={{ duration: 1.15, delay: ready ? 0.1 + i * STAGGER : 0, ease: [0.16, 1, 0.3, 1] }}
+    >
       <motion.div
         className="lv-card"
         initial={false}

@@ -10,7 +10,7 @@
   Stands    blue band, horizontal shutter. Twelve stands lighting up one by
             one, allocated in order of application, beside the application.
 */
-import Link from "next/link";
+import Link from "@/components/shared/site-link";
 import { animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
 import { at, londonCategories, londonPartnerNames, partnerTierPlaces, partnerTiers, routes, sec, STANDS } from "@/lib/site";

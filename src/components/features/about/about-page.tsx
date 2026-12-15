@@ -13,7 +13,7 @@
   Privacy    white. The four things the policy will cover, as numbered cards.
   Site map   warm white. Every page in three large columns.
 */
-import Link from "next/link";
+import Link from "@/components/shared/site-link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { contactTopics, londonPartnerNames, partners, privacyPoints, routes, sec, siteMap } from "@/lib/site";

@@ -6,7 +6,6 @@ import { at, routes, sec } from "./routes";
 /* Eyebrow and title turn with the panels; text and buttons sit on a   */
 /* layer above that cross-fades.                                       */
 /* ------------------------------------------------------------------ */
-const L = routes.lagos;
 
 export type HeroSlide = {
   key: string;
@@ -48,7 +47,7 @@ export const heroSlides: HeroSlide[] = [
     title: "Native Intelligence",
     echo: ["#F38A32", "#E0457B"],
     text: "While the world asks what artificial intelligence can do, the 14th Aké Festival asked what human intelligence must keep protecting: deep reading, memory, indigenous knowledge and original thought.",
-    ctas: [{ label: "Read about the theme", href: at(L, sec.lagos.theme) }],
+    ctas: [{ label: "Read about the theme", href: routes.lagosTheme }],
   },
   {
     key: "london",

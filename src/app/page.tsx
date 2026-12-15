@@ -1,5 +1,7 @@
 import { GalleryWall } from "@/components/shared/gallery-wall";
-import { FestivalBooks } from "@/components/features/home/festival-books";
+// The 3D bookshelf is switched off; the cover marquee replaces it.
+// import { FestivalBooks } from "@/components/features/home/festival-books";
+import { BookCovers } from "@/components/features/home/book-covers";
 import { LouverHero } from "@/components/features/home/louver-hero";
 import { PartnerMarquee } from "@/components/features/home/partner-marquee";
 import { ThemeScroll } from "@/components/features/home/theme-scroll";
@@ -13,7 +15,8 @@ export default function Home() {
 
       <ThemeScroll />
 
-      <FestivalBooks />
+      {/* <FestivalBooks /> */}
+      <BookCovers />
 
       <WatchNews />
 

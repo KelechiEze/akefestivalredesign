@@ -12,22 +12,17 @@
 */
 
 import Image from "next/image";
-import Link from "next/link";
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import Link from "@/components/shared/site-link";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { useRef } from "react";
 import { useApp } from "@/components/layout/providers";
 import { NEWSLETTER, routes } from "@/lib/site";
-import { Arrow, EchoTitle, ease } from "@/components/shared/motion-kit";
-
-const COLS = 6;
+import { Arrow, EchoTitle, HeroShutter, ease } from "@/components/shared/motion-kit";
 
 export function LagosHero() {
   const { ready } = useApp();
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const sx = useSpring(px, { stiffness: 60, damping: 20 });
@@ -35,7 +30,7 @@ export function LagosHero() {
 
   const go = ready || !!reduce;
   // the words wait for the shutter
-  const d = reduce ? 0 : 0.85;
+  const d = reduce ? 0 : 0.4;
 
   return (
     <section
@@ -49,27 +44,16 @@ export function LagosHero() {
         py.set(((e.clientY - r.top) / r.height - 0.5) * -16);
       }}
     >
-      <motion.div className="lg-hero-photo" style={reduce ? undefined : { y: photoY }}>
+      <div className="lg-hero-photo px-hero">
         <motion.div className="lg-hero-drift" style={reduce ? undefined : { x: sx, y: sy }}>
           <Image src="/images/hero/festivals.png" alt="" fill priority sizes="100vw" quality={92} style={{ objectPosition: "60% 35%" }} />
         </motion.div>
-      </motion.div>
+      </div>
       <div className="lg-hero-shade" aria-hidden="true" />
 
-      {!reduce && (
-        <div className="lg-shutter v hero" aria-hidden="true">
-          {Array.from({ length: COLS }, (_, i) => (
-            <motion.span
-              key={i}
-              initial={{ scaleY: 1 }}
-              animate={go ? { scaleY: 0 } : { scaleY: 1 }}
-              transition={{ delay: 0.15 + i * 0.08, duration: 1.05, ease: [0.76, 0, 0.24, 1] }}
-            />
-          ))}
-        </div>
-      )}
+      {!reduce && <HeroShutter go={go} />}
 
-      <motion.div className="lg-hero-body" style={reduce ? undefined : { opacity: fade }}>
+      <div className="lg-hero-body px-fade">
         <Rise go={go} delay={d}>
           <p className="lg-eyebrow inv">
             <span>14th edition · Native Intelligence</span>
@@ -98,7 +82,7 @@ export function LagosHero() {
             </Link>
           </div>
         </Rise>
-      </motion.div>
+      </div>
 
       <motion.dl
         className="lg-hero-facts"
@@ -136,8 +120,8 @@ export function LagosHero() {
 function Rise({ go, delay, children }: { go: boolean; delay: number; children: React.ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-      animate={go ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 40, filter: "blur(8px)" }}
+      initial={{ opacity: 0, y: 40 }}
+      animate={go ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
       transition={{ delay, duration: 1, ease }}
     >
       {children}

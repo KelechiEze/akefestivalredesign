@@ -6,8 +6,16 @@
 export const routes = {
   home: "/",
   lagos: "/lagos",
+  lagosTheme: "/lagos/theme",
+  lagosProgramme: "/lagos/programme",
+  lagosGuests: "/lagos/guests",
+  lagosWhatsOn: "/lagos/whats-on",
+  lagosApply: "/lagos/apply",
+  lagosVolunteer: "/lagos/apply/volunteering",
+  lagosVendors: "/lagos/apply/vendors",
   review: "/review",
   media: "/media",
+  mediaGallery: "/media/gallery",
   news: "/news",
   about: "/about",
   london: "/london",
@@ -15,6 +23,12 @@ export const routes = {
   londonEat: "/london/eat-the-book",
   londonVenue: "/london/venue",
   londonPartners: "/london/partners",
+  shop: "/shop",
+  cart: "/cart",
+  checkout: "/checkout",
+  merch: "/merch",
+  publications: "/publications",
+  unsubscribe: "/newsletter/unsubscribe",
 } as const;
 
 /** Section anchors (`id`s) inside pages. Links use `/page#id`. */
@@ -49,3 +63,21 @@ export const at = (page: string, id: string) => `${page}#${id}`;
 export const NEWSLETTER = "#newsletter";
 
 export const isLondon = (path: string) => path === routes.london || path.startsWith(`${routes.london}/`);
+
+/*
+  Pages Aké Lagos and Aké London share (Media, News, About, Merch and the
+  shop). Each has a London copy under /london (/london/media and so on),
+  which keeps the London header and colours; on London pages every link to
+  one of them goes to its London copy instead.
+*/
+const sharedPages: string[] = [routes.media, routes.news, routes.about, routes.merch, routes.shop, routes.cart];
+const isShared = (href: string) => sharedPages.some((p) => href === p || (href.startsWith(p) && /^[/?#]/.test(href.slice(p.length))));
+
+/** `/media#press` → `/london/media#press`; links to any other page are unchanged. */
+export const londonHref = (href: string) => (isShared(href) ? `${routes.london}${href}` : href);
+
+/** The shared page a path shows (`/london/news/x` → `/news/x`), or the path itself. */
+export const sharedPath = (path: string) => {
+  const rest = path.slice(routes.london.length);
+  return isLondon(path) && isShared(rest) ? rest : path;
+};

@@ -3,56 +3,86 @@
 /*
   Site chrome: a floating glass header (approved menu, Festivals mega-menu,
   London pill, WATCH LIVE, full-screen mobile menu) and the footer slot.
-  London pages get `.ldn`, which swaps the accent colours and the logo, and
-  their header carries the London menu instead: Festivals, then the London
-  pages, Watch live and tickets.
+  London pages get `.ldn`, which swaps the accent colours and the logo. The
+  menu is the same everywhere (the Lagos menu is the main menu); on London
+  pages the Festivals drop-down puts London on the left and Lagos on the right.
 
   The header compacts once the page scrolls, tucks away while scrolling down
   and comes back on the way up. A pill slides between menu items on hover and
   dropdowns open on hover, focus or click.
 */
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/shared/site-link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SocialIcon } from "@/components/ui/icons";
 import { OffscreenPause } from "@/components/layout/offscreen-pause";
+import { CartButton, CartDrawer } from "@/components/features/shop/shop-ui";
+import { settleHash } from "@/lib/clean-url";
 import {
+  activeLondonKey,
   activeMenuKey,
+  londonMenu,
   isLondon,
-  londonSubnav,
+  sharedPath,
   menu,
   NEWSLETTER,
   routes,
   socials,
-  watchLiveHref,
   type MenuItem,
   type MenuLink,
 } from "@/lib/site";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-/* the London header: the Festivals mega-menu, then each London page */
-const londonMenu: MenuItem[] = [
-  ...menu.filter((m) => m.key === "festivals"),
-  ...londonSubnav.map((l): MenuItem => ({ kind: "link", key: l.href, label: l.label, href: l.href })),
-];
-
 export function SiteShell({ children, footer }: { children: React.ReactNode; footer: React.ReactNode }) {
   const path = usePathname();
   const ldn = isLondon(path);
   // every London page ends on a white newsletter block above the footer
   const ftWhite = ldn;
+  // a London copy of a shared page (/london/media…): its Lagos reds turn London blue (About keeps its own two-city colours)
+  const shared = sharedPath(path);
+  const ldnShared = shared !== path && !shared.startsWith(routes.about);
   return (
-    <div className={`site${ldn ? " ldn" : ""}${path === "/" ? " home" : ""}${ftWhite ? " ft-white" : ""}`}>
+    <div className={`site${ldn ? " ldn" : ""}${ldnShared ? " ldn-shared" : ""}${path === "/" ? " home" : ""}${ftWhite ? " ft-white" : ""}`}>
       {/* key: a fresh header per page closes any open menu after navigating */}
       <Header key={path} path={path} />
       <main>{children}</main>
       <OffscreenPause path={path} />
+      <ScrollTop path={path} />
+      <CartDrawer />
       {footer}
     </div>
   );
+}
+
+/**
+ * A new page opens at its top, wherever the link that led there sat on the
+ * page before (Next keeps the scroll when the old position still fits).
+ * A link to a section of the new page (/lagos#programme) lands on that
+ * section instead, and the hash is then cleared from the address bar.
+ * Instant, so the page's smooth scrolling does not glide through the page.
+ */
+function ScrollTop({ path }: { path: string }) {
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    // the router may set the hash a moment after the page commits
+    let r2 = 0;
+    const r1 = requestAnimationFrame(() => {
+      r2 = requestAnimationFrame(() => settleHash());
+    });
+    return () => {
+      cancelAnimationFrame(r1);
+      cancelAnimationFrame(r2);
+    };
+  }, [path]);
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -65,10 +95,10 @@ function Header({ path }: { path: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // London pages get their own menu: Festivals, then the London pages
+  // London pages carry the London menu; everywhere else the main (Lagos) menu
   const ldn = isLondon(path);
   const items = ldn ? londonMenu : menu;
-  const active = ldn ? path : activeMenuKey(path);
+  const active = ldn ? activeLondonKey(path) : activeMenuKey(path);
 
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => {
@@ -170,7 +200,7 @@ function Header({ path }: { path: string }) {
                           exit={{ opacity: 0, y: -6, clipPath: "inset(0% 0% 40% 0% round 24px)", transition: { duration: 0.18 } }}
                           transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
                         >
-                          <Panel m={m} />
+                          <Panel m={m} ldn={ldn} />
                         </motion.div>
                       </div>
                     )}
@@ -182,10 +212,7 @@ function Header({ path }: { path: string }) {
         </nav>
 
         <div className="actions">
-          <Link className="navlive fx" href={watchLiveHref}>
-            <i />
-            Watch live
-          </Link>
+          <CartButton active={active === "shop"} />
           {/* the other festival: London from everywhere else, Lagos from London */}
           {ldn ? (
             <Link className="navlag fx" href={routes.lagos}>
@@ -198,10 +225,7 @@ function Header({ path }: { path: string }) {
               <Arrow />
             </Link>
           )}
-          <Link className="cta fx" href={routes.londonTickets}>
-            Early bird tickets
-            <Arrow />
-          </Link>
+          <TicketLink />
           <button
             className="menubtn"
             type="button"
@@ -239,6 +263,17 @@ const DROP_INFO: Record<string, DropInfo> = {
   "Book Buzz Foundation": { desc: "The non-profit that organises Aké", img: "/images/gallery/DSC04137.jpg", icon: "org" },
   Partners: { desc: "The organisations behind the festival", img: "/images/gallery/DSC_2830.jpg", icon: "hands" },
   Contact: { desc: "Write to the Aké team", img: "/images/gallery/IMG_9144.jpg", icon: "mail" },
+  "About the day": { desc: "Saturday 3 July 2027, Gateway House", img: "/images/hero/london.png", icon: "org" },
+  "Eat the Book": { desc: "Dishes from African novels, at lunch", img: "/images/gallery/IMG_9125.jpg", icon: "hands" },
+  FAQs: { desc: "Questions from the press", img: "/images/gallery/DSC04149.jpg", icon: "press" },
+  News: { desc: "Stories from the festival", img: "/images/gallery/DSC04384.jpg", icon: "press" },
+  "Social media": { desc: "The latest from @akefestival", img: "/images/gallery/IMG_8157.jpg", icon: "photo" },
+  "T-shirts": { desc: "Aké festival tees", img: "/images/gallery/IMG_9164.jpg", icon: "hands" },
+  "Key holders": { desc: "Aké key holders", img: "/images/gallery/IMG_9195.jpg", icon: "hands" },
+  Mugs: { desc: "Aké mugs", img: "/images/gallery/IMG_9196.jpg", icon: "hands" },
+  "Water bottles": { desc: "Aké water bottles", img: "/images/gallery/DSC_3230.jpg", icon: "hands" },
+  "About Aké Festival": { desc: "Who we are and what we do", img: "/images/gallery/DSC04137.jpg", icon: "org" },
+  "Contact us": { desc: "Write to the Aké team", img: "/images/gallery/IMG_9144.jpg", icon: "mail" },
 };
 const FALLBACK: DropInfo = { desc: "", img: "/images/gallery/DSC_2969.jpg", icon: "photo" };
 
@@ -289,14 +324,12 @@ function DropIcon({ name }: { name: DropInfo["icon"] }) {
   );
 }
 
-function Panel({ m }: { m: MenuItem }) {
+function Panel({ m, ldn }: { m: MenuItem; ldn: boolean }) {
   if (m.kind === "mega") {
-    return (
-      <>
-        <PanelColumn links={m.lagos} tone="lagos" note="Every November · Lagos, Nigeria" img="/images/hero/lagos.png" />
-        <PanelColumn links={m.london} tone="london" note="3 July 2027 · Gateway House, Woolwich" img="/images/hero/london.png" />
-      </>
-    );
+    const lagos = <PanelColumn key="lagos" links={m.lagos} tone="lagos" note="Every November · Lagos, Nigeria" img="/images/hero/lagos.png" />;
+    const london = <PanelColumn key="london" links={m.london} tone="london" note="3 July 2027 · Gateway House, Woolwich" img="/images/hero/london.png" />;
+    // on London pages, London comes first
+    return <>{ldn ? [london, lagos] : [lagos, london]}</>;
   }
   if (m.kind === "drop") return <DropList m={m} />;
   return null;
@@ -313,6 +346,7 @@ function DropList({ m }: { m: Extract<MenuItem, { kind: "drop" }> }) {
           return (
             <motion.li
               key={l.label}
+              className={l.sub ? "sub" : undefined}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.08 + i * 0.05, duration: 0.35, ease }}
@@ -372,21 +406,26 @@ function PanelColumn({ links, tone, note, img }: { links: MenuLink[]; tone: "lag
         </span>
       </Link>
       <ul onPointerLeave={() => setCur(null)}>
-        {rest.map((l, i) => (
-          <motion.li
-            key={l.label}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 + i * 0.03, duration: 0.3, ease }}
-          >
-            <Link href={l.href} onPointerEnter={() => setCur(i)} onFocus={() => setCur(i)}>
-              {cur === i && <motion.span layoutId={`mm-hl-${tone}`} className="mm-hl" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
-              <span className="mm-n">{String(i + 1).padStart(2, "0")}</span>
-              <span className="mm-t">{l.label}</span>
-              <Arrow />
-            </Link>
-          </motion.li>
-        ))}
+        {rest.map((l, i) => {
+          // sub-links sit indented under their parent and take no number
+          const n = rest.slice(0, i + 1).filter((x) => !x.sub).length;
+          return (
+            <motion.li
+              key={`${l.label}-${i}`}
+              className={l.sub ? "sub" : undefined}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 + i * 0.03, duration: 0.3, ease }}
+            >
+              <Link href={l.href} onPointerEnter={() => setCur(i)} onFocus={() => setCur(i)}>
+                {cur === i && <motion.span layoutId={`mm-hl-${tone}`} className="mm-hl" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                <span className="mm-n">{l.sub ? "" : String(n).padStart(2, "0")}</span>
+                <span className="mm-t">{l.label}</span>
+                <Arrow />
+              </Link>
+            </motion.li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -397,14 +436,14 @@ function PanelColumn({ links, tone, note, img }: { links: MenuLink[]; tone: "lag
 /* ------------------------------------------------------------------ */
 type Group = { key: string; label: string; href: string; links: MenuLink[]; tone?: "london" };
 
-/** Flattens the menu into rows; the Festivals mega-menu becomes Lagos and London. */
-function mobileRows(): Group[] {
+/** Flattens the menu into rows; the Festivals mega-menu becomes Lagos and London (London first on London pages). */
+function mobileRows(ldn: boolean): Group[] {
+  if (ldn) return londonMenu.map((m) => ({ key: m.key, label: m.label, href: m.href, links: m.kind === "drop" ? m.links : [] }));
   return menu.flatMap((m): Group[] => {
     if (m.kind === "mega") {
-      return [
-        { key: "lagos", label: m.lagos[0].label, href: m.lagos[0].href, links: m.lagos.slice(1) },
-        { key: "london", label: m.london[0].label, href: m.london[0].href, links: m.london.slice(1), tone: "london" },
-      ];
+      const lagos: Group = { key: "lagos", label: m.lagos[0].label, href: m.lagos[0].href, links: m.lagos.slice(1) };
+      const london: Group = { key: "london", label: m.london[0].label, href: m.london[0].href, links: m.london.slice(1), tone: "london" };
+      return ldn ? [london, lagos] : [lagos, london];
     }
     return [{ key: m.key, label: m.label, href: m.href, links: m.kind === "drop" ? m.links : [] }];
   });
@@ -423,12 +462,15 @@ const sheetSpring = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } a
 */
 function MobileMenu({ close, active, path }: { close: () => void; active: string; path: string }) {
   const [expanded, setExpanded] = useState<string | null>(null);
-  const rows = mobileRows();
+  const ldnPage = isLondon(path);
+  const rows = mobileRows(ldnPage);
   const home: Group = { key: "home", label: "Home", href: routes.home, links: [] };
-  const groups = [
-    [home, ...rows.filter((r) => ["lagos", "london", "review"].includes(r.key))],
-    rows.filter((r) => ["media", "news", "about"].includes(r.key)),
-  ];
+  const groups = ldnPage
+    ? [[{ key: "london", label: "Aké London", href: routes.london, links: [], tone: "london" as const }, ...rows.slice(0, 3)], rows.slice(3), [{ key: "lagos", label: "Aké Lagos", href: routes.lagos, links: [] }]]
+    : [
+        [home, ...rows.filter((r) => ["lagos", "london", "review"].includes(r.key))],
+        rows.filter((r) => ["media", "news", "shop", "about"].includes(r.key)),
+      ];
   const isOn = (g: Group) =>
     g.key === "home" ? path === routes.home : g.key === "lagos" ? path === routes.lagos : g.key === "london" ? isLondon(path) : active === g.key;
 
@@ -491,7 +533,8 @@ function MobileMenu({ close, active, path }: { close: () => void; active: string
                           >
                             {g.links.map((l, li) => (
                               <motion.li
-                                key={l.label}
+                                key={`${l.label}-${li}`}
+                                className={l.sub ? "sub" : undefined}
                                 initial={{ opacity: 0, x: -6 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ delay: 0.04 + li * 0.03, duration: 0.3, ease }}
@@ -525,12 +568,8 @@ function MobileMenu({ close, active, path }: { close: () => void; active: string
           </motion.div>
 
           <motion.div className="mobactions" {...rise(n++)}>
-            <Link className="moblive fx" href={watchLiveHref} onClick={close}>
-              <i />
-              Watch live
-            </Link>
             <Link className="cta fx" href={routes.londonTickets} onClick={close}>
-              Early bird tickets
+              Get tickets
               <Arrow />
             </Link>
           </motion.div>
@@ -562,11 +601,48 @@ function MobileMenu({ close, active, path }: { close: () => void; active: string
 /** Fade-up with a soft blur clearing, staggered by position. */
 function rise(i: number) {
   return {
-    initial: { opacity: 0, y: 14, filter: "blur(6px)" },
-    animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-    exit: { opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.18 } },
+    initial: { opacity: 0, y: 14 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -6, transition: { duration: 0.18 } },
     transition: { delay: 0.12 + i * 0.07, duration: 0.55, ease },
   };
+}
+
+/*
+  Tickets: a little cartoon ticket just outside the menu bar on the right
+  (inside it on smaller screens). It bobs and gives a small wiggle now and
+  then; on hover it straightens, grows and a light runs across it.
+*/
+function TicketLink() {
+  return (
+    <Link className="navticket" href={routes.londonTickets} aria-label="Get tickets for Aké London" title="Get tickets">
+      <svg viewBox="0 0 120 76" aria-hidden="true">
+        <defs>
+          <mask id="tk-cut">
+            <rect width="120" height="76" rx="9" fill="#fff" />
+            <circle cx="0" cy="38" r="9" fill="#000" />
+            <circle cx="120" cy="38" r="9" fill="#000" />
+            <circle cx="86" cy="0" r="6" fill="#000" />
+            <circle cx="86" cy="76" r="6" fill="#000" />
+          </mask>
+        </defs>
+        <g mask="url(#tk-cut)">
+          <rect className="tk-body" width="120" height="76" rx="9" />
+          <rect className="tk-stub" x="86" width="34" height="76" />
+          <rect className="tk-shine" x="-40" y="-10" width="26" height="96" transform="rotate(18 0 0)" />
+        </g>
+        <path className="tk-perf" d="M86 9v58" />
+        <rect className="tk-frame" x="7" y="7" width="72" height="62" rx="5" />
+        <text className="tk-t1" x="43" y="33" textAnchor="middle">
+          ADMIT ONE
+        </text>
+        <text className="tk-t2" x="43" y="55" textAnchor="middle">
+          TICKETS
+        </text>
+        <path className="tk-star" d="m103 30 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />
+      </svg>
+    </Link>
+  );
 }
 
 function Arrow() {

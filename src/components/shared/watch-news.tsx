@@ -16,60 +16,34 @@
   floats beside the pointer; on touch screens each row shows it inline.
 */
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/shared/site-link";
 import {
   AnimatePresence,
   motion,
   useInView,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
-  useTransform,
-  type MotionValue,
 } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { at, postPhotos, posts, routes, sec, sessions, youtubeChannel, type Post, type Session } from "@/lib/site";
 import { useScrollLock } from "@/lib/use-scroll-lock";
+import { Shutter } from "@/components/shared/motion-kit";
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const BANDS = 6;
 const noop = () => () => {};
 const pad = (v: number) => String(v).padStart(2, "0");
 
 export function WatchNews() {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
-  // the section's top edge travelling from the bottom of the screen to the top
-  const { scrollYProgress: enter } = useScroll({ target: ref, offset: ["start end", "start start"] });
   return (
-    <section ref={ref} className="wn" aria-label="Watch on demand and latest news">
-      {!reduce && (
-        <div className="wn-shutters" aria-hidden="true">
-          {Array.from({ length: BANDS }, (_, i) => (
-            <Band key={i} i={i} enter={enter} />
-          ))}
-        </div>
-      )}
+    <section className="wn" aria-label="Watch on demand and latest news">
+      <Shutter dir="h" />
       <div className="wn-glow" aria-hidden="true" />
       <Watch />
       <News />
     </section>
   );
-}
-
-/* ---------- one white band of the shutter ---------- */
-/* The shutter covers the first screen of the section. Each band pulls away
-   to the right soon after it comes into view, top band first, and all are
-   gone as the section reaches the top of the screen. */
-function Band({ i, enter }: { i: number; enter: MotionValue<number> }) {
-  const start = 0.06 + (i / BANDS) * 0.78;
-  const scaleX = useTransform(enter, [start, Math.min(1, start + 0.3)], [1, 0], {
-    clamp: true,
-    ease: (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2),
-  });
-  return <motion.span style={{ scaleX, top: `${(i * 100) / BANDS}%`, height: `calc(${100 / BANDS}% + 1px)` }} />;
 }
 
 /* ---------- a headline with the hero's echo ---------- */
@@ -212,9 +186,9 @@ export function Watch({ list = sessions, bare = false, auto }: { list?: Session[
               <motion.span
                 key={s.id}
                 className="wn-caption-in"
-                initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.5, ease, delay: 0.25 } }}
-                exit={{ opacity: 0, y: -8, filter: "blur(6px)", transition: { duration: 0.2 } }}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0, transition: { duration: 0.5, ease, delay: 0.25 } }}
+                exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
               >
                 <span className="wn-kind">{s.kind}</span>
                 <span className="wn-ptitle">{s.title}</span>

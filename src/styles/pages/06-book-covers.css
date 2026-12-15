@@ -1,0 +1,237 @@
+/* =====================================================================
+   Home: festival books, two drifting rows of covers and the book card
+   ===================================================================== */
+.bc {
+  padding: var(--sec-y) 0;
+  background: #fff;
+  overflow: hidden;
+}
+.bc .lg-wrap {
+  padding-inline: var(--gutter);
+  width: 100%;
+  max-width: none;
+}
+.bc-rows {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.4vw, 30px);
+  margin-top: clamp(28px, 3.4vw, 48px);
+}
+.bc-row {
+  overflow: hidden;
+  padding: 14px 0 6px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.bc-row.grabbing,
+.bc-row.grabbing .bc-book {
+  cursor: grabbing;
+}
+/* while dragging, covers do not lift */
+.bc-row.grabbing .bc-book .bc-cover {
+  transform: none;
+}
+.bc-track {
+  display: flex;
+  gap: clamp(16px, 2vw, 28px);
+  width: max-content;
+  will-change: transform;
+}
+.bc-book {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: clamp(128px, 12vw, 176px);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: grab;
+}
+.bc-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* the covers are 3D book mock-ups on transparent ground: shown whole */
+.bc-cover img {
+  object-fit: contain;
+}
+.bc-book:hover .bc-cover,
+.bc-book:focus-visible .bc-cover {
+  transform: translateY(-10px) rotate(-1.5deg);
+}
+.bc-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+}
+.bc-book:hover .bc-cap {
+  opacity: 1;
+}
+.bc-cap b {
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bc-cap small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- the open book ---------- */
+.bc-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.bc-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 10, 9, 0.62);
+  backdrop-filter: blur(6px);
+}
+.bc-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: clamp(24px, 3.4vw, 48px);
+  width: min(920px, 100%);
+  max-height: calc(100svh - 40px);
+  overflow: auto;
+  padding: clamp(22px, 3vw, 40px);
+  border-radius: 6px;
+  background: #fff;
+}
+.bc-card-cover {
+  position: relative;
+  aspect-ratio: 2 / 3;
+}
+.bc-card-cover img {
+  object-fit: contain;
+}
+.bc-card-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-right: 24px;
+}
+.bc-card-k {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--orange);
+}
+.bc-card-text h3 {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 44px);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.bc-card-by {
+  margin: -4px 0 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px;
+  font-style: italic;
+  color: var(--red);
+}
+.bc-card-about {
+  margin: 4px 0 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.bc-card-session {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  margin: 6px 0 10px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--orange);
+  background: var(--rtint);
+  border-radius: 0 5px 5px 0;
+}
+.bc-card-session small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.bc-card-session b {
+  font-size: 15px;
+  font-weight: 800;
+}
+.bc-card-session span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.bc-card-nav {
+  position: absolute;
+  right: clamp(22px, 3vw, 40px);
+  bottom: clamp(22px, 3vw, 40px);
+  display: flex;
+  gap: 8px;
+}
+.bc-nb,
+.bc-close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.25s,
+    color 0.25s;
+}
+.bc-nb:hover,
+.bc-close:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+.bc-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+@media (max-width: 760px) {
+  .bc-card {
+    grid-template-columns: 1fr;
+  }
+  .bc-card-cover {
+    width: min(56vw, 240px);
+  }
+  .bc-card-text {
+    padding-right: 0;
+    padding-bottom: 54px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-cover {
+    transition: none;
+  }
+}

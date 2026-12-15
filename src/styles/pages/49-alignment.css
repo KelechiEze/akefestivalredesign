@@ -1,0 +1,23 @@
+/* =====================================================================
+   One content column for the whole site. Every section's content runs
+   between the same two lines: var(--gutter) in from each side of the
+   screen (1240px wide on a large screen, 20px margins on a phone).
+   These bring the home page's edge-to-edge bands onto those lines.
+   ===================================================================== */
+
+/* Partners: the logo rows stop at the column's edges (they still fade out) */
+.pm-rows {
+  margin: 0 var(--gutter);
+}
+
+/* Gallery: the photo wall is a window the width of the column */
+.gw {
+  margin: 0 var(--gutter);
+  border-radius: 6px;
+}
+
+/* Festival books: the cover rows stop at the column's edges (still fading out) */
+.bc-rows {
+  margin-left: var(--gutter);
+  margin-right: var(--gutter);
+}

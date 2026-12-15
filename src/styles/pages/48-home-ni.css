@@ -1,0 +1,335 @@
+/* =====================================================================
+   Home: the 2026 theme (Native Intelligence), a vertical section under
+   the hero. Intro beside the artwork, the four pillars two to a row, the
+   question as one full-width card. White page, 6px radius, no shadows.
+   ===================================================================== */
+.ni {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(72px, 9vw, 140px) 0 clamp(64px, 8vw, 120px);
+  background: #fff;
+  color: var(--ink);
+}
+.ni-wrap {
+  position: relative;
+  z-index: 1;
+  /* the site's content column: the gutter alone sets the edges */
+  padding: 0 var(--gutter);
+}
+
+/* the giant outlined words behind, drifting sideways as the section passes */
+.ni-giant {
+  position: absolute;
+  top: clamp(20px, 4vw, 60px);
+  left: 0;
+  margin: 0;
+  white-space: nowrap;
+  font-size: clamp(120px, 20vw, 320px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(173, 31, 31, 0.1);
+  pointer-events: none;
+  user-select: none;
+}
+@supports (animation-timeline: view()) {
+  .ni-giant {
+    animation: nidrift linear both;
+    animation-timeline: view();
+  }
+  @keyframes nidrift {
+    from {
+      transform: translateX(4%);
+    }
+    to {
+      transform: translateX(-34%);
+    }
+  }
+}
+
+/* ---------- intro + artwork ---------- */
+.ni-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  margin-bottom: clamp(48px, 6vw, 88px);
+}
+.ni-eyebrow {
+  margin: 0 0 22px;
+}
+.ni-eyebrow span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid rgba(96, 16, 15, 0.1);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--brown);
+}
+.ni-eyebrow span::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.ni-title {
+  margin: 0 0 22px;
+  font-style: normal;
+}
+.ni-kicker {
+  display: block;
+  margin-bottom: 6px;
+  font-size: clamp(16px, 1.6vw, 20px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--red);
+}
+.ni-name {
+  position: relative;
+  display: block;
+  /* hug the words, so the echo grows from their centre */
+  width: fit-content;
+  font-size: clamp(44px, 6vw, 92px);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.ni-crisp {
+  position: relative;
+  display: block;
+}
+.ni-text {
+  max-width: 46ch;
+  margin: 0 0 28px;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.6;
+  color: var(--muted);
+}
+.ni-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.ni-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ni-btn svg {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ni-btn:hover svg {
+  transform: translateX(4px);
+}
+.ni-btn.solid {
+  --fill: var(--orange);
+  --fill-ink: #fff;
+  background: var(--red);
+  color: #fff;
+}
+.ni-btn.light {
+  --fill: var(--orange);
+  --fill-ink: #fff;
+  background: #fff;
+  color: var(--ink);
+}
+.ni-btn.ghost {
+  --fill: #fff;
+  --fill-ink: #000;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+/* the artwork stands on its own: no card, border or label */
+.ni-art {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  margin: 0;
+}
+.ni-art-img {
+  position: absolute;
+  inset: 5%;
+}
+.ni-art-img img {
+  object-fit: contain;
+}
+/* the artwork settles from a slight zoom as it scrolls by */
+@supports (animation-timeline: view()) {
+  .ni-art-img {
+    animation: nizoom linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 55%;
+  }
+  @keyframes nizoom {
+    from {
+      transform: scale(1.12);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+/* ---------- the pillars, two to a row ---------- */
+.ni-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+}
+/* an odd one out at the end takes the whole row */
+.ni-pillar:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.ni-pillar {
+  --bg: var(--red);
+  --bloom: var(--brown);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(230px, 22vw, 300px);
+  padding: clamp(24px, 2.8vw, 40px);
+  border-radius: 6px;
+  background: var(--bg);
+  color: #fff;
+  cursor: default;
+}
+.ni-pillar > div {
+  max-width: 30ch;
+}
+.ni-pillar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -30%;
+  top: -60%;
+  width: 120%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--bloom);
+  transform: scale(0);
+  transform-origin: 80% 20%;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ni-pillar:hover::before {
+  transform: scale(1);
+}
+.ni-pillar.p2 {
+  --bg: var(--brown);
+  --bloom: #2a0807;
+}
+.ni-pillar.p3 {
+  --bg: var(--orange);
+  --bloom: var(--red);
+}
+.ni-pillar.p4 {
+  --bg: var(--ink);
+  --bloom: var(--brown);
+}
+.ni-n {
+  position: absolute;
+  top: clamp(20px, 2.4vw, 34px);
+  right: clamp(22px, 2.6vw, 38px);
+  font-size: clamp(56px, 6.4vw, 104px);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.7);
+  transition:
+    color 0.5s,
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ni-pillar:hover .ni-n {
+  color: #fff;
+  transform: translateY(-4px);
+}
+.ni-pillar h3 {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 2.6vw, 38px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.ni-pillar p {
+  max-width: none;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* ---------- the question, full width ---------- */
+.ni-close {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  margin-top: clamp(14px, 1.6vw, 22px);
+  padding: clamp(28px, 3.6vw, 52px);
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 88% 10%, rgba(243, 138, 50, 0.35), transparent 50%),
+    linear-gradient(160deg, var(--brown), #2a0807);
+  color: #fff;
+}
+.ni-q {
+  max-width: 18ch;
+  margin: 0;
+  font-size: clamp(30px, 3.6vw, 52px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+@media (max-width: 900px) {
+  .ni-top {
+    grid-template-columns: 1fr;
+  }
+  .ni-art {
+    max-width: 560px;
+  }
+}
+@media (max-width: 640px) {
+  .ni-grid {
+    grid-template-columns: 1fr;
+  }
+  .ni-pillar {
+    min-height: 210px;
+  }
+  .ni-n {
+    font-size: 60px;
+  }
+  .ni-btn {
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+  .ni-eyebrow span {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ni-giant,
+  .ni-art-img {
+    animation: none;
+  }
+}

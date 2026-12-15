@@ -11,58 +11,93 @@ npm run lint
 
 ## Where things live
 
+Every page has its own folder under `src/app/` holding its `page.tsx` (the
+folder path is the URL). A `page.tsx` only sets the title and loads data; the
+page itself is built in `src/components/features/<area>/`, one folder per
+area of the site.
+
 ```
 src/
-├── app/                              routes only: one folder per page (URL = folder path)
-│   ├── layout.tsx                    fonts, preloader, site shell, stylesheets, page titles
-│   ├── globals.css                   home, Aké Lagos, header and footer styles
-│   ├── page.tsx                      /                       Home
-│   ├── lagos/page.tsx                /lagos                  Festivals › Aké Lagos
-│   ├── review/page.tsx               /review                 Aké Review
-│   ├── media/page.tsx                /media                  Watch Live, on demand, gallery, press
-│   ├── news/page.tsx                 /news                   stories, video, Ten Questions
-│   ├── about/page.tsx                /about                  Book Buzz Foundation, partners, contact
-│   └── london/                       Festivals › Aké London (blue theme + sub-bar)
-│       ├── page.tsx                  /london                 About the day
-│       ├── tickets/  eat-the-book/  venue/  partners/
+├── app/                                  routes: one folder per page, URL = folder path
+│   ├── layout.tsx                        fonts, preloader, site shell, stylesheets, titles
+│   ├── globals.css                       home, Aké Lagos, header and footer styles
+│   ├── page.tsx                          /                          Home
+│   ├── lagos/
+│   │   ├── page.tsx                      /lagos                     Aké Lagos overview
+│   │   ├── theme/page.tsx                /lagos/theme
+│   │   ├── programme/page.tsx            /lagos/programme           programme, venue, hotels
+│   │   ├── guests/page.tsx               /lagos/guests
+│   │   ├── whats-on/page.tsx             /lagos/whats-on
+│   │   └── apply/
+│   │       ├── page.tsx                  /lagos/apply
+│   │       ├── volunteering/page.tsx     /lagos/apply/volunteering
+│   │       └── vendors/page.tsx          /lagos/apply/vendors
+│   ├── london/
+│   │   ├── page.tsx                      /london                    About the day
+│   │   ├── tickets/page.tsx              /london/tickets
+│   │   ├── eat-the-book/page.tsx         /london/eat-the-book
+│   │   ├── venue/page.tsx                /london/venue
+│   │   ├── partners/page.tsx             /london/partners
+│   │   └── media/ news/ about/ merch/    London copies of the shared pages: each page.tsx
+│   │       shop/ cart/                   re-exports the main one, so it shows the London header
+│   ├── review/
+│   │   ├── page.tsx                      /review                    Aké Review, past issues
+│   │   └── [year]/page.tsx               /review/2026               one issue
+│   ├── media/
+│   │   ├── page.tsx                      /media                     on demand, gallery, press
+│   │   └── gallery/
+│   │       ├── page.tsx                  /media/gallery
+│   │       └── [year]/page.tsx           /media/gallery/2025
+│   ├── news/
+│   │   ├── page.tsx                      /news
+│   │   └── [slug]/page.tsx               /news/<story>
+│   ├── about/page.tsx                    /about
+│   ├── merch/page.tsx                    /merch                     merch hero + collection
+│   ├── shop/
+│   │   ├── page.tsx                      /shop                      everything, ?cat= filters
+│   │   └── [slug]/page.tsx               /shop/classic-tee          one product
+│   └── cart/page.tsx                     /cart                      cart and checkout
 │
 ├── components/
-│   ├── layout/        site-shell (header, menus, London sub-bar), footer, preloader, providers
-│   ├── ui/            icons, wire (placeholder slots), site-form (the site's forms)
-│   ├── shared/        used by several pages
-│   │   ├── motion-kit.tsx        reveals, echo headline, shutter, arrow, easing
-│   │   ├── page-kit.tsx          page hero, section heads, accordion, logo tiles, marquee, fields
-│   │   ├── section-dock.tsx      the floating section menu
-│   │   ├── watch-news.tsx        Watch on demand player + latest news (home, Media)
-│   │   └── gallery-wall.tsx      photo wall and viewer (home, Media)
-│   └── features/      one folder per page, each with a *-page.tsx entry
-│       ├── home/                 louver hero, theme scroll, festival books, partner marquee
-│       ├── lagos/                hero, sections
-│       ├── review/  media/  news/  about/
-│       └── london/               london-page, tickets-page, eat-the-book-page, venue-page,
-│                                 partners-page, elizabeth-line
+│   ├── layout/            site shell (header, menus, cart button), footer, preloader, providers
+│   ├── ui/                icons, placeholder slots, forms
+│   ├── shared/            pieces several pages use
+│   │   ├── motion-kit.tsx         reveals, echo headline, shutters, arrow, easing
+│   │   ├── page-kit.tsx           page hero, section heads, accordion, logo tiles, marquee
+│   │   ├── section-dock.tsx       the floating section menu
+│   │   ├── watch-news.tsx         Watch on demand + latest news (home, Media)
+│   │   └── gallery-wall.tsx       photo wall and viewer (home)
+│   └── features/          one folder per area of the site
+│       ├── home/          louver hero, theme scroll, book covers, partner marquee
+│       ├── lagos/         hero, sections (programme, guests, what's on…), sub-pages
+│       ├── london/        about the day, tickets, eat the book, venue, partners
+│       ├── review/        past issues, one issue, add to cart
+│       ├── media/         media page, gallery, photo cloud, gallery by year
+│       ├── news/          news page, story page, socials, press
+│       ├── about/         about page
+│       └── shop/          merch page, shop grid, product page, cart drawer and page,
+│                          drawn product pictures (product-art.tsx)
 │
 ├── lib/
-│   ├── site/          all site copy and data, verbatim from the wireframe (import "@/lib/site")
-│   │   ├── routes.ts             pages, section anchors, link helpers
-│   │   ├── navigation.ts         header menu, London sub-menu, footer columns, site map
-│   │   ├── content.ts            books, posts, FAQs, ticket notes
-│   │   ├── media.ts              photos, videos, sessions, gallery, partner logos
-│   │   ├── home.ts  lagos.ts  pages.ts
-│   │   └── index.ts              re-exports the modules above
+│   ├── site/              all site copy and data (import "@/lib/site")
+│   ├── shop/
+│   │   ├── catalog.ts             products, prices, colours, sizes, delivery rates
+│   │   └── cart.ts                the cart store (saved in the browser)
+│   ├── social/            the social feed
+│   ├── clean-url.ts       section links without "#…" in the address bar
 │   └── use-scroll-lock.ts
 │
-└── styles/pages/      inner-page styles, one file per page, loaded in order by index.css
+└── styles/pages/          page styles, numbered, loaded in order by index.css
+                           (46-shop.css: shop, cart, merch; 45-motion-perf.css: shutters)
 
 public/images/
-├── brand/       Aké and Aké London logos
-├── hero/        page hero backgrounds (1672 × 941)
-├── theme/       the 2026 theme artwork
-├── photos/      festival photos used across pages
-├── gallery/     the Media gallery and in-page photos
-├── books/  partners/  watch/
+├── brand/  hero/  theme/  photos/  gallery/  watch/  partners/
+├── books/review/          Aké Review covers, 2014–2026
+├── guests/                guest headshots (cut from the programme cards)
+├── venues/                festival venue and hotel photos
+└── shop/                  real product photos
 
-docs/reference/  design references (wireframe stills, sub-menu hover recording)
+docs/reference/            design references (recordings and stills)
 ```
 
 To change wording, edit `src/lib/site/`; components only arrange it.
@@ -73,6 +108,8 @@ To change wording, edit `src/lib/site/`; components only arrange it.
 - **Photos:** a slot shows a labelled placeholder until given a real image —
   `<Photo label="…" src="/images/…" />`. Assignments live in `photos` in `src/lib/site/media.ts`.
 - **Forms** confirm on screen but are not connected to any service yet.
+- **Shop:** products and prices are in `src/lib/shop/catalog.ts`. Payment (Paystack) is not
+  connected: checkout says so and keeps the cart.
 - **Sample content** (book shelf, news stories, video interviews, Ten Questions) and
   `£[price]` follow the wireframe until real content and prices are confirmed.
 

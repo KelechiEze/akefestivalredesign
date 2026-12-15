@@ -43,21 +43,71 @@ export const programme2026: ProgrammeDay[] = [
   },
 ];
 
-/** Guests named on the 2026 programme cards, with their part in a session. */
-export type Guest = { name: string; role: "Author" | "Host" | "Panellist" | "Performer"; session: string };
+/** Guests named on the 2026 programme cards, with their part in a session.
+ *  `photo` is cut from that session's programme card; `book` is the title on
+ *  the card; `bio` is set only where it is a matter of public record (the rest
+ *  wait for Aké's guest biographies). */
+export type Guest = {
+  name: string;
+  role: "Author" | "Host" | "Panellist" | "Performer";
+  session: string;
+  photo: string;
+  book?: string;
+  bio?: string;
+  /** credit line for photos used under a licence that asks for one */
+  credit?: string;
+};
+/* Guest photos: from akefestival.org's guests page, except Savy Henry (a frame
+   from Aké's recording of his 2026 concert) and Lola Shoneyin (Wikimedia
+   Commons, CC BY-SA 4.0). */
+const P = (n: string) => `/images/guests/${n}.jpg`;
 export const guests2026: Guest[] = [
-  { name: "Nnedi Okorafor", role: "Author", session: "okorafor-talabi" },
-  { name: "Wole Talabi", role: "Author", session: "okorafor-talabi" },
-  { name: "Nana Darkoa Sekyiamah", role: "Author", session: "seeking-touched" },
-  { name: "Shae Primus", role: "Author", session: "seeking-touched" },
-  { name: "Roye Okupe", role: "Panellist", session: "heroes-of-our-own" },
-  { name: "Jide Martin", role: "Panellist", session: "heroes-of-our-own" },
-  { name: "Olufikayo Adeola", role: "Panellist", session: "heroes-of-our-own" },
-  { name: "Savy Henry", role: "Performer", session: "savy-henry" },
-  { name: "Lola Shoneyin", role: "Host", session: "savy-henry" },
-  { name: "Halima Mason", role: "Host", session: "seeking-touched" },
-  { name: "Abdulkareem Baba-Aminu", role: "Host", session: "okorafor-talabi" },
-  { name: "Damilola Solesi", role: "Host", session: "heroes-of-our-own" },
+  {
+    name: "Nnedi Okorafor",
+    role: "Author",
+    session: "okorafor-talabi",
+    photo: P("nnedi-okorafor"),
+    book: "Death of the Author",
+    bio: "Nigerian-American writer of Africanfuturism and Africanjujuism for children and adults, whose books include Who Fears Death and the Binti novellas. Her work has won the Hugo, Nebula and World Fantasy awards.",
+  },
+  {
+    name: "Wole Talabi",
+    role: "Author",
+    session: "okorafor-talabi",
+    photo: P("wole-talabi"),
+    book: "The Fist of Memory",
+    bio: "Nigerian engineer and writer of speculative fiction, and the author of the novel Shigidi and the Brass Head of Obalufon. He has also edited anthologies of African speculative fiction.",
+  },
+  {
+    name: "Nana Darkoa Sekyiamah",
+    role: "Author",
+    session: "seeking-touched",
+    photo: P("nana-darkoa-sekyiamah"),
+    book: "Seeking Sexual Freedom",
+    bio: "Ghanaian writer and feminist, co-founder of the blog Adventures from the Bedrooms of African Women and the author of The Sex Lives of African Women.",
+  },
+  { name: "Shae Primus", role: "Author", session: "seeking-touched", photo: P("shae-primus"), book: "Touched" },
+  {
+    name: "Roye Okupe",
+    role: "Panellist",
+    session: "heroes-of-our-own",
+    photo: P("roye-okupe"),
+    bio: "Nigerian comic book creator and founder of YouNeek Studios, whose African superhero stories include Iyanu: Child of Wonder.",
+  },
+  { name: "Jide Martin", role: "Panellist", session: "heroes-of-our-own", photo: P("jide-martin") },
+  { name: "Olufikayo Adeola", role: "Panellist", session: "heroes-of-our-own", photo: P("olufikayo-adeola") },
+  { name: "Savy Henry", role: "Performer", session: "savy-henry", photo: P("savy-henry") },
+  {
+    name: "Lola Shoneyin",
+    role: "Host",
+    session: "savy-henry",
+    photo: P("lola-shoneyin"),
+    credit: "Photo: Harald Krichel, CC BY-SA 4.0, via Wikimedia Commons",
+    bio: "Nigerian poet and novelist, author of The Secret Lives of Baba Segi's Wives, and the founder and director of the Aké Arts and Book Festival.",
+  },
+  { name: "Halima Mason", role: "Host", session: "seeking-touched", photo: P("halima-mason") },
+  { name: "Abdulkareem Baba-Aminu", role: "Host", session: "okorafor-talabi", photo: P("abdulkareem-baba-aminu") },
+  { name: "Damilola Solesi", role: "Host", session: "heroes-of-our-own", photo: P("damilola-solesi") },
 ];
 
 /** What's On: a festival photo for the strands that have one. */

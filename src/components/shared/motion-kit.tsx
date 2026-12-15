@@ -8,14 +8,16 @@
   Shutter    six white bands over the first screen of a dark section, tied to
              scroll. "v" columns lift away upward, left to right; "h" bands
              pull away to the right, top to bottom. Gone by the time the
-             section's top reaches the top of the screen. Skipped with reduced
-             motion.
-  Reveal     content that rises and sharpens into place once on screen.
+             section's top reaches the top of the screen. Driven by a CSS
+             view timeline, so it runs off the main thread; browsers without
+             scroll-driven animations (and reduced motion) skip it.
+  Reveal     content that rises and fades into place once on screen
+             (transform and opacity only: no blur, which is costly to paint).
 */
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
+import { motion } from "motion/react";
+import { useState } from "react";
 
 export const ease = [0.22, 1, 0.36, 1] as const;
-const inOut = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
 const BANDS = 6;
 
 export function EchoTitle({
@@ -46,27 +48,45 @@ export function EchoTitle({
   );
 }
 
-export function Shutter({ target, dir }: { target: React.RefObject<HTMLElement | null>; dir: "v" | "h" }) {
-  const reduce = useReducedMotion();
-  const { scrollYProgress: enter } = useScroll({ target, offset: ["start end", "start start"] });
-  if (reduce) return null;
+/** `target` is no longer needed (the bands read their own place on the page); it is kept so callers need not change. */
+export function Shutter({ dir }: { target?: React.RefObject<HTMLElement | null>; dir: "v" | "h" }) {
   return (
-    <div className={`lg-shutter ${dir}`} aria-hidden="true">
-      {Array.from({ length: BANDS }, (_, i) => (dir === "v" ? <Column key={i} i={i} enter={enter} /> : <Band key={i} i={i} enter={enter} />))}
+    <div className={`lg-shutter sd ${dir}`} aria-hidden="true">
+      {Array.from({ length: BANDS }, (_, i) => {
+        // each band's slice of the way in, as a share of the section's entry
+        const start = dir === "v" ? 0.1 + i * 0.08 : 0.06 + (i / BANDS) * 0.7;
+        const end = Math.min(1, start + (dir === "v" ? 0.4 : 0.3));
+        const range = `entry ${Math.round(start * 100)}% entry ${Math.round(end * 100)}%`;
+        return (
+          <span
+            key={i}
+            style={
+              dir === "v"
+                ? ({ animationRange: range } as React.CSSProperties)
+                : ({ animationRange: range, top: `${(i * 100) / BANDS}%`, height: `calc(${100 / BANDS}% + 1px)` } as React.CSSProperties)
+            }
+          />
+        );
+      })}
     </div>
   );
 }
 
-function Column({ i, enter }: { i: number; enter: MotionValue<number> }) {
-  const start = 0.1 + i * 0.08;
-  const scaleY = useTransform(enter, [start, Math.min(1, start + 0.4)], [1, 0], { clamp: true, ease: inOut });
-  return <motion.span style={{ scaleY }} />;
-}
-
-function Band({ i, enter }: { i: number; enter: MotionValue<number> }) {
-  const start = 0.06 + (i / BANDS) * 0.7;
-  const scaleX = useTransform(enter, [start, Math.min(1, start + 0.3)], [1, 0], { clamp: true, ease: inOut });
-  return <motion.span style={{ scaleX, top: `${(i * 100) / BANDS}%`, height: `calc(${100 / BANDS}% + 1px)` }} />;
+/**
+ * The opening screen's six white columns, lifting away left to right once the
+ * page is ready. A plain CSS animation (it runs on the compositor), removed
+ * from the page as soon as the last column is gone. Hidden for reduced motion.
+ */
+export function HeroShutter({ go }: { go: boolean }) {
+  const [done, setDone] = useState(false);
+  if (done) return null;
+  return (
+    <div className={`lg-shutter v hero${go ? " go" : ""}`} aria-hidden="true">
+      {Array.from({ length: BANDS }, (_, i) => (
+        <span key={i} style={{ animationDelay: `${0.04 + i * 0.05}s` }} onAnimationEnd={i === BANDS - 1 ? () => setDone(true) : undefined} />
+      ))}
+    </div>
+  );
 }
 
 export function Reveal({
@@ -84,8 +104,8 @@ export function Reveal({
   return (
     <M
       className={className}
-      initial={{ opacity: 0, y: 34, filter: "blur(6px)" }}
-      whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      initial={{ opacity: 0, y: 34 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ delay, duration: 0.9, ease }}
     >

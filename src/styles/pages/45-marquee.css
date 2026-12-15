@@ -1,0 +1,56 @@
+/* =====================================================================
+   Every marquee, one look: as wide as the page content (lined up with
+   the sections), on white, with the words in the page's accent colour
+   (red in Lagos, blue in London), no border, the edges fading out.
+   The tripled class outranks the older per-page marquee colours.
+   ===================================================================== */
+.lg-marquee.lg-marquee.lg-marquee {
+  width: auto;
+  max-width: var(--wrap);
+  position: relative;
+  margin: clamp(28px, 3.4vw, 48px) auto clamp(36px, 4vw, 64px);
+  padding: clamp(12px, 1.4vw, 18px) 0;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  -webkit-mask: none;
+  mask: none;
+}
+/* the edges fade out over fixed white ends (the moving row slides under them) */
+.lg-marquee.lg-marquee.lg-marquee::before,
+.lg-marquee.lg-marquee.lg-marquee::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: clamp(40px, 7%, 110px);
+  pointer-events: none;
+}
+.lg-marquee.lg-marquee.lg-marquee::before {
+  left: 0;
+  background: linear-gradient(90deg, #fff, rgba(255, 255, 255, 0));
+}
+.lg-marquee.lg-marquee.lg-marquee::after {
+  right: 0;
+  background: linear-gradient(270deg, #fff, rgba(255, 255, 255, 0));
+}
+.lg-marquee.lg-marquee.lg-marquee span {
+  font-size: clamp(34px, 4.6vw, 68px);
+  color: var(--acc);
+  -webkit-text-stroke: 0;
+  opacity: 1;
+}
+.lg-marquee.lg-marquee.lg-marquee i {
+  color: var(--orange);
+}
+/* London: blue words, blue stars */
+.ldn .lg-marquee.lg-marquee.lg-marquee span,
+.lg.blue .lg-marquee.lg-marquee.lg-marquee span {
+  color: var(--blue);
+}
+.ldn .lg-marquee.lg-marquee.lg-marquee i,
+.lg.blue .lg-marquee.lg-marquee.lg-marquee i {
+  color: #3b57e8;
+}
+

@@ -1,0 +1,225 @@
+/*
+  Festival books for the landing page's cover marquee: the covers from
+  akefestival.org's "Festival books" (public/images/books), with author,
+  summary and session as Aké describes them in its book chat recordings on
+  YouTube. Only books with that official information are listed.
+*/
+export type FestivalBook = {
+  id: string;
+  title: string;
+  author: string;
+  cover: string;
+  about: string;
+  year: string;
+  /** the book chat where it was discussed, and its recording */
+  session: string;
+  yt: string;
+  host?: string;
+};
+
+const c = (file: string) => `/images/books/${file}`;
+
+export const festivalBooks: FestivalBook[] = [
+  {
+    id: "death-of-the-author",
+    title: "Death of the Author",
+    author: "Nnedi Okorafor",
+    cover: c("death_of_the_authorr.png"),
+    about: "Follows Zelu, a disabled Nigerian-American writer whose novel about robots makes her famous and then slips beyond her control.",
+    year: "2026",
+    session: "Book Chat: Death of the Author & The Fist Of Memory",
+    yt: "TNK0x_i-VM8",
+    host: "Abdulkareem Baba-Aminu",
+  },
+  {
+    id: "the-fist-of-memory",
+    title: "The Fist of Memory",
+    author: "Wole Talabi",
+    cover: c("The_Fist_Of_Memory.png"),
+    about: "A first-contact thriller about a Nigerian assassin and a South African astronomer linked to an alien craft.",
+    year: "2026",
+    session: "Book Chat: Death of the Author & The Fist Of Memory",
+    yt: "TNK0x_i-VM8",
+    host: "Abdulkareem Baba-Aminu",
+  },
+  {
+    id: "grace",
+    title: "Grace",
+    author: "Chika Unigwe",
+    cover: c("grace.png"),
+    about:
+      "Follows a successful clinic owner, wife and mother of twins whose carefully built life begins to unravel when her estranged mother returns, bringing back the secret of the baby Grace was made to give up at fifteen.",
+    year: "2026",
+    session: "Book Chat: The Most Unremarkable Things & Grace",
+    yt: "-k8K0jh5vcQ",
+    host: "Amyn Bawa Allah",
+  },
+  {
+    id: "sanya",
+    title: "Sanya",
+    author: "Oyin Olugbile",
+    cover: c("sanya_oyin.png"),
+    about: "Winner of the 2025 Nigeria Prize for Literature, Sanya reimagines the Yoruba deity Sango as a young woman bound to a fearsome destiny.",
+    year: "2026",
+    session: "Book Chat: Asantewaa Your Turn Now & Sanya",
+    yt: "IGUj0kMiIGc",
+    host: "Chineye Igbudu",
+  },
+  {
+    id: "on-close-examination",
+    title: "On Close Examination",
+    author: "Gloria Chinyere Okwu",
+    cover: c("on_close_examination.png"),
+    about:
+      "A memoir that traces a life from Jos and Ukpor through a marriage meant to escape a controlling father, an abusive husband, single motherhood, a hard-won degree and, just as stability arrived, breast cancer.",
+    year: "2026",
+    session: "Book Chat: On Close Examination",
+    yt: "3WpzRvlxwqc",
+    host: "Hadiza Kere Abdulrahman",
+  },
+  {
+    id: "ours",
+    title: "Ours",
+    author: "Phillip B. Williams",
+    cover: c("Ours_by_Philip_B_Williams.png"),
+    about:
+      "A conjurer named Saint frees enslaved people from 1830s Arkansas plantations and hides them in a magically concealed town near St. Louis, a refuge that slowly turns on itself.",
+    year: "2026",
+    session: "Book Chat: Ours & Where You Go, I Will Go",
+    yt: "aBetDfpejuQ",
+    host: "Temitope Sogbuyi",
+  },
+  {
+    id: "where-you-go-i-will-go",
+    title: "Where You Go, I Will Go",
+    author: "Christina Fonthes",
+    cover: c("Where_You_Go_I_Will_Go.png"),
+    about: "Moves between 1980s Kinshasa and 2000s London, tracing two Congolese women across generations.",
+    year: "2026",
+    session: "Book Chat: Ours & Where You Go, I Will Go",
+    yt: "aBetDfpejuQ",
+    host: "Temitope Sogbuyi",
+  },
+  {
+    id: "asantewaa-your-turn-now",
+    title: "Asantewaa Your Turn Now",
+    author: "Bisi Adjapon",
+    cover: c("asantewa_book.png"),
+    about: "A thrilling and comprehensive epic novel from the author of The Teller of Secrets and Daughter in Exile, placing women at the centre of power.",
+    year: "2026",
+    session: "Book Chat: Asantewaa Your Turn Now & Sanya",
+    yt: "IGUj0kMiIGc",
+    host: "Chineye Igbudu",
+  },
+  {
+    id: "heir-of-the-shadow",
+    title: "Heir of the Shadow",
+    author: "Marvellous Michael Anson",
+    cover: c("Heir_of_the_Shadow.png"),
+    about: "The sequel to Firstborn of the Sun follows L'ore, an outlaw with forbidden shadow magic, taken in chains to the Sand Raider Kingdom.",
+    year: "2026",
+    session: "Book Chat: Season Of The Serpent & Heir of the Shadow",
+    yt: "z5vTN6bmg5s",
+    host: "Nkereuwem Albert",
+  },
+  {
+    id: "the-comfort-of-distant-stars",
+    title: "The Comfort of Distant Stars",
+    author: "I.O. Echeruo",
+    cover: c("the_comfort_of_distant_stars.png"),
+    about: "Ezeani, a Nigerian prodigy turned physicist at Cornell, is haunted by Anyanwu, the Igbo sun god.",
+    year: "2026",
+    session: "Book Chat: The Comfort of Distant Stars & Mother/Land",
+    yt: "LuU1XfSE47I",
+    host: "Dami Ajayi",
+  },
+  {
+    id: "the-lies-we-tell",
+    title: "The Lies We Tell",
+    author: "Fatima Bala",
+    cover: c("thelieswetell.png"),
+    about:
+      "A short story collection set across Northern Nigeria, from Zaria's dye pits to Abuja rooftops, pulling back the curtain on the silent bargains, swallowed truths and fierce love in Hausa women's lives.",
+    year: "2026",
+    session: "Book Chat: There is Goodness Waiting at Home & The Lies We Tell",
+    yt: "VPTAx6mYTL0",
+    host: "Modupe Daramola",
+  },
+  {
+    id: "there-is-goodness-waiting-at-home",
+    title: "There Is Goodness Waiting at Home",
+    author: "Tope Owolabi",
+    cover: c("There_is_Goodness_Waiting_at_Home.png"),
+    about: "A moving collection about longing, faith, family and migration.",
+    year: "2026",
+    session: "Book Chat: There is Goodness Waiting at Home & The Lies We Tell",
+    yt: "VPTAx6mYTL0",
+    host: "Modupe Daramola",
+  },
+  {
+    id: "it-comes-in-waves",
+    title: "It Comes in Waves",
+    author: "Rukky Brume",
+    cover: c("It_Comes_In_Waves.png"),
+    about: "In this debut, Onome Odafe flies home from London to bury her father and uncovers a truth that rewrites the man she knew.",
+    year: "2026",
+    session: "Book Chat: It Comes In Waves & Whyteface",
+    yt: "7cSGUN_rzWk",
+    host: "Nnamdi Ehirim",
+  },
+  {
+    id: "whyteface",
+    title: "Whyteface",
+    author: "A. Igoni Barrett",
+    cover: c("Whyteface-by-Igoni-Barrett-coverr.png"),
+    about: "Follows Furo Wariboko, the Lagos man who woke up white, on a European holiday where he feels most Nigerian abroad.",
+    year: "2026",
+    session: "Book Chat: It Comes In Waves & Whyteface",
+    yt: "7cSGUN_rzWk",
+    host: "Nnamdi Ehirim",
+  },
+  {
+    id: "touched",
+    title: "Touched",
+    author: "Shae Primus",
+    cover: c("Touched_cover.png"),
+    about: "A memoir of heartbreak, healing and power from the matchmaker and star of Love Match Atlanta.",
+    year: "2026",
+    session: "Book Chat: Seeking Sexual Freedom & Touched",
+    yt: "9yPCuqHNgjI",
+    host: "Halima Mason",
+  },
+  {
+    id: "building-beyond-you",
+    title: "Building Beyond You",
+    author: "Tara Fela-Durotoye",
+    cover: c("building_beyond_you.png"),
+    about: "On creating businesses that outlive their founders, from the founder of House of Tara.",
+    year: "2026",
+    session: "Book Chat: Communities, Networks, Ecosystems & Building Beyond You",
+    yt: "CAC4shrUliU",
+    host: "Maryam Laushi Dasilva",
+  },
+  {
+    id: "the-bone-river",
+    title: "The Bone River",
+    author: "Nkereuwem Albert",
+    cover: c("The_Bone_River.png"),
+    about: "A debut novel steeped in traditional cultural references, offering a fresh take on identity, memory and what it means to write speculative fiction.",
+    year: "2025",
+    session: "Book Chat: The Bone River & Firstborn of the Sun",
+    yt: "HsZIxNRLYWU",
+    host: "Sharon Ajanlekoko-Adeoye",
+  },
+  {
+    id: "firstborn-of-the-sun",
+    title: "Firstborn of the Sun",
+    author: "Marvellous Michael Anson",
+    cover: c("firstborn_of_the_sun.png"),
+    about: "Steeped in traditional cultural references, a fresh take on identity, memory and what it means to write speculative fiction. Its sequel is Heir of the Shadow.",
+    year: "2025",
+    session: "Book Chat: The Bone River & Firstborn of the Sun",
+    yt: "HsZIxNRLYWU",
+    host: "Sharon Ajanlekoko-Adeoye",
+  },
+];

@@ -19,12 +19,12 @@
   Glass form   Field / Chips / Submit, the footer's frosted form pieces.
 */
 import Image from "next/image";
-import Link from "next/link";
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import Link from "@/components/shared/site-link";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { useApp } from "@/components/layout/providers";
 import { partnerLogo, partners } from "@/lib/site";
-import { Arrow, EchoTitle, Eyebrow, Reveal, Shutter, ease } from "@/components/shared/motion-kit";
+import { Arrow, EchoTitle, Eyebrow, HeroShutter, Reveal, Shutter, ease } from "@/components/shared/motion-kit";
 
 export { Arrow, EchoTitle, Eyebrow, Reveal, Shutter, ease };
 
@@ -117,16 +117,12 @@ export function PageHero({
   const { ready } = useApp();
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const artY = useTransform(scrollYProgress, [0, 1], ["0%", "-14%"]);
   const px = useMotionValue(0);
   const py = useMotionValue(0);
   const sx = useSpring(px, { stiffness: 60, damping: 20 });
   const sy = useSpring(py, { stiffness: 60, damping: 20 });
   const go = ready || !!reduce;
-  const d = reduce ? 0 : 0.85;
+  const d = reduce ? 0 : 0.4;
   const echo = echoFor(tone);
 
   return (
@@ -143,31 +139,20 @@ export function PageHero({
       }}
     >
       {photo && (
-        <motion.div className="lg-hero-photo" style={reduce ? undefined : { y: photoY }}>
+        <div className="lg-hero-photo px-hero">
           <motion.div className="lg-hero-drift" style={reduce ? undefined : { x: sx, y: sy }}>
             <Image src={photo} alt="" fill priority sizes="100vw" quality={92} style={{ objectPosition: photoPos }} />
           </motion.div>
-        </motion.div>
+        </div>
       )}
       <div className="lg-hero-shade pg-shade" aria-hidden="true" />
       <div className="pg-hero-glow" aria-hidden="true" />
       {top}
 
-      {!reduce && (
-        <div className="lg-shutter v hero" aria-hidden="true">
-          {Array.from({ length: 6 }, (_, i) => (
-            <motion.span
-              key={i}
-              initial={{ scaleY: 1 }}
-              animate={go ? { scaleY: 0 } : { scaleY: 1 }}
-              transition={{ delay: 0.15 + i * 0.08, duration: 1.05, ease: [0.76, 0, 0.24, 1] }}
-            />
-          ))}
-        </div>
-      )}
+      {!reduce && <HeroShutter go={go} />}
 
       <div className="pg-hero-grid">
-        <motion.div className="lg-hero-body" style={reduce ? undefined : { opacity: fade }}>
+        <div className="lg-hero-body px-fade">
           <Rise go={go} delay={d}>
             <Eyebrow dark>{eyebrow}</Eyebrow>
           </Rise>
@@ -210,17 +195,16 @@ export function PageHero({
               </div>
             </Rise>
           )}
-        </motion.div>
+        </div>
 
         {art && (
           <motion.div
             className="pg-hero-art"
-            style={reduce ? undefined : { y: artY }}
             initial={{ opacity: 0, y: 60, scale: 0.94 }}
             animate={go ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 60, scale: 0.94 }}
             transition={{ delay: d + 0.25, duration: 1.2, ease }}
           >
-            {art}
+            <div className="px-art">{art}</div>
           </motion.div>
         )}
       </div>
@@ -259,8 +243,8 @@ export function PageHero({
 function Rise({ go, delay, children }: { go: boolean; delay: number; children: React.ReactNode }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-      animate={go ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 40, filter: "blur(8px)" }}
+      initial={{ opacity: 0, y: 40 }}
+      animate={go ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
       transition={{ delay, duration: 1, ease }}
     >
       {children}

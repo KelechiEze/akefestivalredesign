@@ -1,0 +1,372 @@
+/* =====================================================================
+   Newsletter: the welcome modal after "Sign up", and the unsubscribe page.
+   White card, 6px radius, a thin line, no shadow; the accent follows the
+   page (red in Lagos, blue in London).
+   ===================================================================== */
+
+/* ---------- the modal ---------- */
+.nl-modal {
+  width: min(560px, calc(100vw - 28px));
+  max-width: none;
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+.nl-modal[open] {
+  animation: nl-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nl-modal::backdrop {
+  background: rgba(20, 10, 9, 0.55);
+  animation: nl-fade 0.35s ease both;
+}
+@keyframes nl-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+@keyframes nl-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* the page behind stays put while it is open */
+html:has(.nl-modal[open]) {
+  overflow: hidden;
+}
+
+.nl-card {
+  position: relative;
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(26px, 4vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+/* a band of the accent colour along the top */
+.nl-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(90deg, var(--acc), var(--orange));
+}
+.ldn .nl-card::before {
+  background: linear-gradient(90deg, var(--blue), #3b57e8);
+}
+.nl-x {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.3s;
+}
+.nl-x:hover {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+  transform: rotate(90deg);
+}
+
+.nl-top {
+  text-align: center;
+}
+.nl-mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--tint, #fbeeea);
+  color: var(--acc);
+}
+.nl-mark.sm {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+}
+.nl-tick {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--acc);
+}
+.nl-eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+.nl-modal h2,
+.nl-un h1 {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.nl-lede {
+  max-width: 40ch;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.nl-lede b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.nl-email {
+  overflow-wrap: anywhere;
+}
+
+.nl-steps {
+  display: grid;
+  gap: 10px;
+  margin: clamp(22px, 3vw, 30px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.nl-steps li {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.nl-n {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tint, #fbeeea);
+  color: var(--acc);
+  font-size: 13px;
+  font-weight: 800;
+}
+.nl-steps b {
+  display: block;
+  margin: 4px 0 3px;
+  font-size: 15px;
+}
+.nl-steps p {
+  max-width: none;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.nl-steps a {
+  color: var(--acc);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.nl-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(22px, 3vw, 28px);
+}
+.nl-modal .nl-btns > * {
+  flex: 1 1 180px;
+}
+.nl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1px solid var(--acc);
+  border-radius: 999px;
+  background: var(--acc);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.nl-btn:hover {
+  background: var(--acc-dk);
+  border-color: var(--acc-dk);
+}
+.nl-btn svg {
+  transition: transform 0.3s;
+}
+.nl-btn:hover svg {
+  transform: translateX(4px);
+}
+.nl-btn.ghost {
+  background: #fff;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.nl-btn.ghost:hover {
+  border-color: var(--ink);
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nl-modal[open],
+  .nl-modal::backdrop {
+    animation: none;
+  }
+}
+
+/* ---------- the unsubscribe page ---------- */
+.nl-un {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  padding: calc(var(--navh) + clamp(36px, 6vw, 80px)) 20px clamp(60px, 8vw, 110px);
+}
+.nl-un-card {
+  width: min(620px, 100%);
+  padding: clamp(28px, 4vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  text-align: center;
+}
+.nl-un-card .nl-btns {
+  justify-content: center;
+}
+.nl-un-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 26px;
+  text-align: left;
+}
+.nl-un-field span,
+.nl-un-why legend {
+  display: block;
+  margin: 0 0 8px 4px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.nl-un-field input {
+  width: 100%;
+  height: 54px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #faf7f5;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.nl-un-field input:focus {
+  border-color: var(--acc);
+}
+.nl-un-why {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.nl-un-why legend {
+  float: left;
+  width: 100%;
+}
+.nl-un-why label {
+  position: relative;
+  cursor: pointer;
+}
+.nl-un-why input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.nl-un-why span {
+  display: inline-block;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.nl-un-why input:checked + span {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+.nl-un-why input:focus-visible + span {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+.nl-un-form .nl-btn {
+  justify-self: start;
+}
+.nl-un-again {
+  overflow: hidden;
+  text-align: left;
+}
+.nl-un-again .ft-form {
+  margin-top: 22px;
+}
+
+/* =====================================================================
+   Aké Review covers: no right-click "Save image", no dragging the picture
+   out, no long-press save on phones. Clicks pass through to the card's
+   link. (This deters casual copying; nothing shown in a browser can be
+   fully hidden from someone determined.)
+   ===================================================================== */
+.rv-real-cover img,
+.rv-one-cover img,
+img.sh-cover {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}

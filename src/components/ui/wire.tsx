@@ -2,7 +2,7 @@
   Shared building blocks from the wireframe. All server-safe (no client JS).
 */
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/shared/site-link";
 import { elizabethLine, type IconName } from "@/lib/site";
 import { Icon } from "@/components/ui/icons";
 

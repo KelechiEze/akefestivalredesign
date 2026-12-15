@@ -11,7 +11,7 @@
   Checkout    navy, horizontal shutter. The basket shows what you chose; the
               ticketing service's checkout will sit here. Good to know beside it.
 */
-import Link from "next/link";
+import Link from "@/components/shared/site-link";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
 import { at, goodToKnow, routes, sec } from "@/lib/site";
@@ -144,9 +144,9 @@ function Checkout({ chosen }: { chosen: string[] }) {
                       key={c}
                       layout
                       className="tk-line"
-                      initial={{ opacity: 0, x: -30, filter: "blur(6px)" }}
-                      animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
-                      exit={{ opacity: 0, x: 30, filter: "blur(6px)" }}
+                      initial={{ opacity: 0, x: -30 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 30 }}
                       transition={{ duration: 0.5, ease }}
                     >
                       <span>{c}</span>

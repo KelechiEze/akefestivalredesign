@@ -12,7 +12,7 @@
   sit still in one centred, wrapped row.
 */
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/shared/site-link";
 import { at, partnerLogo, partners, routes, sec, type Partner } from "@/lib/site";
 
 function Logo({ p, dup }: { p: Partner; dup?: boolean }) {

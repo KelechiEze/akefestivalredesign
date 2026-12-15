@@ -27,7 +27,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={inter.variable}>
+    <html lang="en" data-scroll-behavior="smooth" className={inter.variable} suppressHydrationWarning>
+      <head>
+        {/* the preloader plays on a visit's first page and on the landing page only: elsewhere hide it before the first paint */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem("ake-pl")&&location.pathname!=="/")document.documentElement.classList.add("pl-skip")}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <Providers>
           <Preloader />

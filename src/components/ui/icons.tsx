@@ -57,7 +57,7 @@ export function Icon({ name }: { name: IconName }) {
 }
 
 /* ---------- social icons (stroke style, 24px grid, currentColor) ---------- */
-export type SocialName = "Instagram" | "X" | "Facebook" | "YouTube" | "Newsletter";
+export type SocialName = "Instagram" | "X" | "Facebook" | "YouTube" | "TikTok" | "Newsletter";
 
 export function SocialIcon({ name, size = 18 }: { name: SocialName | string; size?: number }) {
   const common = {
@@ -97,6 +97,13 @@ export function SocialIcon({ name, size = 18 }: { name: SocialName | string; siz
         <svg {...common}>
           <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
           <path d="m10.5 9.5 4 2.5-4 2.5Z" fill="currentColor" />
+        </svg>
+      );
+    case "TikTok":
+      return (
+        <svg {...common}>
+          <path d="M14 3.5v11.2a3.8 3.8 0 1 1-3.8-3.8" />
+          <path d="M14 3.5c.4 2.6 2.2 4.4 5 4.7" />
         </svg>
       );
     default:

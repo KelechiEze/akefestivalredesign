@@ -1,171 +1,183 @@
 "use client";
 
 /*
-  Preloader: the three rings of the Aké logo, stacked like balancing stones.
+  Preloader: "Aké Festival" cut out of a white page, with festival photos
+  showing through the letters.
 
-  Loading fills in three stages: the wide brown base ring drops in and draws
-  itself, then the tilted red ring settles on it, then the small orange ring
-  on top, each stroke drawing round as its share of the progress runs. "AKÉ" rises in letter by letter and
-  "Arts & Book Festival" opens up beneath it; a counter runs to 100 in the
-  bottom corner. When the stack is complete it settles with a small balancing
-  wobble, holds, and at three and a half seconds the content lifts while the warm sheet
-  rises away on a curved edge to reveal the page.
+  Inside the letters, six columns of photos drift up and down against each
+  other, so the word is alive while the page loads; a counter runs to 100 in
+  the corner. Then the lettering draws back and fades, and the white page,
+  cut into the hero's eight slats, folds away to the right in a wave: each
+  slat turns on its right edge a beat after the one before. As it folds, the
+  landing page's slats arrive from the front (louver-hero.tsx, on `ready`).
 
-  Everything per frame is driven through motion values, so the counter and
-  the drawing never re-render React.
+  When it plays: on a visitor's first page of the session, whatever page that
+  is, and every time they come to the landing page (also by a link inside the
+  site). Anywhere else it stays away: an inline script in the layout hides it
+  before the first paint (html.pl-skip), so it never flashes.
+
+  Per-frame work is CSS (the drifting columns) and motion values (the
+  counter), so nothing re-renders while it runs.
 */
-import { AnimatePresence, animate, motion, useMotionValue, useTransform, type MotionValue } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { animate, motion, useMotionValue, useTransform } from "motion/react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useApp } from "@/components/layout/providers";
 
+/** time on screen before the fold */
+const HOLD = 3;
+/** the hero's slats, so the fold lines up with the page beneath */
+const SLATS = 8;
+const STAGGER = 0.075;
+const FOLD = 0.95;
 const EASE = [0.22, 1, 0.36, 1] as const;
-/** total time on screen before the reveal starts */
-const TOTAL = 3.5;
-/** the rings draw over this long; the rest is the settle and hold */
-const FILL = 2.6;
+const FOLD_EASE = [0.65, 0, 0.35, 1] as const;
 
-/* the logo's rings, bottom to top, in a 220 x 200 box */
-const RINGS = [
-  { cx: 110, cy: 158, rx: 84, ry: 26, rot: 0, w: 11, color: "#60100f" },
-  { cx: 100, cy: 104, rx: 56, ry: 20, rot: -14, w: 9, color: "#ad1f1f" },
-  { cx: 90, cy: 58, rx: 34, ry: 14, rot: 12, w: 7, color: "#f38a32" },
-];
+/* six photos from the festival, one per column */
+const PHOTOS = ["DSC04149", "IMG_8157", "DSC04184", "DSC04384", "IMG_9125", "DSC_2969", "IMG_9144", "DSC05161", "IMG_9164"].map(
+  (n) => `/images/gallery/${n}.jpg`,
+);
+const COLS = 6;
+const column = (c: number) => [0, 1, 2].map((k) => PHOTOS[(c + k * 2) % PHOTOS.length]);
+
+/** sessionStorage key: the preloader has played in this session */
+export const PL_SEEN = "ake-pl";
 
 export function Preloader() {
   const { setReady } = useApp();
-  const [done, setDone] = useState(false);
-  const countRef = useRef<HTMLSpanElement>(null);
+  const path = usePathname();
+  const [phase, setPhase] = useState<"load" | "fold" | "gone">("load");
   const progress = useMotionValue(0);
-  const tilt = useMotionValue(0);
+  const count = useTransform(progress, (v) => String(Math.round(v)).padStart(3, "0"));
 
   useEffect(() => {
+    const root = document.documentElement;
+    let seen = false;
+    try {
+      seen = !!sessionStorage.getItem(PL_SEEN);
+      sessionStorage.setItem(PL_SEEN, "1");
+    } catch {}
+    // not the first page of the visit and not the landing page: no preloader
+    if (seen && path !== "/") {
+      const t = window.setTimeout(() => {
+        setPhase("gone");
+        setReady(true);
+      }, 0);
+      return () => window.clearTimeout(t);
+    }
+    root.classList.remove("pl-skip");
+    progress.set(0);
+    const t0 = window.setTimeout(() => {
+      setReady(false);
+      setPhase("load");
+    }, 0);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const fill = animate(progress, 100, {
-      duration: reduce ? 0.3 : FILL,
-      ease: [0.45, 0, 0.25, 1],
-      onUpdate: (v) => {
-        if (countRef.current) countRef.current.textContent = String(Math.round(v)).padStart(3, "0");
-      },
-      onComplete: () => {
-        if (!reduce) animate(tilt, [0, -2.2, 1.4, -0.6, 0], { duration: 0.9, ease: "easeInOut" });
-      },
-    });
-    const t1 = window.setTimeout(() => setDone(true), reduce ? 400 : TOTAL * 1000);
-    // start the hero as the sheet begins to lift
-    const t2 = window.setTimeout(() => setReady(true), reduce ? 400 : TOTAL * 1000 + 450);
+    const hold = reduce ? 0.4 : HOLD;
+    const run = animate(progress, 100, { duration: hold * 0.9, ease: [0.45, 0, 0.25, 1] });
+    const t1 = window.setTimeout(() => setPhase("fold"), hold * 1000);
+    // the hero's slats start arriving as the first slats fold away
+    const t2 = window.setTimeout(() => setReady(true), (hold + (reduce ? 0 : 0.35)) * 1000);
+    const t3 = window.setTimeout(() => setPhase("gone"), (hold + (reduce ? 0.4 : FOLD + SLATS * STAGGER + 0.5)) * 1000);
     return () => {
-      fill.stop();
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
+      run.stop();
+      [t0, t1, t2, t3].forEach(window.clearTimeout);
     };
-  }, [progress, tilt, setReady]);
+    // runs again whenever the visitor arrives on the landing page
+  }, [path === "/", progress, setReady]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (phase === "gone") return null;
+  const folding = phase === "fold";
 
   return (
-    <AnimatePresence>
-      {!done && (
-        <motion.div key="pre" className="pre" exit={{ pointerEvents: "none" }} transition={{ duration: 1.3 }}>
-          {/* the warm sheet that lifts away */}
-          <motion.div
-            className="pre-sheet"
-            exit={{ borderBottomLeftRadius: "50% 14vh", borderBottomRightRadius: "50% 14vh", y: "-100%" }}
-            transition={{ duration: 1, delay: 0.25, ease: [0.76, 0, 0.24, 1] }}
+    <div className={`pl${folding ? " folding" : ""}`} role="status" aria-label="Loading Aké Arts & Book Festival">
+      {/* the white page, in eight slats that fold away to the right */}
+      <div className="pl-slats" aria-hidden="true">
+        {Array.from({ length: SLATS }, (_, i) => (
+          <motion.span
+            key={i}
+            className="pl-slat"
+            initial={false}
+            animate={folding ? { rotateY: -92, z: [0, -60, 0] } : { rotateY: 0, z: 0 }}
+            transition={{ duration: FOLD, delay: 0.25 + i * STAGGER, ease: FOLD_EASE }}
           />
+        ))}
+      </div>
 
-          <motion.div
-            className="pre-frame"
-            exit={{ opacity: 0, y: -24, filter: "blur(6px)" }}
-            transition={{ duration: 0.45, ease: EASE }}
-          >
-            <motion.p
-              className="pre-corner tl"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.8, ease: EASE }}
-            >
-              Aké Arts &amp; Book Festival
-            </motion.p>
-            <motion.p
-              className="pre-corner tr"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4, duration: 0.8, ease: EASE }}
-            >
-              Lagos · London
-            </motion.p>
+      {/* the word, the corners and the counter: they draw back before the fold */}
+      <motion.div
+        className="pl-scene"
+        initial={false}
+        animate={folding ? { opacity: 0, scale: 0.94 } : { opacity: 1, scale: 1 }}
+        transition={{ duration: 0.4, ease: EASE }}
+      >
+        <motion.p className="pl-corner tl" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.7, ease: EASE }}>
+          Aké Arts &amp; Book Festival
+        </motion.p>
+        <motion.p className="pl-corner tr" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.7, ease: EASE }}>
+          Lagos · London
+        </motion.p>
 
-            <div className="pre-center">
-              <motion.svg className="pre-rings" viewBox="0 0 220 200" aria-hidden="true" style={{ rotate: tilt }}>
-                {RINGS.map((r, i) => (
-                  <Ring key={i} i={i} r={r} progress={progress} />
-                ))}
-              </motion.svg>
-
-              <p className="pre-word" aria-label="Aké">
-                {"AKÉ".split("").map((ch, i) => (
-                  <span key={i} className="pre-mask">
-                    <motion.span
-                      initial={{ y: "110%" }}
-                      animate={{ y: "0%" }}
-                      transition={{ delay: 0.9 + i * 0.09, duration: 0.9, ease: EASE }}
-                    >
-                      {ch}
-                    </motion.span>
-                  </span>
-                ))}
-              </p>
-              <motion.p
-                className="pre-sub"
-                initial={{ opacity: 0, letterSpacing: "0.1em" }}
-                animate={{ opacity: 1, letterSpacing: "0.32em" }}
-                transition={{ delay: 1.4, duration: 1.4, ease: EASE }}
-              >
-                Arts &amp; Book Festival
-              </motion.p>
-            </div>
-
-            <motion.div
-              className="pre-foot"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5, duration: 0.8 }}
-            >
-              <span className="pre-count" role="progressbar" aria-label="Loading">
-                <span ref={countRef}>000</span>
-                <small>%</small>
-              </span>
-            </motion.div>
-          </motion.div>
+        <motion.div
+          className="pl-word"
+          initial={{ opacity: 0, scale: 1.06 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.1, ease: EASE }}
+        >
+          <Word id="pl-wide" wide />
+          <Word id="pl-tall" />
         </motion.div>
-      )}
-    </AnimatePresence>
+
+        <p className="pl-count" aria-hidden="true">
+          <motion.span>{count}</motion.span>
+          <i>%</i>
+        </p>
+      </motion.div>
+    </div>
   );
 }
 
-/** One ring: drops in and draws round during its third of the progress. */
-function Ring({ i, r, progress }: { i: number; r: (typeof RINGS)[number]; progress: MotionValue<number> }) {
-  const from = i * 33.34;
-  const to = from + 33.33;
-  const local = useTransform(progress, [from, to], [0, 1], { clamp: true });
-  const draw = useTransform(local, (p) => p);
-  const y = useTransform(local, (p) => -26 * Math.pow(1 - Math.min(1, p * 1.6), 3));
-  const opacity = useTransform(local, [0, 0.12], [0, 1]);
+/**
+ * "Aké Festival" as a window onto the photos: on one line for wide screens,
+ * on two (Aké / Festival) for narrow ones. CSS shows one or the other.
+ */
+function Word({ id, wide }: { id: string; wide?: boolean }) {
+  const W = wide ? 1200 : 640;
+  const H = wide ? 270 : 470;
+  const colW = W / COLS;
+  const cellH = H;
+  const text = wide
+    ? [{ t: "Aké Festival", y: 222, size: 236, len: 1160 }]
+    : [
+        { t: "Aké", y: 200, size: 232, len: 430 },
+        { t: "Festival", y: 430, size: 196, len: 610 },
+      ];
   return (
-    <motion.g style={{ y, opacity }}>
-      <g transform={`rotate(${r.rot} ${r.cx} ${r.cy})`}>
-        {/* faint track, then the drawn stroke */}
-        <ellipse cx={r.cx} cy={r.cy} rx={r.rx} ry={r.ry} fill="none" stroke={r.color} strokeOpacity="0.12" strokeWidth={r.w} />
-        <motion.ellipse
-          cx={r.cx}
-          cy={r.cy}
-          rx={r.rx}
-          ry={r.ry}
-          fill="none"
-          stroke={r.color}
-          strokeWidth={r.w}
-          strokeLinecap="round"
-          style={{ pathLength: draw }}
-        />
+    <svg className={`pl-svg ${wide ? "wide" : "tall"}`} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Aké Festival">
+      <defs>
+        <clipPath id={id}>
+          {text.map((l) => (
+            <text key={l.t} x={W / 2} y={l.y} textAnchor="middle" fontSize={l.size} textLength={l.len} lengthAdjust="spacingAndGlyphs">
+              {l.t}
+            </text>
+          ))}
+        </clipPath>
+      </defs>
+      {/* the letters' faint outline, so the word reads while the photos load */}
+      {text.map((l) => (
+        <text key={l.t} className="pl-ghost" x={W / 2} y={l.y} textAnchor="middle" fontSize={l.size} textLength={l.len} lengthAdjust="spacingAndGlyphs">
+          {l.t}
+        </text>
+      ))}
+      <g clipPath={`url(#${id})`}>
+        <rect width={W} height={H} fill="#ad1f1f" />
+        {Array.from({ length: COLS }, (_, c) => (
+          <g key={c} className={`pl-col c${c}`}>
+            {column(c).map((src, k) => (
+              <image key={k} href={src} x={c * colW} y={k * cellH} width={colW + 1} height={cellH} preserveAspectRatio="xMidYMid slice" />
+            ))}
+          </g>
+        ))}
       </g>
-    </motion.g>
+    </svg>
   );
 }

@@ -1,4 +1,6 @@
 /* Text and lists from the approved wireframe: books, posts, FAQs, tickets. */
+import type { StaticImageData } from "next/image";
+import review2026 from "@/assets/review/ake-review-2026.png";
 
 /* ------------------------------------------------------------------ */
 /* Content (sample content from the wireframe, to be replaced)          */
@@ -137,7 +139,7 @@ export const issueColors = ["#AD1F1F", "#60100F", "#F38A32", "#7A2E5E", "#2E5E4E
 export type ShelfIssue = {
   year: string;
   volume?: string;
-  cover: string;
+  cover: string | StaticImageData;
   href: string;
   quote?: string;
   who?: string;
@@ -146,12 +148,17 @@ export type ShelfIssue = {
   price: string;
 };
 const ouida = (y: string) => `https://ouidalagos.com/product/ake-review-${y}/`;
-const shelfCover = (y: string) => `/images/books/review/ake-review-${y}.jpg`;
+/* The newest cover is imported (src/assets), not served from /public: the
+   build gives it a hashed file name and next/image sends only resized
+   copies, so there is no plain /images/… link to the original. */
+const covers: Record<string, StaticImageData> = { "2026": review2026 };
+const shelfCover = (y: string): string | StaticImageData => covers[y] ?? `/images/books/review/ake-review-${y}.jpg`;
 const latest = ["Festival Guide", "Ten Questions", "Reflections", "Fiction", "Poetry", "Art", "Puzzle"];
 const classic = ["Interviews", "Ten Questions", "Short Fiction", "Poetry", "Art & Photography"];
 export const reviewShelf: ShelfIssue[] = [
   { year: "2026", volume: "Volume XIII", lines: latest },
   { year: "2025", volume: "Volume XII", lines: latest },
+  { year: "2024", volume: "Volume XI", lines: latest },
   { year: "2023", volume: "Volume X", lines: ["Festival Guide", "Ten Questions", "Interviews", "Prose", "Poetry", "Art", "Programme of Events", "Photography"] },
   {
     year: "2022",
@@ -168,6 +175,7 @@ export const reviewShelf: ShelfIssue[] = [
     lines: classic,
   },
   { year: "2020", volume: "Volume 7", quote: "I simply hope my books will be read", who: "Interview with Maryse Condé", lines: classic },
+  { year: "2019", volume: "Volume 6", lines: classic },
   {
     year: "2018",
     volume: "Volume 5",
@@ -175,6 +183,8 @@ export const reviewShelf: ShelfIssue[] = [
     who: "Interview with Nuruddin Farah",
     lines: classic,
   },
+  { year: "2017", volume: "Volume 4", lines: classic },
+  { year: "2016", volume: "Volume 3", lines: classic },
   {
     year: "2015",
     volume: "Volume 2",

@@ -1,13 +1,13 @@
 /*
   One Aké Review issue (/review/<year>): kept plain on purpose. The cover on
-  the left; beside it the issue's details as printed on the cover (Ouida
-  Books' shop has no written descriptions), the price, and a button to buy
-  it on Ouida Books.
+  the left; beside it the issue's details as printed on the cover, the price,
+  and Add to cart (issues are sold on the site, through the shop's cart).
 */
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/shared/site-link";
 import { routes, type ShelfIssue } from "@/lib/site";
 import { Arrow } from "@/components/shared/motion-kit";
+import { IssueBuy } from "./issue-buy";
 
 function about(iss: ShelfIssue) {
   const what = iss.volume ? `${iss.volume} of The Aké Review, the official journal of the Aké Arts and Book Festival, published in ${iss.year}.` : `The Aké Review, the official journal of the Aké Arts and Book Festival, published in ${iss.year}.`;
@@ -27,7 +27,7 @@ export function IssuePage({ iss }: { iss: ShelfIssue }) {
 
           <div className="rv-one-grid">
             <div className="rv-one-cover">
-              <Image src={iss.cover} alt={`The Aké Review ${iss.year} cover`} fill priority sizes="(max-width: 800px) 80vw, 420px" quality={92} />
+              <Image src={iss.cover} alt={`The Aké Review ${iss.year} cover`} fill priority sizes="(max-width: 800px) 80vw, 420px" quality={92} draggable={false} />
             </div>
 
             <div className="rv-one-text">
@@ -61,13 +61,8 @@ export function IssuePage({ iss }: { iss: ShelfIssue }) {
                 </div>
               )}
 
-              <div className="rv-one-buy">
-                <p className="rv-one-price">{iss.price}</p>
-                <a className="ft-submit fx" href={iss.href} target="_blank" rel="noopener noreferrer">
-                  Get it at Ouida Books <Arrow out />
-                </a>
-              </div>
-              <p className="rv-one-fine">Sold and delivered by Ouida Books, Lagos. Price as listed on their shop.</p>
+              <IssueBuy year={iss.year} price={iss.price} />
+              <p className="rv-one-fine">Delivered in Nigeria, or collect your copy at Aké Lagos or Aké London.</p>
             </div>
           </div>
         </div>
