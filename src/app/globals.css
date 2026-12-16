@@ -2747,7 +2747,6 @@ details p {
   line-height: 0.78;
   letter-spacing: -0.06em;
   user-select: none;
-  --lit: 0;
 }
 .ft-mark-in {
   position: relative;
@@ -2807,25 +2806,104 @@ details p {
   background-clip: text;
   color: transparent;
 }
-/* the warm light under the pointer */
-.ft-l-lit {
+/* the torch: a soft round window slides across the word (fttorchwin) while
+   the lit copy inside it slides back by the same amount (fttorchword), so
+   the copy holds still. Transforms only, same timing: no repaints. */
+.ft-torch {
   position: absolute;
-  inset: 0 -0.15em;
+  inset: 0;
+  pointer-events: none;
+}
+.ft-torch-win {
+  --r: 0.46em;
+  position: absolute;
+  top: calc(var(--r) * -1);
+  left: calc(var(--r) * -1);
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.85) 40%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0, 0, 0, 0.85) 40%, transparent 100%);
+  will-change: transform;
+  animation: fttorchwin 9s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.ft-torch-word {
+  position: absolute;
+  top: var(--r);
+  left: var(--r);
+  display: flex;
+  white-space: nowrap;
+  will-change: transform;
+  animation: fttorchword 9s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.ft-mark.on .ft-torch-win,
+.ft-mark.on .ft-torch-word {
+  animation-play-state: running;
+}
+.ft-l-lit {
+  display: block;
+  margin-inline: -0.15em;
   padding-inline: 0.15em;
   background: linear-gradient(180deg, #fff 10%, #ffd9b8 55%, var(--orange) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  -webkit-mask-image: radial-gradient(circle 0.5em at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.85) 40%, transparent 100%);
-  mask-image: radial-gradient(circle 0.5em at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0, 0, 0, 0.85) 40%, transparent 100%);
-  opacity: var(--lit);
-  transition: opacity 0.5s;
 }
-@media (hover: none) {
-  .ft-l-lit {
+@keyframes fttorchwin {
+  0% {
+    transform: translate(-0.4em, 0.2em);
+  }
+  25% {
+    transform: translate(0.45em, 0.62em);
+  }
+  50% {
+    transform: translate(0.95em, 0.18em);
+  }
+  75% {
+    transform: translate(1.45em, 0.6em);
+  }
+  100% {
+    transform: translate(2.2em, 0.3em);
+  }
+}
+@keyframes fttorchword {
+  0% {
+    transform: translate(0.4em, -0.2em);
+  }
+  25% {
+    transform: translate(-0.45em, -0.62em);
+  }
+  50% {
+    transform: translate(-0.95em, -0.18em);
+  }
+  75% {
+    transform: translate(-1.45em, -0.6em);
+  }
+  100% {
+    transform: translate(-2.2em, -0.3em);
+  }
+}
+.ft-echoes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* no sweep: the whole word rests lit */
+  .ft-torch-win {
+    inset: 0;
+    width: auto;
+    height: auto;
     -webkit-mask-image: none;
     mask-image: none;
-    opacity: 1;
+    animation: none;
+  }
+  .ft-torch-word {
+    top: 0;
+    left: 0;
+    animation: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

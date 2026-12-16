@@ -215,7 +215,7 @@ function Header({ path }: { path: string }) {
           <CartButton active={active === "shop"} />
           {/* the other festival: London from everywhere else, Lagos from London */}
           {ldn ? (
-            <Link className="navlag fx" href={routes.lagos}>
+            <Link className="navlag fx" href={routes.home}>
               Aké Lagos
               <Arrow />
             </Link>
