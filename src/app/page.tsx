@@ -4,7 +4,8 @@ import { GalleryWall } from "@/components/shared/gallery-wall";
 import { BookCovers } from "@/components/features/home/book-covers";
 import { PartnerMarquee } from "@/components/features/home/partner-marquee";
 import { SplitHero } from "@/components/features/home/split-hero";
-import { ThemeScroll } from "@/components/features/home/theme-scroll";
+// The Native Intelligence (2026 theme) section is switched off; the theme has its own page, /lagos/theme.
+// import { ThemeScroll } from "@/components/features/home/theme-scroll";
 import { WatchNews } from "@/components/shared/watch-news";
 
 /* Home — the split hero (Aké Lagos | Aké London), then the shared bands. */
@@ -13,7 +14,7 @@ export default function Home() {
     <>
       <SplitHero />
 
-      <ThemeScroll />
+      {/* <ThemeScroll /> */}
 
       {/* <FestivalBooks /> */}
       <BookCovers />
