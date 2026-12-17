@@ -35,10 +35,9 @@ export type Post = {
 export const posts: Post[] = [
   { c: "Lagos", t: "Native Intelligence: looking back at Aké 2026", d: "December 2026" },
   { c: "London", t: "Aké is coming to London on 3 July 2027", d: "December 2026" },
-  { c: "Aké Review", t: "Reading the new issue of the Aké Review", d: "November 2026" },
+  { c: "Aké Review", t: "Reading the new issue of Aké Review", d: "November 2026" },
   { c: "Lagos", t: "Ten books from the 2026 festival to read this holiday", d: "November 2026" },
   { c: "Lagos", q: true, t: "Ten Questions with a 2026 festival guest", d: "December 2026" },
-  { c: "London", q: true, t: "Ten Questions with an Aké London guest", d: "Coming soon" },
   {
     c: "Lagos",
     v: true,
@@ -133,7 +132,7 @@ export const programmeTimes = ["10:00", "11:15", "12:30", "14:00", "15:30"];
 export const reviewIssues = Array.from({ length: 13 }, (_, i) => ({ name: `Issue ${i + 1}`, year: "Year to confirm" }));
 export const issueColors = ["#AD1F1F", "#60100F", "#F38A32", "#7A2E5E", "#2E5E4E", "#1F3A5F"];
 
-/* The Aké Review on Ouida Books' shop, newest first. Covers, volumes, cover
+/* Aké Review on Ouida Books' shop, newest first. Covers, volumes, cover
    lines, cover stories and quotes are as printed on each issue; prices as
    listed on Ouida Books (December 2026). */
 export type ShelfIssue = {

@@ -1,0 +1,417 @@
+# Aké website: backend, database and payments build plan
+
+This document is the plan for turning the Aké site from a front end only into a working shop and set of forms: a database, payments, emails, a staff admin and, last, content editing for staff.
+
+**Status:** agreed, not started · **Created:** 2026-12-16 · **Branch it applies to:** `main` and onward
+
+---
+
+## 1. Rules of the build
+
+1. **This document is the source of truth.** The build follows it strictly. If something needs to change (a tool, a data field, the order of work), change it **here first**, add a line to the [changelog](#10-changelog), then change the code.
+2. **Phases run in order.** A phase starts only when the one before it meets every exit criterion and is signed off. A phase that is *gated* (waiting on a decision from Aké) can be skipped and done later only if the phases after it don't depend on it; the doc says when that's the case.
+3. **The server sets every price.** Totals, delivery fees and discounts are always worked out on the server from the catalog. A price sent by the browser is ignored.
+4. **The database is reached from the server only.** Firestore is read and written with the Firebase Admin SDK in server code. Firestore security rules deny all access from browsers. The one exception is the staff admin (Phase 4), and only for signed-in staff.
+5. **Secrets live only in environment variables** (Vercel project settings, and `.env.local` on a developer's machine, which is never committed). Server modules start with `import "server-only"`, the same pattern as `src/lib/social/feed.ts`, so they can't end up in the browser.
+6. **Test keys until go-live.** Paystack, Stripe, Brevo and Firebase use test, sandbox or staging accounts until Phase 6.
+7. **Read the Next.js docs first.** This project runs Next.js 16, which differs from older versions (see `AGENTS.md`). Before writing Server Actions, Route Handlers or caching code, read the matching guide in `node_modules/next/dist/docs/` (for example `app/getting-started/mutating-data.md`, `app/getting-started/route-handlers.md`, `app/guides/forms.md`).
+8. **Only the dependencies listed in [§3](#3-architecture) are added.** Anything else goes into this document first.
+9. **The front end doesn't change look.** The backend plugs into the existing pages and components. Design changes are out of scope.
+
+---
+
+## 2. Where things stand today
+
+The site is front end only: no backend, no database, no payments.
+
+| Area | Works today | Missing | Where it lives |
+|---|---|---|---|
+| Cart | Add to cart, drawer, cart page; saved in the visitor's browser (localStorage) | No orders are stored anywhere | `src/lib/shop/cart.ts` |
+| Checkout | Collects contact, delivery and address; totals with delivery (Lagos ₦2,500, rest of Nigeria ₦4,500, collect free, free delivery from ₦30,000) | Pay button takes no payment and says so | `src/components/features/shop/cart-page.tsx` |
+| Products & prices | Catalog with colours and sizes; Aké Review issues | Prices are placeholders, except the Classic Tee (₦10,000) and the Review issues at Ouida's prices. No stock counts. | `src/lib/shop/catalog.ts` |
+| Forms (contact, vendors/stands, volunteering, waitlist, partners, newsletter) | Look and behave like forms | **Nothing is sent**: they clear and show a note | `src/components/ui/site-form.tsx`, `src/components/ui/newsletter-form.tsx` |
+| Newsletter unsubscribe | Page exists | Not connected | `src/app/newsletter/unsubscribe/` |
+| London tickets | Ticket picker UI | No ticketing provider chosen | `src/components/features/london/tickets-page.tsx` |
+| London shop | Same shop as Lagos (re-exported) | Prices are in naira; currency for London undecided | `src/app/london/shop/` |
+| News social feed | Code wired | Needs `BEHOLD_FEED_URL` / `JUICER_FEED_ID` | `src/lib/social/feed.ts` |
+| Content (news, guests, programme) | All on the site | Lives in code; a developer must edit it | `src/lib/site/*.ts` |
+| Old URLs | Redirect to new pages | | `next.config.ts` |
+
+---
+
+## 3. Architecture
+
+```
+                         ┌──────────────── Vercel ────────────────┐
+ Visitor's browser ────► │ Next.js 16 site                        │
+  (cart in localStorage) │  • pages (as today)                    │
+                         │  • Server Actions: forms, createOrder, │
+                         │    startPayment, admin actions         │
+                         │  • Route Handlers: payment webhooks,   │
+                         │    News RSS                            │
+                         └───┬──────────────┬──────────────┬──────┘
+                             │              │              │
+                   Firebase Admin SDK   Paystack API     Brevo API
+                             │              │              │
+                ┌────────────▼───┐   ┌──────▼───────┐  ┌───▼──────────────┐
+                │ Firestore      │   │ Paystack     │  │ Brevo            │
+                │ Firebase Auth  │   │ (NGN)        │  │ receipts, staff  │
+                │ (staff login)  │   │ Stripe (GBP, │  │ alerts, news-    │
+                │ Firebase       │   │ only if      │  │ letter lists     │
+                │ Storage (P7)   │   │ Option B)    │  └──────────────────┘
+                └────────────────┘   └──────┬───────┘
+                                            │ webhook (payment confirmed)
+                                            └──► /api/paystack/webhook
+```
+
+### Stack
+
+| Need | Choice | Notes |
+|---|---|---|
+| Hosting | **Vercel** | Made by the Next.js team; supports this Next 16 setup (`cacheComponents`, partial prefetching) as is |
+| Database | **Firebase Firestore** | Staff can also look at data in the Firebase console |
+| Staff login | **Firebase Auth** | Email sign-in, staff allowlist (Phase 4) |
+| File storage | **Firebase Storage** | Product and news images (Phase 7) |
+| Payments, Nigeria | **Paystack** | Card, bank transfer, USSD; hosted payment page, so card details never reach our servers |
+| Payments, London merch | **Undecided**: Paystack (NGN) or Stripe (GBP) | See Phase 5 |
+| London tickets | Ticketing provider (Eventbrite, Ticket Tailor or TicketSource) | The provider takes payment; no custom code |
+| Email | **Brevo** | Order receipts, staff alerts, newsletter lists, double opt-in |
+
+### Allowed dependencies
+
+| Package | Used for | From phase |
+|---|---|---|
+| `firebase-admin` | Firestore, Auth checks, Storage from the server | 0 |
+| `zod` | Validating every form and action input on the server | 1 |
+| `firebase` (client SDK) | Staff sign-in in the admin only | 4 |
+
+Paystack, Brevo and Stripe are called through their REST APIs with `fetch`. No SDKs.
+
+### Where new code goes
+
+```
+src/lib/server/            server-only code (each file starts with import "server-only")
+  firebase.ts              Admin SDK setup: db, auth, storage
+  env.ts                   reads and checks the environment variables
+  brevo.ts                 send email, add or remove contacts
+  paystack.ts              initialize and verify transactions, check signatures
+  orders.ts                order pricing, creation and status changes
+  rate-limit.ts            per-visitor limits for forms
+src/app/actions/           Server Actions ("use server"): forms.ts, checkout.ts, admin.ts
+src/app/api/paystack/webhook/route.ts
+src/app/cart/confirmation/page.tsx
+src/app/admin/...          staff admin (Phase 4+)
+firestore.rules            security rules (deny all browser access)
+```
+
+---
+
+## 4. Data model (Firestore)
+
+Money is stored as **whole naira** (integers), like the catalog. It's converted to kobo (×100) only when talking to Paystack. GBP amounts, if Option B is chosen, are stored in **pence**. Every document has `createdAt` and `updatedAt` (server timestamps).
+
+### `orders/{orderId}`
+
+| Field | Type | Notes |
+|---|---|---|
+| `reference` | string | Shown to customers and used with Paystack, e.g. `AKE-261216-7Q4K` |
+| `status` | string | See the status flow below |
+| `lines` | array | `{ productId, name, colour?, size?, qty, unitPrice }`, priced by the server |
+| `subtotal` | number | |
+| `delivery` | map | `{ key: "lagos" \| "nigeria" \| "pickup", label, price }` |
+| `total` | number | `subtotal + delivery.price` |
+| `currency` | string | `"NGN"` (or `"GBP"` under Option B) |
+| `customer` | map | `{ name, email, phone }` |
+| `address` | map \| null | `{ line, city }`; null when collecting in person |
+| `payment` | map | `{ provider, reference, channel?, paidAt? }` |
+| `statusHistory` | array | `{ status, at, by }`; `by` is `"system"` or a staff email |
+| `note` | string? | Staff note, e.g. "oversold: refund" |
+
+**Status flow**
+
+```
+pending ──► paid ──► packed ──► shipped ──────────────► completed
+   │          │          └────► ready_for_collection ──► completed
+   │          └──► refunded
+   ├──► failed      (payment declined)
+   └──► cancelled   (abandoned: still pending after 24 hours)
+```
+
+### `inventory/{productId__colour__size}`
+
+`{ productId, colour, size, stock }`. Variants with no colour or size use `-`, for example `ake-review-2024__-__-`. A product with no inventory document is treated as **not stocked** once Phase 6 is live. Before then (staging), a missing document means "available".
+
+### `submissions/{id}`
+
+`{ form, fields, email, status: "new" | "read" | "done", createdAt }`, where `form` is one of `contact`, `vendors`, `volunteering`, `waitlist`, `partners`. `fields` holds the validated values of that form.
+
+### `paymentEvents/{eventId}`
+
+One document per webhook event received (`{ provider, event, reference, receivedAt }`). Saving it is how we make sure **each event is processed only once**.
+
+### `rateLimits/{hash}`
+
+`{ count, windowStart }`. The hash is a one-way hash of the visitor's IP and the form name; raw IPs are never stored. Used to block form spam.
+
+### Added in Phase 7 (CMS)
+
+`news`, `guests`, `programme`, `products`, `settings/shop` (delivery rates, free-delivery threshold). Their fields mirror the current TypeScript types in `src/lib/site/` and `src/lib/shop/catalog.ts`.
+
+### Newsletter subscribers
+
+Kept in **Brevo only** (one list each for Lagos and London; "Both" means both lists). They aren't copied into Firestore, so there's one place to unsubscribe from.
+
+---
+
+## 5. Environment variables
+
+Set them in Vercel (Production and Preview separately) and in `.env.local` for local development. `src/lib/server/env.ts` checks the ones each phase needs at startup and fails loudly if any is missing.
+
+| Variable | Phase | What it is |
+|---|---|---|
+| `SITE_URL` | 0 | Public URL of the site (used in Paystack return links and emails) |
+| `FIREBASE_PROJECT_ID` | 0 | Firebase project (staging or production) |
+| `FIREBASE_CLIENT_EMAIL` | 0 | Service account email |
+| `FIREBASE_PRIVATE_KEY` | 0 | Service account key (newlines stored as `\n`) |
+| `BREVO_API_KEY` | 1 | Brevo API key |
+| `BREVO_SENDER_EMAIL` | 1 | The "from" address, on Aké's verified domain |
+| `BREVO_LIST_LAGOS` / `BREVO_LIST_LONDON` | 1 | Brevo list IDs |
+| `BREVO_DOI_TEMPLATE_ID` | 1 | Brevo double opt-in email template |
+| `STAFF_NOTIFY_EMAIL` | 1 | Where form submissions and new-order alerts go |
+| `RATE_LIMIT_SALT` | 1 | Random string used to hash IPs |
+| `PAYSTACK_SECRET_KEY` | 3 | `sk_test_…` until Phase 6, then `sk_live_…` |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | 4 | Browser config for staff sign-in only |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | 5 | Only if Option B (GBP) is chosen |
+| `BEHOLD_FEED_URL`, `JUICER_FEED_ID` | any | Existing social-feed keys |
+
+---
+
+## 6. Phases
+
+Each phase lists: **Goal** · **Aké provides** · **Tasks** · **Exit criteria**. Tick the boxes as the work lands.
+
+### Phase 0: Foundations and accounts
+
+**Goal:** accounts exist, the site can talk to Firebase from the server, and nothing is visible to the public yet.
+
+**Aké provides:** a Google account to own the Firebase projects; access to the domain's DNS (for email sending); a Vercel team or account; **the Paystack business account opened in Aké's own name** (CAC registration documents, the business bank account, director ID and BVN). Paystack approval can take days, so it starts now even though Phase 3 uses it.
+
+**Tasks**
+- [ ] Two Firebase projects: `ake-staging` and `ake-production`. Turn on Firestore (region close to Lagos and London, e.g. `europe-west`) and Authentication.
+- [ ] `firestore.rules`: deny all reads and writes (`allow read, write: if false;`). Deploy them to both projects.
+- [ ] Service account for each project; put the keys in Vercel (Preview → staging, Production → production).
+- [ ] Vercel project linked to the repo; Preview deploys on branches.
+- [ ] Add `firebase-admin`. Create `src/lib/server/firebase.ts` (single Admin app instance, server-only) and `src/lib/server/env.ts`.
+- [ ] Brevo account; verify Aké's sending domain (SPF, DKIM, DMARC records in DNS).
+- [ ] Start the Paystack account application (Aké).
+
+**Exit criteria**
+- [ ] A temporary server-only check on a staging Preview deploy writes a document to Firestore and reads it back. Remove the check afterwards.
+- [ ] A Firestore request straight from a browser is refused by the rules.
+- [ ] Brevo shows the domain as verified.
+- [ ] No secret appears in the repo or the browser bundle (search the build output for `PRIVATE_KEY` and `sk_`).
+
+### Phase 1: Forms and newsletter
+
+**Goal:** every form on the site really sends, and newsletter sign-ups land in Brevo.
+
+**Aké provides:** who receives each form's emails; the newsletter sender name; the wording of the opt-in email.
+
+**Tasks**
+- [ ] Add `zod`. One schema per form, built from the field names the forms already use (e.g. `first`, `email`, `phone`, `c-topic`, `s-type`, `a-kind`, `l-city`).
+- [ ] `src/app/actions/forms.ts`: one Server Action per form. Each one validates, checks the honeypot, applies the rate limit, saves to `submissions`, and emails `STAFF_NOTIFY_EMAIL` through Brevo.
+- [ ] Honeypot: a hidden field that real people leave empty; filled means bot, so return fake success and save nothing.
+- [ ] Rate limit (`src/lib/server/rate-limit.ts`): for example, 5 submissions per form per hour per visitor, counted in `rateLimits`.
+- [ ] `SiteForm` (`src/components/ui/site-form.tsx`) takes an `action` prop. It shows a pending state, the real success message, and field errors from the server. Remove the "isn't connected yet" note.
+- [ ] Newsletter (`src/components/ui/newsletter-form.tsx`): create the Brevo contact with **double opt-in**; the Lagos / London / Both choice picks the list(s).
+- [ ] `/newsletter/unsubscribe`: removes the email from the Brevo lists. Brevo's own unsubscribe link in each email keeps working too.
+- [ ] Add a line to each form about how the data is used (final wording comes in Phase 6).
+
+**Exit criteria**
+- [ ] Each form, submitted on staging, creates a `submissions` document **and** a staff email.
+- [ ] Invalid input shows field errors; the honeypot and the rate limit block test spam.
+- [ ] A test sign-up gets the opt-in email; after confirming, it's in the right Brevo list(s). Unsubscribe removes it.
+
+### Phase 2: Orders and server-side checkout
+
+**Goal:** the checkout creates a real order with a price the server has worked out. No payment yet.
+
+**Aké provides:** starting stock numbers for staging (rough numbers are fine; real ones come in Phase 6).
+
+**Tasks**
+- [ ] `src/lib/server/orders.ts`: `priceCart(lines, deliveryKey)` recomputes every line with `productById`, and delivery with `deliveries` and `FREE_FROM`, all from `src/lib/shop/catalog.ts`. Unknown products, colours or sizes, or a quantity over 20 (the cart's `MAX`), are rejected.
+- [ ] Stock check against `inventory`. Out-of-stock lines come back to the page with a clear message.
+- [ ] `createOrder` Server Action (`src/app/actions/checkout.ts`): validate customer and address (an address is required unless collecting), price the cart, write an order with status `pending` and a new `reference`.
+- [ ] The checkout form in `cart-page.tsx` submits to `createOrder` (the browser sends only the cart lines: product, colour, size, quantity).
+- [ ] A seed script for staging `inventory`.
+
+**Exit criteria**
+- [ ] Editing prices in the browser (dev tools or a hand-made request) doesn't change the stored total.
+- [ ] Out-of-stock and unknown items are refused with a message.
+- [ ] A `pending` order with the correct lines, delivery and total appears in Firestore.
+
+### Phase 3: Paystack payments (test mode)
+
+**Goal:** people can pay, and only an order Paystack has confirmed counts as paid.
+
+**Aké provides:** the Paystack account (test keys are enough to build; live keys come in Phase 6).
+
+**Tasks**
+- [ ] `src/lib/server/paystack.ts`:
+  - `initialize(order)`: `POST https://api.paystack.co/transaction/initialize` with `email`, `amount` (**kobo** = naira × 100), `reference` (the order's), `callback_url` (`SITE_URL/cart/confirmation`) and `metadata.orderId`.
+  - `verify(reference)`: `GET https://api.paystack.co/transaction/verify/{reference}`.
+  - `checkSignature(rawBody, header)`: HMAC-SHA512 of the raw body with `PAYSTACK_SECRET_KEY`, compared to `x-paystack-signature` with a constant-time comparison.
+- [ ] After `createOrder`, the checkout calls `initialize` and sends the visitor to Paystack's `authorization_url`.
+- [ ] Webhook `src/app/api/paystack/webhook/route.ts` (`POST`):
+  1. Read the **raw** body (`await request.text()`), check the signature, and reject with 401 if it doesn't match.
+  2. Ignore an event that's already in `paymentEvents`; otherwise save it.
+  3. On `charge.success`: check that the amount and currency match the order. Then, **in one Firestore transaction**, set the order to `paid`, fill in `payment`, and reduce `inventory`. If stock ran out in the meantime, still mark it `paid` but add `note: "oversold: refund or restock"` and flag it in the staff email.
+  4. After the transaction: send the customer receipt and the staff new-order alert through Brevo.
+  5. Answer `200` quickly; slow work must not delay the answer.
+- [ ] `/cart/confirmation`: reads `?reference=`, calls `verify`, and shows paid / failed / still processing. When paid, it empties the cart (`cart` actions in `src/lib/shop/cart.ts`). The webhook stays the source of truth; this page also marks the order paid if the webhook hasn't arrived yet, using the same function, so a payment is never processed twice.
+- [ ] Declined payment → order `failed`, cart kept, "try again" link. Orders still `pending` after 24 hours become `cancelled` (Vercel Cron job, daily).
+- [ ] Remove the "Online payment is not switched on yet" note from the cart page.
+- [ ] Brevo templates: order receipt and staff new-order alert.
+
+**Exit criteria**
+- [ ] With Paystack **test cards**, a successful payment leads to a `paid` order, reduced stock, a receipt email and a staff alert.
+- [ ] A declined card leaves the order `failed` and the cart intact; abandoning on Paystack leaves the order `pending`, and it's later `cancelled`.
+- [ ] Sending the same webhook twice changes nothing the second time.
+- [ ] A webhook with a wrong signature is rejected.
+- [ ] A payment for a different amount than the order is not marked paid.
+
+### Phase 4: Staff admin and fulfilment
+
+**Goal:** Aké staff can run orders and read form submissions without a developer.
+
+**Aké provides:** the list of staff emails who get admin access.
+
+**Tasks**
+- [ ] Add the `firebase` client SDK (sign-in only). Staff sign in with email (email link or password). Access is granted with a Firebase **custom claim** `staff: true`, set by a small script for each approved email.
+- [ ] Every admin page and admin Server Action checks the session **on the server** (Firebase session cookie verified with the Admin SDK). The browser never reads Firestore directly; the deny-all rules stay.
+- [ ] `/admin` (marked `noindex`, left out of the sitemap and navigation):
+  - Orders: list with filters by status and date; order detail; buttons to move status (`packed`, `shipped`, `ready_for_collection`, `completed`, `refunded`) with an optional note.
+  - Moving to `shipped` or `ready_for_collection` emails the customer.
+  - Submissions inbox per form, marked new / read / done.
+  - CSV export of orders and submissions.
+  - Stock: view and edit `inventory`.
+- [ ] Refunds happen in the **Paystack dashboard**; staff then mark the order `refunded` in the admin.
+
+**Exit criteria**
+- [ ] A non-staff account and a signed-out visitor get no admin data, including through direct Server Action calls.
+- [ ] A staff member takes a test order from `paid` to `completed` and the customer gets the right emails.
+- [ ] CSV exports open correctly in Excel or Google Sheets.
+
+### Phase 5: Aké London (gated on decisions)
+
+**Gate:** needs Aké's choice of **ticket provider** and **London merch currency**. Phases 6 and 7 can go ahead for Lagos without this phase; London then goes live when it's done.
+
+**Tickets** (whichever provider is chosen)
+- [ ] Tickets are sold and paid for on the provider's side. `/london/tickets` embeds their widget or links to their checkout, replacing the "The checkout would open here" placeholder. No orders are stored in our database.
+
+**Merch: one of these options**
+- **Option A: Paystack in naira.** No new payment code. Label the London shop clearly ("Prices in naira; your bank converts"). Check that collection at Aké London works in the checkout.
+- **Option B: Stripe in pounds.**
+  - [ ] Add a GBP price (in pence) to each product sold in London; orders store `currency: "GBP"`.
+  - [ ] Stripe Checkout Session created by a Server Action (REST through `fetch`); webhook `src/app/api/stripe/webhook/route.ts` checks the `stripe-signature` header with `STRIPE_WEBHOOK_SECRET` and then follows the same steps as the Paystack webhook (one-time processing, transaction, emails).
+  - [ ] UK delivery rates, from Aké.
+
+**Exit criteria**
+- [ ] A test ticket purchase works end to end with the chosen provider.
+- [ ] The chosen merch option passes the same tests as Phase 3 (success, decline, replayed webhook).
+
+### Phase 6: Go-live
+
+**Goal:** real money and real data, with the legal basics in place.
+
+**Aké provides:** final products, photos, prices and stock; delivery rates; the privacy policy (or approval of a draft); the live Paystack account.
+
+**Tasks**
+- [ ] Real prices in `catalog.ts` and real stock in production `inventory`; turn on "no inventory document = not stocked".
+- [ ] Live Paystack secret key in Vercel Production; set the live webhook URL in the Paystack dashboard: `https://<domain>/api/paystack/webhook`.
+- [ ] Privacy policy page covering the **Nigeria Data Protection Act 2023** and **UK GDPR**: what's collected, why, how long it's kept, who processes it (Firebase, Paystack, Brevo, Vercel), and how to ask for data to be deleted.
+- [ ] Final consent wording on all forms; the newsletter stays double opt-in.
+- [ ] Daily Firestore backup (scheduled export to a Cloud Storage bucket, kept for 30 days).
+- [ ] Error alerts: webhook failures and failed emails trigger an email to the developer (Vercel log alerts or a simple alert email from the handler).
+- [ ] Production Firestore rules double-checked (still deny-all).
+
+**Go-live checklist (exit criteria)**
+- [ ] One **real** low-value purchase on production, paid by card and refunded afterwards: the order, stock, emails and admin all correct.
+- [ ] One real form submission and one newsletter sign-up on production.
+- [ ] A backup export exists and is readable.
+- [ ] All test keys removed from Production env; staging still uses test keys.
+- [ ] Owner signs off.
+
+### Phase 7: CMS (staff content editing)
+
+**Goal:** staff can edit news, guests, programme, products and shop settings themselves; changes show on the site without a new deploy.
+
+**Aké provides:** who edits what; approval of the editing screens.
+
+**Tasks**
+- [ ] Firestore collections `news`, `guests`, `programme`, `products`, `settings/shop` (see [§4](#4-data-model-firestore)).
+- [ ] One-off import script: copies today's content from `src/lib/site/*.ts` and `src/lib/shop/catalog.ts` into Firestore (staging first, then production).
+- [ ] Data functions in `src/lib/server/content.ts` with `"use cache"`, `cacheTag(...)` and `cacheLife(...)` (the project has `cacheComponents` on; read `app/getting-started/caching.md` and `app/getting-started/revalidating.md` first). Pages switch from the code files to these functions with no visual change.
+- [ ] Admin editors under `/admin/content/...`: list, create, edit, publish/unpublish. Image upload to **Firebase Storage**; image hosts added to `images.remotePatterns` in `next.config.ts`.
+- [ ] Saving calls `updateTag(...)` so the page refreshes right away.
+- [ ] Checkout pricing (Phase 2) reads products and delivery settings from Firestore instead of `catalog.ts`; the same "server sets the price" rule applies.
+- [ ] News RSS route (`src/app/news/rss.xml/route.ts`) for the Brevo newsletter: newsletters are built from News stories, with Lagos and London subscribers getting matching stories.
+- [ ] Once everything reads from Firestore, remove the static content files that are no longer used.
+
+**Exit criteria**
+- [ ] A staff member publishes a news story and changes a product price; both appear on the live site within seconds, with no deploy.
+- [ ] A new price is the price charged at checkout.
+- [ ] Every page looks the same as before the move (side-by-side check of key pages).
+
+---
+
+## 7. Open decisions
+
+| Decision | Who decides | Blocks |
+|---|---|---|
+| Paystack account opened in Aké's name, and who handles it | Aké | Phase 3 (start the application in Phase 0) |
+| Who receives each form's emails | Aké | Phase 1 |
+| Newsletter sender name, opt-in wording, who writes newsletters | Aké | Phase 1 |
+| Real products, photos, prices and stock | Aké | Phase 6 (rough stock for Phase 2) |
+| Who packs and delivers orders; confirm delivery rates and the ₦30,000 free-delivery threshold | Aké | Phase 4 / 6 |
+| Staff who get admin access | Aké | Phase 4 |
+| London ticket provider (Eventbrite / Ticket Tailor / TicketSource) | Aké | Phase 5 |
+| London merch currency: Option A (naira) or Option B (pounds via Stripe) | Aké | Phase 5 |
+| Privacy policy text | Aké (with legal advice if needed) | Phase 6 |
+| Who edits which content | Aké | Phase 7 |
+
+---
+
+## 8. Testing
+
+| Phase | How to test |
+|---|---|
+| 0 | Staging Preview deploy; Firebase console; a browser request to Firestore (should fail) |
+| 1 | Submit every form on staging; check Firestore, the staff inbox and the Brevo test list; spam tests (honeypot, rapid submits) |
+| 2 | Tamper with cart data in dev tools; out-of-stock and unknown products; check stored orders |
+| 3 | Paystack test cards (success, decline); abandon on the payment page; replay a webhook; send a webhook with a bad signature; mismatched amount |
+| 4 | Sign in as staff, non-staff and signed out; walk an order through every status; CSV export |
+| 5 | Provider test purchase; Stripe test cards (Option B) |
+| 6 | The go-live checklist, including one real refunded purchase |
+| 7 | Edit content and prices, compare pages before and after, and check that checkout uses the new price |
+
+Before merging each phase, `npm run build` and `npm run lint` must pass.
+
+---
+
+## 9. Costs to expect
+
+- **Paystack:** a fee on each successful payment (a percentage plus a small flat fee for local cards; higher for international cards). Check the current rates on paystack.com before quoting them.
+- **Stripe (Option B only):** a fee on each payment, UK rates.
+- **Vercel, Firebase, Brevo:** free or low tiers should cover a festival site of this size; review usage after the first festival.
+- **Ticketing provider:** its own booking fee, usually passed on to the buyer.
+
+---
+
+## 10. Changelog
+
+Every change to this plan gets a line here before the code changes.
+
+| Date | Change | By |
+|---|---|---|
+| 2026-12-16 | Document created: Firebase (Firestore/Auth/Storage), Vercel, Paystack, Brevo; London currency open; CMS as the last phase | — |

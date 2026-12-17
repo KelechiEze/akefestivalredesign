@@ -7,13 +7,13 @@
 
   LagosSubHead   a compact page head with a trail back to Aké Lagos, in place
                  of a full hero.
-  ApplyPage      Volunteering / Vendors: what it is, where applications stand,
-                 and a form to hear when the next round opens.
+  ApplyPage      Volunteering / Vendors: what it is, and (while Aké is not
+                 taking applications) a call to follow Aké's socials.
 */
 import Link from "@/components/shared/site-link";
-import { SiteForm } from "@/components/ui/site-form";
-import { Arrow, EchoTitle, Eyebrow } from "@/components/shared/motion-kit";
-import { applyPages, marketplace, routes } from "@/lib/site";
+import { EchoTitle, Eyebrow } from "@/components/shared/motion-kit";
+import { StayTuned } from "@/components/shared/stay-tuned";
+import { applyPages, routes } from "@/lib/site";
 
 /* ---------- the page head ---------- */
 export function LagosSubHead({
@@ -77,63 +77,13 @@ function Trail({ trail, title }: { trail: { label: string; href: string }[]; tit
   );
 }
 
-/* ---------- Volunteering / Vendors ---------- */
+/* ---------- Volunteering / Vendors: not taking applications, so follow us ---------- */
 export function ApplyPage({ kind }: { kind: "volunteering" | "vendors" }) {
   const p = applyPages[kind];
   return (
     <>
       <LagosSubHead trail={[{ label: "Apply", href: routes.lagosApply }]} title={p.title} lead={p.lead} />
-      <section className="lg-sec pg-light lgs-apply" aria-labelledby="lgs-apply-t">
-        <div className="lg-wrap lgs-apply-grid">
-          <div>
-            <p className="lgs-status">
-              <i aria-hidden="true" /> {p.status}
-            </p>
-            <h2 id="lgs-apply-t">Hear when applications open for 2027</h2>
-            <p className="lgs-apply-note">
-              Leave your details and we will write to you when the {kind === "vendors" ? "vendor" : "volunteer"} application form opens for the next festival.
-            </p>
-            <Link className="lgs-other" href={kind === "vendors" ? routes.lagosVolunteer : routes.lagosVendors}>
-              {kind === "vendors" ? "Looking to volunteer instead?" : "Want a stand at the festival?"} <Arrow />
-            </Link>
-          </div>
-          <SiteForm className="ft-form lgs-form">
-            <div className="ft-field">
-              <label htmlFor="a-name">Full name</label>
-              <input id="a-name" type="text" autoComplete="name" placeholder="Your full name" required />
-            </div>
-            {kind === "vendors" && (
-              <div className="ft-field">
-                <label htmlFor="a-biz">Business name</label>
-                <input id="a-biz" type="text" autoComplete="organization" placeholder="Your business or brand" required />
-              </div>
-            )}
-            <div className="ft-field">
-              <label htmlFor="a-email">Email</label>
-              <input id="a-email" type="email" autoComplete="email" placeholder="you@example.com" required />
-            </div>
-            <div className="ft-field">
-              <label htmlFor="a-phone">Phone</label>
-              <input id="a-phone" type="tel" autoComplete="tel" placeholder="+234…" />
-            </div>
-            {kind === "vendors" && (
-              <fieldset className="ft-chips">
-                <legend>What you sell</legend>
-                {marketplace.kinds.map((k, i) => (
-                  <label key={k}>
-                    <input type="radio" name="a-kind" defaultChecked={i === 0} />
-                    <span>{k}</span>
-                  </label>
-                ))}
-              </fieldset>
-            )}
-            <button className="ft-submit fx" type="submit">
-              Notify me <Arrow />
-            </button>
-          </SiteForm>
-        </div>
-      </section>
+      <StayTuned kind={kind} city="Lagos" other={kind === "vendors" ? routes.lagosVolunteer : routes.lagosVendors} />
     </>
   );
 }
-

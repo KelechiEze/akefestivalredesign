@@ -155,7 +155,7 @@ function Header({ path }: { path: string }) {
               return (
                 <li
                   key={m.key}
-                  className={hasPanel ? "has" : undefined}
+                  className={hasPanel ? (m.kind === "mega" ? "has mega-li" : "has") : undefined}
                   onPointerEnter={() => {
                     setHoverKey(m.key);
                     if (hasPanel) openNow(m.key);
@@ -225,7 +225,9 @@ function Header({ path }: { path: string }) {
               <Arrow />
             </Link>
           )}
-          <TicketLink />
+          {/* the ticket is Aké London's: Aké Lagos pages leave it out */}
+          {ldn && <TicketLink />}
+          {/* {!ldn && <TicketLink />} */}
           <button
             className="menubtn"
             type="button"
@@ -252,14 +254,14 @@ function Header({ path }: { path: string }) {
   The panels sit on a dark gradient and unfold downward from the menu bar.
   Media and About Us: each link has an icon and a line about it; a soft
   highlight slides to the link under the pointer, and a photo preview beside
-  the list wipes to match it. Festivals: Lagos and London side by side, each
-  under a photo banner in its own colour, with the same sliding highlight.
+  the list wipes to match it. Festivals: the switchboard (below).
 */
 type DropInfo = { desc: string; img: string; icon: "photo" | "play" | "press" | "org" | "hands" | "mail" };
 const DROP_INFO: Record<string, DropInfo> = {
   Gallery: { desc: "Photos from the festival", img: "/images/gallery/DSC05161.jpg", icon: "photo" },
   "Watch on demand": { desc: "Recorded sessions, free to watch", img: "/images/watch/seeking_sexual_freedom.webp", icon: "play" },
   Press: { desc: "Releases, logos, photos and press passes", img: "/images/gallery/DSC04149.jpg", icon: "press" },
+  Team: { desc: "The people who make Aké happen", img: "/images/team/lola-shoneyin.jpg", icon: "hands" },
   "Book Buzz Foundation": { desc: "The non-profit that organises Aké", img: "/images/gallery/DSC04137.jpg", icon: "org" },
   Partners: { desc: "The organisations behind the festival", img: "/images/gallery/DSC_2830.jpg", icon: "hands" },
   Contact: { desc: "Write to the Aké team", img: "/images/gallery/IMG_9144.jpg", icon: "mail" },
@@ -326,14 +328,152 @@ function DropIcon({ name }: { name: DropInfo["icon"] }) {
 }
 
 function Panel({ m, ldn }: { m: MenuItem; ldn: boolean }) {
-  if (m.kind === "mega") {
-    const lagos = <PanelColumn key="lagos" links={m.lagos} tone="lagos" note="Every November · Lagos, Nigeria" img="/images/hero/lagos.png" />;
-    const london = <PanelColumn key="london" links={m.london} tone="london" note="3 July 2027 · Gateway House, Woolwich" img="/images/hero/london.png" />;
-    // on London pages, London comes first
-    return <>{ldn ? [london, lagos] : [lagos, london]}</>;
-  }
+  if (m.kind === "mega") return <Switchboard m={m} ldn={ldn} />;
   if (m.kind === "drop") return <DropList m={m} />;
   return null;
+}
+
+/*
+  Festivals: the switchboard. One wide, short panel instead of two tall
+  lists. On the left, the two cities as tickets; hovering or focusing one
+  widens it and swaps the board beside it. The board lays that city's links
+  in three groups (The festival / Take part / Follow along); sub-links
+  (Volunteering, Vendors, Press Pass) ride as chips inside their parent's
+  row, so they add no height. A strip along the foot carries the city's key
+  date and one action.
+*/
+type City = "lagos" | "london";
+const CITY: Record<City, { note: string; img: string; strip: string; cta: { label: string; href: string } }> = {
+  lagos: {
+    note: "Every November · Lagos, Nigeria",
+    img: "/images/hero/lagos.png",
+    strip: "14th edition · 19–21 November 2026 · Native Intelligence",
+    cta: { label: "Past festivals", href: `${routes.lagos}#past-festivals` },
+  },
+  london: {
+    note: "3 July 2027 · Gateway House, Woolwich",
+    img: "/images/hero/london.png",
+    strip: "Saturday 3 July 2027 · 09:00 to 21:00 · Woolwich",
+    cta: { label: "Get tickets", href: routes.londonTickets },
+  },
+};
+const GROUPS: { t: string; labels: string[] }[] = [
+  { t: "The festival", labels: ["Theme", "Programme", "Venue", "Guests", "What's On", "Past festivals"] },
+  { t: "Take part", labels: ["Apply", "Partners"] },
+  { t: "Follow along", labels: ["Media", "News", "Merch"] },
+];
+type Row = { link: MenuLink; subs: MenuLink[] };
+
+/** a city's links as rows (sub-links folded into their parent), sorted into the three groups */
+function board(links: MenuLink[]) {
+  const rows: Row[] = [];
+  for (const l of links) {
+    if (l.sub && rows.length) rows[rows.length - 1].subs.push(l);
+    else rows.push({ link: l, subs: [] });
+  }
+  // the footer strip already offers Past festivals for Lagos, but it stays in the list too
+  return GROUPS.map((g, gi) => ({
+    t: g.t,
+    rows: rows.filter((r) => (g.labels.includes(r.link.label) ? true : gi === GROUPS.length - 1 && !GROUPS.some((x) => x.labels.includes(r.link.label)))),
+  })).filter((g) => g.rows.length);
+}
+
+function Switchboard({ m, ldn }: { m: Extract<MenuItem, { kind: "mega" }>; ldn: boolean }) {
+  const [city, setCity] = useState<City>(ldn ? "london" : "lagos");
+  const order: City[] = ldn ? ["london", "lagos"] : ["lagos", "london"];
+  const links = { lagos: m.lagos, london: m.london };
+  const [head, ...rest] = links[city];
+  const c = CITY[city];
+  const groups = board(rest);
+  // running numbers down the three groups
+  const starts = groups.map((_, i) => groups.slice(0, i).reduce((t, g) => t + g.rows.length, 0));
+  return (
+    <div className={`sb ${city}`}>
+      <div className="sb-rail" role="tablist" aria-label="Festivals">
+        {order.map((k) => {
+          const on = city === k;
+          const h = links[k][0];
+          return (
+            <Link
+              key={k}
+              href={h.href}
+              role="tab"
+              aria-selected={on}
+              className={`sb-city ${k}${on ? " on" : ""}`}
+              onPointerEnter={() => setCity(k)}
+              onFocus={() => setCity(k)}
+            >
+              <span className="sb-city-img" aria-hidden="true">
+                <Image src={CITY[k].img} alt="" fill sizes="260px" />
+              </span>
+              <span className="sb-city-t">
+                <b>{h.label}</b>
+                <small>{CITY[k].note}</small>
+              </span>
+              <span className="sb-city-go">
+                <Arrow />
+              </span>
+            </Link>
+          );
+        })}
+      </div>
+
+      <div className="sb-board">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={city}
+            className="sb-in"
+            role="tabpanel"
+            initial={{ opacity: 0, x: 18 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -12, transition: { duration: 0.14 } }}
+            transition={{ duration: 0.32, ease }}
+          >
+            <div className="sb-groups">
+              {groups.map((g, gi) => (
+                <div key={g.t} className="sb-group">
+                  <p className="sb-gt">{g.t}</p>
+                  <ul>
+                    {g.rows.map((r, ri) => {
+                      const n = starts[gi] + ri + 1;
+                      return (
+                        <li key={r.link.label}>
+                          <Link className="sb-link" href={r.link.href}>
+                            <span className="sb-n">{String(n).padStart(2, "0")}</span>
+                            <span className="sb-t">{r.link.label}</span>
+                            <Arrow />
+                          </Link>
+                          {r.subs.length > 0 && (
+                            <span className="sb-subs">
+                              {r.subs.map((s) => (
+                                <Link key={s.label} className="sb-chip" href={s.href}>
+                                  {s.label}
+                                </Link>
+                              ))}
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="sb-strip">
+              <span className="sb-dot" aria-hidden="true" />
+              <span className="sb-strip-t">{c.strip}</span>
+              <Link className="sb-home" href={head.href}>
+                Open {head.label}
+              </Link>
+              <Link className="sb-cta" href={c.cta.href}>
+                {c.cta.label} <Arrow />
+              </Link>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
 }
 
 function DropList({ m }: { m: Extract<MenuItem, { kind: "drop" }> }) {
@@ -385,49 +525,6 @@ function DropList({ m }: { m: Extract<MenuItem, { kind: "drop" }> }) {
           {m.links[cur]?.label}
         </span>
       </Link>
-    </div>
-  );
-}
-
-function PanelColumn({ links, tone, note, img }: { links: MenuLink[]; tone: "lagos" | "london"; note: string; img: string }) {
-  const [head, ...rest] = links;
-  const [cur, setCur] = useState<number | null>(null);
-  return (
-    <div className={`col ${tone}`}>
-      <Link href={head.href} className="mh">
-        <span className="mh-img" aria-hidden="true">
-          <Image src={img} alt="" fill sizes="300px" />
-        </span>
-        <span className="mh-t">
-          {head.label}
-          <small>{note}</small>
-        </span>
-        <span className="mh-go">
-          <Arrow />
-        </span>
-      </Link>
-      <ul onPointerLeave={() => setCur(null)}>
-        {rest.map((l, i) => {
-          // sub-links sit indented under their parent and take no number
-          const n = rest.slice(0, i + 1).filter((x) => !x.sub).length;
-          return (
-            <motion.li
-              key={`${l.label}-${i}`}
-              className={l.sub ? "sub" : undefined}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 + i * 0.03, duration: 0.3, ease }}
-            >
-              <Link href={l.href} onPointerEnter={() => setCur(i)} onFocus={() => setCur(i)}>
-                {cur === i && <motion.span layoutId={`mm-hl-${tone}`} className="mm-hl" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
-                <span className="mm-n">{l.sub ? "" : String(n).padStart(2, "0")}</span>
-                <span className="mm-t">{l.label}</span>
-                <Arrow />
-              </Link>
-            </motion.li>
-          );
-        })}
-      </ul>
     </div>
   );
 }
@@ -615,8 +712,8 @@ function rise(i: number) {
 }
 
 /*
-  Tickets: a little cartoon ticket just outside the menu bar on the right
-  (inside it on smaller screens). It bobs and gives a small wiggle now and
+  Tickets (Aké London pages only): a little cartoon ticket, with no writing
+  on it, just outside the menu bar on the right (inside it on smaller screens). It bobs and gives a small wiggle now and
   then; on hover it straightens, grows and a light runs across it.
 */
 function TicketLink() {
@@ -639,12 +736,6 @@ function TicketLink() {
         </g>
         <path className="tk-perf" d="M86 9v58" />
         <rect className="tk-frame" x="7" y="7" width="72" height="62" rx="5" />
-        <text className="tk-t1" x="43" y="33" textAnchor="middle">
-          ADMIT ONE
-        </text>
-        <text className="tk-t2" x="43" y="55" textAnchor="middle">
-          TICKETS
-        </text>
         <path className="tk-star" d="m103 30 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />
       </svg>
     </Link>

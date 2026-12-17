@@ -12,12 +12,18 @@ import Link from "@/components/shared/site-link";
 import { useState } from "react";
 import { reviewShelf, routes } from "@/lib/site";
 import { cart } from "@/lib/shop/cart";
-import { reviewId } from "@/lib/shop/catalog";
+import { productById, reviewId } from "@/lib/shop/catalog";
 import { Arrow } from "@/components/shared/motion-kit";
 import { Marquee, Reveal, SectionHead } from "@/components/shared/page-kit";
-import { BagIcon } from "@/components/features/shop/shop-ui";
+import { BagIcon, usePrice } from "@/components/features/shop/shop-ui";
 
 export function PastIssues() {
+  const { price } = usePrice();
+  // the issue's price in the visitor's shop (₦ for Lagos, £ for London)
+  const cost = (iss: (typeof reviewShelf)[number]) => {
+    const p = productById(reviewId(iss.year));
+    return p ? price(p) : iss.price;
+  };
   const [just, setJust] = useState<string | null>(null);
   const add = (year: string) => {
     cart.add(reviewId(year));
@@ -37,7 +43,7 @@ export function PastIssues() {
           {reviewShelf.map((iss, k) => (
             <Reveal as="li" key={iss.year} delay={(k % 3) * 0.08}>
               <div className="rv-card">
-                <Link className="rv-card-link" href={`${routes.review}/${iss.year}`} aria-label={`The Aké Review ${iss.year}, ${iss.price}`}>
+                <Link className="rv-card-link" href={`${routes.review}/${iss.year}`} aria-label={`Aké Review ${iss.year}, ${cost(iss)}`}>
                   <span className="rv-card-cover">
                     <span className="rv-real-cover">
                       <Image src={iss.cover} alt="" fill sizes="(max-width: 700px) 30vw, 420px" quality={92} draggable={false} />
@@ -47,10 +53,10 @@ export function PastIssues() {
                   <span className="rv-card-foot">
                     <span>
                       <b>{iss.year}</b>
-                      <small>{iss.volume ?? "The Aké Review"}</small>
+                      <small>{iss.volume ?? "Aké Review"}</small>
                     </span>
                     <span className="rv-price">
-                      {iss.price} <Arrow />
+                      {cost(iss)} <Arrow />
                     </span>
                   </span>
                 </Link>

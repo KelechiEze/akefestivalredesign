@@ -357,7 +357,7 @@ function News() {
         <ul className="wn-rows">
           <AnimatePresence mode="popLayout" initial={false}>
             {list.map((p, i) => {
-              const href = p.q ? at(routes.news, sec.news.tenQuestions) : routes.news;
+              const href = p.q ? at(routes.lagosNews, sec.news.tenQuestions) : routes.news;
               const photo = postPhotos[p.t];
               return (
                 <motion.li

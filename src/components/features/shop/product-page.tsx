@@ -11,10 +11,10 @@ import Link from "@/components/shared/site-link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { cart } from "@/lib/shop/cart";
-import { FREE_FROM, kindLabel, kinds, naira, products, type Product } from "@/lib/shop/catalog";
+import { freeFrom, kindLabel, kinds, money, products, type Product } from "@/lib/shop/catalog";
 import { routes } from "@/lib/site";
 import { AkeMark, type View } from "./product-art";
-import { Arr, BagIcon, ProductCard, ProductVisual, Qty } from "./shop-ui";
+import { Arr, BagIcon, ProductCard, ProductVisual, Qty, usePrice } from "./shop-ui";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 type Shot = { key: string; view: View; photo?: string; label: string };
@@ -39,7 +39,9 @@ export function ProductPage({ p }: { p: Product }) {
     }
   }, [p]);
 
-  const shots: Shot[] = [
+  const { price, store } = usePrice();
+  // a book is its cover: one picture, not drawn views
+  const shots: Shot[] = p.cover ? [{ key: "front", view: "front", label: "Cover" }] : [
     { key: "front", view: "front", label: "Front" },
     { key: "back", view: "back", label: "Back" },
     { key: "detail", view: "detail", label: "Close-up" },
@@ -111,7 +113,7 @@ export function ProductPage({ p }: { p: Product }) {
             </div>
             <h1>{p.name}</h1>
             <p className="sh-blurb">{p.blurb}</p>
-            <p className="sh-price">{naira(p.price)}</p>
+            <p className="sh-price">{price(p)}</p>
 
             {p.colours.length > 0 && (
               <div className="sh-opt">
@@ -213,7 +215,7 @@ export function ProductPage({ p }: { p: Product }) {
                       "Added to your cart"
                     ) : (
                       <>
-                        <BagIcon size={18} /> Add to cart · {naira(p.price * qty)}
+                        <BagIcon size={18} /> Add to cart · {price(p, qty)}
                       </>
                     )}
                   </motion.span>
@@ -226,7 +228,7 @@ export function ProductPage({ p }: { p: Product }) {
                 <circle cx="6" cy="17.5" r="1.8" />
                 <circle cx="17" cy="17.5" r="1.8" />
               </svg>
-              Free delivery in Nigeria on orders over {naira(FREE_FROM)} · or collect at the festival
+              Free delivery {store === "london" ? "in the UK" : "in Nigeria"} on orders over {money(freeFrom[store], store)} · or collect at the festival
             </p>
 
             <div className="sh-details">

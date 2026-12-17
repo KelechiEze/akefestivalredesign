@@ -249,50 +249,56 @@ function TheDay() {
           </a>
         </motion.div>
 
-        {/* the day, 09:00 to 21:00 */}
-        <div className="ld-clock" aria-label="The day, from 09:00 to 21:00">
-          <div className="ld-hours" aria-hidden="true">
-            {Array.from({ length: H1 - H0 + 1 }, (_, i) => (
-              <span key={i} style={{ left: pct(H0 + i) }}>
-                {String(H0 + i).padStart(2, "0")}:00
-              </span>
-            ))}
-          </div>
-          {/* the list watches the viewport (a fully clipped lane would never count as "in view") */}
-          <motion.ul initial="off" whileInView="on" viewport={{ once: true, amount: 0.5 }} variants={{ on: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }}>
-            {londonDayPlan.map((p, i) => (
-              <motion.li
-                key={`${p.t}-${i}`}
-                style={{ left: pct(p.from), width: `calc(${pct(p.to)} - ${pct(p.from)})`, "--row": ROWS[i] } as React.CSSProperties}
-                className={`r${i}`}
-                variants={{
-                  off: { clipPath: "inset(0 100% 0 0 round 5px)", opacity: 0.4 },
-                  on: { clipPath: "inset(0 0% 0 0 round 5px)", opacity: 1, transition: { duration: 1, ease: [0.76, 0, 0.24, 1] } },
-                }}
-              >
-                <span className="ld-clock-ic">
-                  <Icon name={p.icon} />
-                </span>
-                <span className="ld-clock-t">
-                  <b>{p.t}</b>
-                  <small>{p.d}</small>
-                </span>
-              </motion.li>
-            ))}
-          </motion.ul>
-        </div>
+        <DayClock />
       </div>
     </section>
   );
 }
 
+/** The day drawn from 09:00 to 21:00 (About the day and the Programme page). */
+export function DayClock() {
+  return (
+    <div className="ld-clock" aria-label="The day, from 09:00 to 21:00">
+      <div className="ld-hours" aria-hidden="true">
+        {Array.from({ length: H1 - H0 + 1 }, (_, i) => (
+          <span key={i} style={{ left: pct(H0 + i) }}>
+            {String(H0 + i).padStart(2, "0")}:00
+          </span>
+        ))}
+      </div>
+      {/* the list watches the viewport (a fully clipped lane would never count as "in view") */}
+      <motion.ul initial="off" whileInView="on" viewport={{ once: true, amount: 0.5 }} variants={{ on: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }}>
+        {londonDayPlan.map((p, i) => (
+          <motion.li
+            key={`${p.t}-${i}`}
+            style={{ left: pct(p.from), width: `calc(${pct(p.to)} - ${pct(p.from)})`, "--row": ROWS[i] } as React.CSSProperties}
+            className={`r${i}`}
+            variants={{
+              off: { clipPath: "inset(0 100% 0 0 round 5px)", opacity: 0.4 },
+              on: { clipPath: "inset(0 0% 0 0 round 5px)", opacity: 1, transition: { duration: 1, ease: [0.76, 0, 0.24, 1] } },
+            }}
+          >
+            <span className="ld-clock-ic">
+              <Icon name={p.icon} />
+            </span>
+            <span className="ld-clock-t">
+              <b>{p.t}</b>
+              <small>{p.d}</small>
+            </span>
+          </motion.li>
+        ))}
+      </motion.ul>
+    </div>
+  );
+}
+
 /* ---------- what's on: after the "01 / Brand Identity" block ---------- */
-function WhatsOn() {
+export function WhatsOn() {
   const [on, setOn] = useState(0);
   const reduce = useReducedMotion();
   const [icon, title, body] = londonDay[on];
   const photo = londonDayPhotos[icon];
-  const href = icon === "plate" ? routes.londonEat : `#${DAY}`;
+  const href = icon === "plate" ? routes.londonEat : routes.londonProgramme;
   return (
     <section className="lg-sec pg-light ld-on sa-on" id={S.day} aria-labelledby="ld-on-t">
       <div className="lg-wrap">
@@ -313,7 +319,7 @@ function WhatsOn() {
                   <h3>{title}</h3>
                   <p>{body}</p>
                   <a className="sa-link" href={href}>
-                    {icon === "plate" ? "Eat the Book" : "The day"} <Arrow />
+                    {icon === "plate" ? "Eat the Book" : "The programme"} <Arrow />
                   </a>
                 </motion.div>
               </AnimatePresence>
@@ -359,7 +365,7 @@ function WhatsOn() {
 }
 
 /* ---------- waitlist ---------- */
-function Waitlist() {
+export function Waitlist() {
   const ref = useRef<HTMLElement>(null);
   return (
     <section ref={ref} className="lg-sec lg-reg ld-wait has-marquee" id={S.waitlist} aria-labelledby="ld-wait-t">
@@ -407,11 +413,6 @@ function Getting() {
             </Reveal>
             <Reveal as="p" className="sa-lede" delay={0.12}>
               Gateway House is in Woolwich, south-east London. Woolwich station is on the Elizabeth line, so central London is a direct ride away.
-            </Reveal>
-            <Reveal delay={0.18}>
-              <a className="sa-link" href={routes.londonVenue}>
-                Venue &amp; Travel <Arrow />
-              </a>
             </Reveal>
           </div>
           <motion.div

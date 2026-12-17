@@ -13,7 +13,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ year: string }> }): Promise<Metadata> {
   const { year } = await params;
-  return { title: `The Aké Review ${year}` };
+  return { title: `Aké Review ${year}` };
 }
 
 /* the year is read inside Suspense, so every link to this route shares one prefetched shell */

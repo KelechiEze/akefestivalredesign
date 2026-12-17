@@ -5,13 +5,16 @@
   same piece, they are all credited. Photos are frames from Aké's own
   recordings of the session the story is about, or photos supplied by Aké.
 */
+export type NewsCity = "Lagos" | "London";
 export type Outlet = { name: string; url: string; author?: string };
 export type PressStory = {
   slug: string;
   headline: string;
   dek: string;
   date: string;
-  topic: "Festival" | "AI & writing" | "Book chats" | "Conversations";
+  topic: "Festival" | "AI & writing" | "Book chats" | "Conversations" | "Honours";
+  /** which festival the story belongs to (Lagos when not set) */
+  city?: NewsCity;
   outlets: Outlet[];
   image: string;
   imageAlt: string;
@@ -26,7 +29,24 @@ export type PressStory = {
 
 const frame = (id: string, n = 2) => `https://i.ytimg.com/vi/${id}/maxres${n}.jpg`;
 
-export const pressStories: PressStory[] = [
+const stories: PressStory[] = [
+  {
+    slug: "lola-shoneyin-fellow-royal-society-of-literature",
+    city: "London",
+    headline: "Lola Shoneyin elected a Fellow of the Royal Society of Literature",
+    dek: "Aké's founder and festival director joins the UK's society of writers, at a ceremony in London.",
+    date: "2026-07-20",
+    topic: "Honours",
+    outlets: [{ name: "Brittle Paper", url: "https://brittlepaper.com/2026/07/lola-shoneyin-elected-fellow-of-the-royal-society-of-literature/", author: "Blessing Uwisike" }],
+    image: "/images/guests/lola-shoneyin.jpg",
+    imageAlt: "Lola Shoneyin",
+    body: [
+      "Lola Shoneyin, poet, novelist, publisher and the founder and director of Book Buzz Foundation, which runs the Aké Arts and Book Festival, has been elected a Fellow of the Royal Society of Literature. The society was founded in 1820 and has about 800 Fellows.",
+      "Shoneyin is best known for her novel The Secret Lives of Baba Segi's Wives (2010) and three volumes of poetry. She was named on Hay Festival's Africa39 list, and she also founded Ouida Books and its Lagos bookshop.",
+      "At her induction at The Fable in London, she signed the society's Roll Book with a dip pen that once belonged to George Eliot. The honour comes as Aké prepares its first day in London, on Saturday 3 July 2027.",
+    ],
+    tags: ["Lola Shoneyin", "Royal Society of Literature", "London"],
+  },
   {
     slug: "gloria-chinyere-okwu-cancer-memoir",
     headline: "How living with cancer inspired me to write my memoir – Gloria Chinyere Okwu",
@@ -257,6 +277,9 @@ export const pressStories: PressStory[] = [
   },
 ];
 
+/** newest first */
+export const pressStories = [...stories].sort((a, b) => b.date.localeCompare(a.date));
+
 /** ARISE TV's report on the festival (YouTube). */
 export const pressVideo = {
   title: "14th edition of Aké Arts and Book Festival",
@@ -266,6 +289,9 @@ export const pressVideo = {
   minutes: 2,
 };
 
+export const storyCity = (s: PressStory): NewsCity => s.city ?? "Lagos";
+/** every story, or one festival's (newest first, as listed) */
+export const storiesFor = (city?: NewsCity) => (city ? pressStories.filter((s) => storyCity(s) === city) : pressStories);
 export const pressStory = (slug: string) => pressStories.find((s) => s.slug === slug);
 export const storyHref = (s: PressStory) => `/news/${s.slug}`;
 /** view-transition names: a card's photo and headline morph into the story page */

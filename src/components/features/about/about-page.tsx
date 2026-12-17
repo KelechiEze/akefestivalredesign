@@ -1,22 +1,27 @@
 "use client";
 
 /*
-  About Us: Book Buzz Foundation, the partners, contact, privacy, site map.
+  About Us: Book Buzz Foundation, the team, the partners, contact, privacy.
 
   Hero       a festival photo; the foundation's line, the address, the facts.
   Our story  white. Fourteen years drawn as a line that grows as you scroll,
              from the first Aké to the day in London, each year rising in.
+  Team       white, after the team sections of Framer templates: a big
+             "people behind Aké" headline whose words light up as it scrolls
+             (a CSS view timeline, no script), the director as a large
+             feature card, the team as portrait cards (the name and role
+             slide up on hover), and the Board of Trustees as a row.
   Partners   warm white. Every partner as a tile: the logo rests in black and
              its colour wipes up on hover (as on the home page).
   Contact    dark, horizontal shutter. The address beside the frosted form,
              the topic chosen from chips.
   Privacy    white. The four things the policy will cover, as numbered cards.
-  Site map   warm white. Every page in three large columns.
 */
+import Image from "next/image";
 import Link from "@/components/shared/site-link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
-import { contactTopics, londonPartnerNames, partners, privacyPoints, routes, sec, siteMap } from "@/lib/site";
+import { contactTopics, londonPartnerNames, partners, privacyPoints, routes, sec, team, trustees } from "@/lib/site";
 import { SiteForm } from "@/components/ui/site-form";
 import { SectionDock } from "@/components/shared/section-dock";
 import { Arrow, Chips, Field, LogoTile, PageHero, Reveal, SectionHead, Shutter, Submit } from "@/components/shared/page-kit";
@@ -53,7 +58,7 @@ export function AboutPage() {
         }
         ctas={[
           { label: "Contact us", href: `#${S.contact}` },
-          { label: "Our partners", href: `#${S.partners}`, kind: "ghost" },
+          { label: "Meet the team", href: `#${S.team}`, kind: "ghost" },
         ]}
         facts={[
           { dt: "Years", dd: "14" },
@@ -62,17 +67,17 @@ export function AboutPage() {
         ]}
       />
       <Story />
+      <Team />
       <Partners />
       <Contact />
       <Privacy />
-      <SiteMap />
       <SectionDock
         items={[
           { id: STORY, label: "Our story" },
+          { id: S.team, label: "Team" },
           { id: S.partners, label: "Partners" },
           { id: S.contact, label: "Contact" },
           { id: S.privacy, label: "Privacy" },
-          { id: S.siteMap, label: "Site map" },
         ]}
       />
     </div>
@@ -113,6 +118,80 @@ function Story() {
             ))}
           </ol>
         </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- team ---------- */
+const LINE = "Fourteen years of Aké, run by a small team in Lagos who love books, readers and the people who write them.";
+function Team() {
+  const [lead, ...rest] = team;
+  const initials = (n: string) => n.split(" ").map((w) => w[0]).join("").slice(0, 2);
+  return (
+    <section className="lg-sec ab-team" id={S.team} aria-labelledby="ab-tm-t">
+      <div className="lg-wrap">
+        <div className="abt-top">
+          <Reveal as="p" className="abt-pill">
+            <i aria-hidden="true" /> Book Buzz Foundation
+          </Reveal>
+          <Reveal as="p" className="abt-ed" delay={0.05}>
+            {team.length} people · {trustees.length} trustees
+          </Reveal>
+        </div>
+        <Reveal as="h2" id="ab-tm-t" className="abt-title" delay={0.08}>
+          Meet the <em>team</em>
+        </Reveal>
+
+        {/* each word lights up as the line scrolls through the screen */}
+        <p className="abt-statement">
+          {LINE.split(" ").map((w, i) => (
+            <span key={i} className="abt-w">
+              {w}{" "}
+            </span>
+          ))}
+        </p>
+
+        <div className="atm-grid">
+          <Reveal className="atm-lead">
+            <span className="atm-photo">
+              <Image src={lead.photo} alt={lead.name} fill sizes="(max-width: 900px) 92vw, 42vw" />
+            </span>
+            <span className="atm-lead-t">
+              <small>{lead.role}</small>
+              <b>{lead.name}</b>
+              {lead.note && <span>{lead.note}</span>}
+            </span>
+          </Reveal>
+          <ul className="atm-people">
+            {rest.map((m, i) => (
+              <Reveal as="li" key={m.name} delay={i * 0.07}>
+                <span className="atm-photo">
+                  <Image src={m.photo} alt={m.name} fill sizes="(max-width: 560px) 46vw, (max-width: 900px) 44vw, 22vw" />
+                </span>
+                <span className="atm-card-t">
+                  <b>{m.name}</b>
+                  <small>{m.role}</small>
+                </span>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+
+        <Reveal className="atm-board">
+          <p className="atm-board-k">Board of Trustees</p>
+          <ul>
+            {trustees.map((n) => (
+              <li key={n}>
+                <span aria-hidden="true">{initials(n)}</span>
+                {n}
+              </li>
+            ))}
+          </ul>
+          <Link className="lgs-other" href={`#${S.contact}`}>
+            Work with us <Arrow />
+          </Link>
+        </Reveal>
       </div>
     </section>
   );
@@ -206,37 +285,6 @@ function Privacy() {
             </Reveal>
           ))}
         </ol>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- site map ---------- */
-function SiteMap() {
-  return (
-    <section className="lg-sec ab-map" id={S.siteMap} aria-labelledby="ab-map-t">
-      <div className="lg-wrap">
-        <SectionHead id="ab-map-t" eyebrow="Everything on Aké" title="Site map" />
-        <div className="ab-cols">
-          {siteMap.map((col, ci) => (
-            <Reveal key={col.title} delay={ci * 0.08}>
-              <h3 className={col.title === "Aké London" ? "ldn" : undefined}>{col.title}</h3>
-              <ul>
-                {col.links.map((l) => (
-                  <li key={l.label}>
-                    <Link href={l.href}>
-                      <span>{l.label}</span>
-                      <Arrow />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          ))}
-        </div>
-        <p className="ab-home">
-          <Link href={routes.home}>akefestival.org</Link>
-        </p>
       </div>
     </section>
   );

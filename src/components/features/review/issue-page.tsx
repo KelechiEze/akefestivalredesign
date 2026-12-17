@@ -10,7 +10,7 @@ import { Arrow } from "@/components/shared/motion-kit";
 import { IssueBuy } from "./issue-buy";
 
 function about(iss: ShelfIssue) {
-  const what = iss.volume ? `${iss.volume} of The Aké Review, the official journal of the Aké Arts and Book Festival, published in ${iss.year}.` : `The Aké Review, the official journal of the Aké Arts and Book Festival, published in ${iss.year}.`;
+  const what = iss.volume ? `${iss.volume} of Aké Review, the official journal of the Aké Arts and Book Festival, published in ${iss.year}.` : `Aké Review, the official journal of the Aké Arts and Book Festival, published in ${iss.year}.`;
   if (iss.who) return `${what} The cover story is an interview with ${iss.who.replace(/^Interview with /, "")}.`;
   if (iss.quote) return `${what} This issue is ${iss.quote.charAt(0).toLowerCase()}${iss.quote.slice(1)}.`;
   return `${what} It carries the festival guide alongside new writing and art.`;
@@ -27,12 +27,12 @@ export function IssuePage({ iss }: { iss: ShelfIssue }) {
 
           <div className="rv-one-grid">
             <div className="rv-one-cover">
-              <Image src={iss.cover} alt={`The Aké Review ${iss.year} cover`} fill priority sizes="(max-width: 800px) 80vw, 420px" quality={92} draggable={false} />
+              <Image src={iss.cover} alt={`Aké Review ${iss.year} cover`} fill priority sizes="(max-width: 800px) 80vw, 420px" quality={92} draggable={false} />
             </div>
 
             <div className="rv-one-text">
               <p className="rv-one-vol">{iss.volume ? `${iss.volume} · ${iss.year}` : iss.year}</p>
-              <h1 id="rv-one-t">The Aké Review {iss.year}</h1>
+              <h1 id="rv-one-t">Aké Review {iss.year}</h1>
 
               <p className="rv-one-about">{about(iss)}</p>
 

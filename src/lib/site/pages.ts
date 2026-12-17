@@ -13,8 +13,8 @@ export const mediaSessions: Session[] = [
     id: "opening-ceremony",
     kind: "Ceremony",
     title: "Opening ceremony",
-    people: "The opening of Aké 2026, Native Intelligence",
-    when: "Aké 2026 · on our YouTube channel",
+    people: "The opening of Aké Lagos 2026, Native Intelligence",
+    when: "Aké Lagos 2026 · on our YouTube channel",
     thumb: "/images/photos/DSC04137.jpg",
   },
   ...sessions,
@@ -67,3 +67,17 @@ export const partnerTierPlaces: Record<string, number | null> = { Partner: 4, Sp
 export const STANDS = 12;
 export const londonCategories = ["Food and drink", "Skincare and beauty", "Fashion", "Crafts", "Books", "Other"];
 export const contactTopics = ["Aké Lagos", "Aké London", "Partnership", "Press", "Stands and vendors"];
+
+/**
+  About › Team: Book Buzz Foundation's team, as listed on its "Meet the Team"
+  page (bookbuzzfoundation.org/about-bookbuzz-foundation/bbf-team/), with
+  their photos from there, and the Board of Trustees as akefestival.org lists it.
+*/
+export const team = [
+  { name: "Lola Shoneyin", role: "Director, Book Buzz Foundation", note: "Founder and festival director of the Aké Arts & Book Festival.", photo: "/images/team/lola-shoneyin.jpg" },
+  { name: "Tobechukwu Anyachebelu", role: "Administrative Manager", photo: "/images/team/tobechukwu-anyachebelu.jpg" },
+  { name: "Ayomide Oshunluyi", role: "Logistics Manager", photo: "/images/team/ayomide-oshunluyi.jpg" },
+  { name: "Oyeshola Oloyede", role: "Digital Communications Manager", photo: "/images/team/oyeshola-oloyede.jpg" },
+  { name: "Nancy Sabo", role: "Personal Assistant to the Director", photo: "/images/team/nancy-sabo.jpg" },
+];
+export const trustees = ["Lola Shoneyin", "Mojisola Adeniran", "Soji Adelaja"];

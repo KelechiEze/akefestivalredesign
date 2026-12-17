@@ -1,13 +1,15 @@
 /*
   Media › Gallery › one year (/media/gallery/<year>): each event type that
   year (Bookchats, Panel discussions, Film, Poetry, Music) with two photos
-  of how it looked, and its recordings, which open on YouTube. Older and
-  newer years are a click away at the foot.
+  of how it looked, and its events: each opens its own photos on the page
+  (event-gallery.tsx; placeholders until Aké sends them). Older and newer
+  years are a click away at the foot.
 */
 import Image from "next/image";
 import Link from "@/components/shared/site-link";
-import { archive, archiveKinds, routes, sec, ytWatch, type ArchiveYear } from "@/lib/site";
+import { archive, archiveKinds, routes, sec, type ArchiveYear } from "@/lib/site";
 import { Arrow, Reveal } from "@/components/shared/motion-kit";
+import { EventGallery } from "./event-gallery";
 
 export function MediaYear({ y }: { y: ArchiveYear }) {
   const i = archive.findIndex((a) => a.year === y.year);
@@ -62,16 +64,7 @@ export function MediaYear({ y }: { y: ArchiveYear }) {
                 <div className="my-type-text">
                   <span className="my-type-n">{String(n + 1).padStart(2, "0")}</span>
                   <h2 id={`my-${t.key}`}>{t.label}</h2>
-                  <ul>
-                    {recs.slice(0, 5).map((r) => (
-                      <li key={r.id}>
-                        <a href={ytWatch(r.id)} target="_blank" rel="noopener noreferrer">
-                          {r.title} <Arrow out />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                  {recs.length > 5 && <p className="my-more">and {recs.length - 5} more on the YouTube channel</p>}
+                  <EventGallery events={recs} label={t.label} year={y.year} />
                 </div>
                 <div className="my-pics">
                   {pics.map((src, k) => (

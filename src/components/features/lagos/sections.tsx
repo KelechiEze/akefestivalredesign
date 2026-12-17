@@ -445,7 +445,7 @@ export function RegisterBlock() {
             <h3>Festival venue and where to stay</h3>
             <p>Venue, map and nearby hotels for 2027 go here with the dates. One page per year, so old venue details never linger.</p>
             <span className="lg-venue-tag">Announced with the 2027 dates</span>
-            <Link className="lg-venue-go" href={`${routes.lagosProgramme}#${S.venue}`}>
+            <Link className="lg-venue-go" href={routes.lagosVenue}>
               See the 2026 venue and hotels <Arrow />
             </Link>
           </div>

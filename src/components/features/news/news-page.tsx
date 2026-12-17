@@ -9,11 +9,12 @@
   Interviews   three to a row, each in detail.
   Newsletter   red, the page's one colour section: the stories by email.
   Socials      Aké's latest posts from its accounts (social.tsx).
-  Ten Questions  the guest's card stays in view while the ten questions open.
+  Ten Questions  the guest's card stays in view while the ten questions open
+               (Aké Lagos news only).
 */
 import Image from "next/image";
 import { useRef } from "react";
-import { guestInterviews, sec, tenQuestions } from "@/lib/site";
+import { guestInterviews, sec, tenQuestions, type NewsCity } from "@/lib/site";
 import { SectionDock } from "@/components/shared/section-dock";
 import { Photo } from "@/components/ui/wire";
 import { Accordion, Arrow, EchoTitle, Eyebrow, PillBtn, Reveal, SectionHead, Shutter } from "@/components/shared/page-kit";
@@ -23,21 +24,28 @@ import { PressFront } from "./press-front";
 const TQ = sec.news.tenQuestions;
 const STORIES = "stories";
 
-export function NewsPage({ social }: { social?: React.ReactNode }) {
+/**
+ * `city`: Aké Lagos news or Aké London news (under Festivals); none on the
+ * main News page, which carries every story. Ten Questions is Aké Lagos only,
+ * and the guest interviews (recorded in Lagos) are not on London's news.
+ */
+export function NewsPage({ social, city }: { social?: React.ReactNode; city?: NewsCity }) {
+  const lagos = city === "Lagos";
+  const interviews = city !== "London";
   return (
     <div className="lg pg">
-      <PressFront />
-      <Interviews />
+      <PressFront city={city} />
+      {interviews && <Interviews />}
       <Newsletter />
       {social}
-      <TenQuestions />
+      {lagos && <TenQuestions />}
       <SectionDock
         items={[
           { id: STORIES, label: "Stories" },
-          { id: INTERVIEWS_ID, label: "Interviews" },
+          ...(interviews ? [{ id: INTERVIEWS_ID, label: "Interviews" }] : []),
           { id: NEWSLETTER_ID, label: "Newsletter" },
           { id: "social", label: "Socials" },
-          { id: TQ, label: "Ten Questions" },
+          ...(lagos ? [{ id: TQ, label: "Ten Questions" }] : []),
         ]}
       />
     </div>
@@ -124,7 +132,7 @@ function TenQuestions() {
   return (
     <section ref={ref} className="lg-sec pg-light nw-tq" id={TQ} aria-labelledby="nw-tq-t">
       <div className="lg-wrap">
-        <SectionHead id="nw-tq-t" eyebrow="News series · Lagos and London" title="Ten Questions: how a post looks" />
+        <SectionHead id="nw-tq-t" eyebrow="News series · Aké Lagos" title="Ten Questions: how a post looks" />
         <div className="nw-tq-grid">
           <Reveal className="nw-guest">
             <div className="nw-guest-in">

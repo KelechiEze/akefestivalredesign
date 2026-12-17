@@ -17,15 +17,26 @@
 import Image from "next/image";
 import Link from "@/components/shared/site-link";
 import { ViewTransition } from "react";
-import { fmtDate, pressStories, pressVideo, socialAccounts, storyHref, vtImg, vtTitle, type PressStory } from "@/lib/site";
+import { fmtDate, pressVideo, routes, socialAccounts, storiesFor, storyCity, storyHref, vtImg, vtTitle, type NewsCity, type PressStory } from "@/lib/site";
 import { SocialIcon } from "@/components/ui/icons";
 import { Arrow, Reveal } from "@/components/shared/page-kit";
 
 const by = (s: PressStory) => s.outlets[0].author ?? s.outlets[0].name;
 const NEWSLETTER = "#news-newsletter";
 
-export function PressFront() {
+const INTRO: Record<"all" | NewsCity, string> = {
+  all: "Every Aké story, Lagos and London: the festival in the press, interviews and reports.",
+  Lagos: "Aké Lagos in the press: stories, interviews and reports from the 14th edition and beyond.",
+  London: "News from Aké London, our first day in the UK on Saturday 3 July 2027. More stories as the line-up is announced.",
+};
+
+/** `city`: one festival's news (Aké Lagos, Aké London); none for every story. */
+export function PressFront({ city }: { city?: NewsCity }) {
+  const pressStories = storiesFor(city);
   const [lead, second, ...rest] = pressStories;
+  // on the all-news page each story says which festival it is from
+  const tag = (s: PressStory) => (city ? s.topic : `${storyCity(s)} · ${s.topic}`);
+  const showTv = city !== "London";
   const outlets = [...new Set(pressStories.flatMap((s) => s.outlets.map((o) => o.name)))].map((name) => ({
     name,
     n: pressStories.filter((s) => s.outlets.some((o) => o.name === name)).length,
@@ -38,20 +49,20 @@ export function PressFront() {
         {/* masthead */}
         <div className="np-mast">
           <div>
-            <h1 id="np-title">News</h1>
+            <h1 id="np-title">{city ? <>Aké {city} <em>news</em></> : "News"}</h1>
             <span className="np-rule" aria-hidden="true" />
           </div>
           <div className="np-mast-side">
-            <p>Aké Festival in the press: stories, interviews and reports from the 14th edition and beyond.</p>
+            <p>{INTRO[city ?? "all"]}</p>
             <div className="np-mast-btns">
               <a className="np-btn" href={NEWSLETTER}>
                 Subscribe now <Arrow />
               </a>
-              <a className="np-play" href={`https://www.youtube.com/watch?v=${pressVideo.yt}`} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${pressVideo.outlet}'s report on YouTube`}>
+              {showTv && <a className="np-play" href={`https://www.youtube.com/watch?v=${pressVideo.yt}`} target="_blank" rel="noopener noreferrer" aria-label={`Watch ${pressVideo.outlet}'s report on YouTube`}>
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
                   <path d="M8 5.5v13l11-6.5Z" fill="currentColor" />
                 </svg>
-              </a>
+              </a>}
             </div>
           </div>
         </div>
@@ -59,7 +70,7 @@ export function PressFront() {
         {/* feature row */}
         <div className="np-feature">
           <Reveal className="np-f-text">
-            <span className="np-tag">{lead.topic}</span>
+            <span className="np-tag">{tag(lead)}</span>
             <ViewTransition name={vtTitle(lead)} share="np-morph" default="none">
               <Link className="np-f-h" href={storyHref(lead)}>
                 {lead.headline}
@@ -90,26 +101,35 @@ export function PressFront() {
             </Link>
           </Reveal>
           <Reveal className="np-f-side" delay={0.14}>
-            <Link className="np-f-card" href={storyHref(second)}>
-              <ViewTransition name={vtImg(second)} share="np-morph" default="none">
-                <span className="np-img">
-                  <Image src={second.image} alt={second.imageAlt} fill sizes="(max-width: 900px) 92vw, 22vw" />
-                </span>
-              </ViewTransition>
-              <ViewTransition name={vtTitle(second)} share="np-morph" default="none">
-                <b>{second.headline}</b>
-              </ViewTransition>
-              <span className="np-f-card-dek">{second.dek}</span>
-              <small>{fmtDate(second.date)}</small>
-            </Link>
+            {second ? (
+              <Link className="np-f-card" href={storyHref(second)}>
+                <ViewTransition name={vtImg(second)} share="np-morph" default="none">
+                  <span className="np-img">
+                    <Image src={second.image} alt={second.imageAlt} fill sizes="(max-width: 900px) 92vw, 22vw" />
+                  </span>
+                </ViewTransition>
+                <ViewTransition name={vtTitle(second)} share="np-morph" default="none">
+                  <b>{second.headline}</b>
+                </ViewTransition>
+                <span className="np-f-card-dek">{second.dek}</span>
+                <small>{fmtDate(second.date)}</small>
+              </Link>
+            ) : (
+              <Link className="np-f-card np-soon" href={city === "London" ? routes.london : routes.news}>
+                <span className="np-soon-k">Coming up</span>
+                <b>More Aké {city ?? ""} stories as the line-up is announced</b>
+                <span className="np-f-card-dek">Sign up to the newsletter and follow @akefestival to hear first.</span>
+                <small>{city === "London" ? "Aké London · 3 July 2027" : "Aké News"}</small>
+              </Link>
+            )}
           </Reveal>
         </div>
 
         {/* latest */}
-        <p className="np-div">
+        {rest.length > 0 && <p className="np-div">
           <b># Latest coverage</b>
           <span aria-hidden="true" />
-        </p>
+        </p>}
 
         <div className="np-body">
           <ul className="np-list">
@@ -122,7 +142,7 @@ export function PressFront() {
                     </span>
                   </ViewTransition>
                   <span className="np-card-text">
-                    <span className="np-tag">{s.topic}</span>
+                    <span className="np-tag">{tag(s)}</span>
                     <ViewTransition name={vtTitle(s)} share="np-morph" default="none">
                       <b className="np-card-h">{s.headline}</b>
                     </ViewTransition>
@@ -204,7 +224,7 @@ export function PressFront() {
               </ul>
             </div>
 
-            <a className="np-tv" href={`https://www.youtube.com/watch?v=${pressVideo.yt}`} target="_blank" rel="noopener noreferrer">
+            {showTv && <a className="np-tv" href={`https://www.youtube.com/watch?v=${pressVideo.yt}`} target="_blank" rel="noopener noreferrer">
               <span className="np-img np-tv-img">
                 <Image src={`https://i.ytimg.com/vi/${pressVideo.yt}/hqdefault.jpg`} alt="" fill sizes="320px" />
                 <span className="np-tv-play" aria-hidden="true">
@@ -215,7 +235,7 @@ export function PressFront() {
               </span>
               <small>{pressVideo.outlet} · on TV</small>
               <b>{pressVideo.title}</b>
-            </a>
+            </a>}
           </aside>
         </div>
       </div>

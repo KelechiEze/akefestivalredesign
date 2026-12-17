@@ -7,10 +7,10 @@ import type { NextConfig } from "next";
 const legacy: [string, string][] = [
   ["/theme", "/lagos/theme"],
   ["/festival/register", "/lagos/apply"],
-  ["/festival/festival-venue", "/lagos/programme#venue"],
+  ["/festival/festival-venue", "/lagos/venue"],
   ["/festival/guests", "/lagos/guests"],
   ["/festival/programme", "/lagos/programme"],
-  ["/festival/attending-ake/where-to-stay", "/lagos/programme#venue"],
+  ["/festival/attending-ake/where-to-stay", "/lagos/venue"],
   ["/festival/apply/volunteering", "/lagos/apply/volunteering"],
   ["/festival/apply/vendors", "/lagos/apply/vendors"],
   ["/festival/apply/:path*", "/lagos/apply"],

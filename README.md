@@ -113,6 +113,12 @@ To change wording, edit `src/lib/site/`; components only arrange it.
 - **Sample content** (book shelf, news stories, video interviews, Ten Questions) and
   `£[price]` follow the wireframe until real content and prices are confirmed.
 
+## Backend (planned)
+
+The backend, database, payments and staff admin are built in phases, following
+[docs/backend/README.md](docs/backend/README.md) strictly: Firebase (Firestore),
+Paystack, Brevo, hosted on Vercel. Read it before starting any backend work.
+
 ## Performance rules
 
 - No smooth-scroll libraries; scrolling is native.

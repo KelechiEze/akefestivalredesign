@@ -94,15 +94,18 @@ export function Reveal({
   delay = 0,
   className,
   as = "div",
+  id,
 }: {
   children: React.ReactNode;
   delay?: number;
   className?: string;
-  as?: "div" | "li" | "p";
+  as?: "div" | "li" | "p" | "h2" | "ul";
+  id?: string;
 }) {
-  const M = as === "li" ? motion.li : as === "p" ? motion.p : motion.div;
+  const M = { div: motion.div, li: motion.li, p: motion.p, h2: motion.h2, ul: motion.ul }[as];
   return (
     <M
+      id={id}
       className={className}
       initial={{ opacity: 0, y: 34 }}
       whileInView={{ opacity: 1, y: 0 }}

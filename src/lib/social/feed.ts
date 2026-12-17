@@ -2,7 +2,9 @@
   The News page's social feed: Aké's latest posts from its own accounts,
   newest first, refreshed about once an hour (cacheLife "hours").
 
-  Sources (YouTube videos are not part of it: Media has them)
+  Sources
+    YouTube    the channel's public RSS feed: no key needed, so the wall
+               always has Aké's latest videos.
     Instagram  a Behold JSON feed (behold.so), set BEHOLD_FEED_URL.
     TikTok,    a Juicer feed (juicer.io) that pulls Aké's TikTok, Instagram,
     Facebook,  Facebook and X accounts together, set JUICER_FEED_ID.
@@ -28,6 +30,24 @@ export type SocialPost = {
 };
 
 const LIMIT = 12;
+/** Aké's YouTube channel (youtube.com/@AkefestivalOrg) */
+const YT_CHANNEL = "UCq4cNqRlINb68Rgv5PaNu4g";
+/** at most this many videos, so posts from the other accounts get room */
+const YT_MAX = 6;
+
+async function youtube(): Promise<SocialPost[]> {
+  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${YT_CHANNEL}`);
+  if (!res.ok) return [];
+  const xml = await res.text();
+  const decode = (t: string) => t.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].slice(0, YT_MAX).flatMap(([, e]) => {
+    const id = e.match(/<yt:videoId>([^<]+)</)?.[1];
+    const title = e.match(/<title>([^<]*)</)?.[1] ?? "";
+    const date = e.match(/<published>([^<]+)</)?.[1];
+    if (!id || !date) return [];
+    return [{ id: `yt-${id}`, platform: "youtube" as const, url: `https://www.youtube.com/watch?v=${id}`, text: decode(title), image: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, shape: "wide" as const, date }];
+  });
+}
 
 type BeholdPost = { id: string; permalink: string; caption?: string; mediaType?: string; mediaUrl?: string; thumbnailUrl?: string; timestamp: string; sizes?: { medium?: { mediaUrl?: string } } };
 async function instagram(): Promise<SocialPost[]> {
@@ -79,7 +99,7 @@ async function juicer(): Promise<SocialPost[]> {
 export async function getSocialPosts(): Promise<SocialPost[]> {
   "use cache";
   cacheLife("hours");
-  const all = await Promise.all([instagram(), juicer()].map((p) => p.catch(() => [] as SocialPost[])));
+  const all = await Promise.all([instagram(), juicer(), youtube()].map((p) => p.catch(() => [] as SocialPost[])));
   // when Juicer and Behold both bring Instagram, keep Behold's
   const seen = new Set<string>();
   return all

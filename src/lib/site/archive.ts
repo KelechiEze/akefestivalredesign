@@ -401,3 +401,12 @@ export const archive: ArchiveYear[] = [
   },
 ];
 export const archiveYear = (year: string) => archive.find((a) => a.year === year);
+
+/**
+  Media › Gallery › a year › an event: the event's own photos, by its
+  recording id (e.g. "TNK0x_i-VM8": ["/images/gallery/2026/death-of-the-author-1.jpg", …]).
+  Empty until Aké sends the photos: until then the event opens on
+  numbered placeholder frames (EVENT_PLACEHOLDERS of them).
+*/
+export const eventPhotos: Record<string, string[]> = {};
+export const EVENT_PLACEHOLDERS = 8;

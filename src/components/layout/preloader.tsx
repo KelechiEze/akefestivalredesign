@@ -8,7 +8,7 @@
   other, so the word is alive while the page loads. Then the lettering draws back and fades, and the white page,
   cut into the hero's eight slats, folds away to the right in a wave: each
   slat turns on its right edge a beat after the one before. As it folds, the
-  landing page's slats arrive from the front (louver-hero.tsx, on `ready`).
+  landing page's two halves slide in (split-hero.tsx, on `ready`).
 
   When it plays: on a visitor's first page of the session, whatever page that
   is, and every time they come to the landing page: by a link from another

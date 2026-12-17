@@ -1,5 +1,9 @@
 /*
-  The Aké shop: festival merch and the Aké Review.
+  The Aké shop: festival books first, then the merch, then Aké Review.
+  There are two shops, Shop Aké Lagos (prices in naira) and Shop Aké London
+  (prices in pounds), with the same range (see currency.ts for which one a
+  visitor sees). Book prices and every pound price are placeholders for Aké
+  to confirm: pounds are worked out from the naira price until then.
 
   The only Aké merch on sale today is the black "Ake Shirt" at Ouida Books,
   Lagos (₦10,000, with a small chest logo): the Classic Tee below is that
@@ -9,17 +13,19 @@
   Aké Review issues come from the shelf in content.ts, at Ouida's prices.
 */
 import type { StaticImageData } from "next/image";
-import { reviewShelf } from "@/lib/site";
+import { festivalBooks, reviewShelf } from "@/lib/site";
+import type { Store } from "./currency";
 
-export type Kind = "tshirts" | "mugs" | "bottles" | "keyholders" | "review";
+export type Kind = "books" | "tshirts" | "mugs" | "bottles" | "keyholders" | "review";
 export const kinds: { key: Kind; label: string; one: string }[] = [
+  { key: "books", label: "Books", one: "Book" },
   { key: "tshirts", label: "T-shirts", one: "T-shirt" },
   { key: "mugs", label: "Mugs", one: "Mug" },
   { key: "bottles", label: "Water bottles", one: "Water bottle" },
   { key: "keyholders", label: "Key holders", one: "Key holder" },
   { key: "review", label: "Aké Review", one: "Aké Review" },
 ];
-export const merchKinds = kinds.filter((k) => k.key !== "review");
+export const merchKinds = kinds.filter((k) => k.key !== "review" && k.key !== "books");
 
 /** a colour of a product, and whether the Aké mark on it is printed light */
 export type Colour = { name: string; hex: string; light?: boolean };
@@ -30,12 +36,14 @@ export type Product = {
   id: string;
   kind: Kind;
   name: string;
-  /** price in naira */
+  /** price in naira (Shop Aké Lagos) */
   price: number;
+  /** price in pounds (Shop Aké London); worked out from the naira price when not set */
+  gbp?: number;
   colours: Colour[];
   sizes?: string[];
   print?: Print;
-  /** for the Aké Review: the cover (a path, or an imported image) */
+  /** for Aké Review: the cover (a path, or an imported image) */
   cover?: string | StaticImageData;
   /** real product photos, by colour name */
   photos?: Record<string, string[]>;
@@ -49,7 +57,28 @@ const black: Colour = { name: "Black", hex: "#17171a", light: true };
 const white: Colour = { name: "White", hex: "#f7f6f2" };
 const red: Colour = { name: "Aké red", hex: "#ad1f1f", light: true };
 
+/** a placeholder price for each festival book, until Aké sets them */
+const BOOK_PRICE = 15000;
+const seen = new Set<string>();
+
 export const products: Product[] = [
+  /* ---------- Books: the festival books (the covers on the home page) ---------- */
+  ...festivalBooks
+    .filter((b) => !seen.has(b.id) && seen.add(b.id))
+    .map(
+      (b): Product => ({
+        id: `book-${b.id}`,
+        kind: "books",
+        name: b.title,
+        price: BOOK_PRICE,
+        colours: [],
+        cover: b.cover,
+        blurb: `${b.author}. ${b.about}`,
+        details: [`By ${b.author}`, `Discussed at Aké ${b.year}: ${b.session}`, ...(b.host ? [`Hosted by ${b.host}`] : [])],
+        badge: b.year === festivalBooks[0].year ? `Aké ${b.year}` : undefined,
+      }),
+    ),
+
   /* ---------- T-shirts ---------- */
   {
     id: "classic-tee",
@@ -177,12 +206,12 @@ export const products: Product[] = [
     details: ["Leather tag, 8 cm", "Debossed wordmark", "Brass ring"],
   },
 
-  /* ---------- the Aké Review ---------- */
+  /* ---------- Aké Review ---------- */
   ...reviewShelf.map(
     (iss): Product => ({
       id: `ake-review-${iss.year}`,
       kind: "review",
-      name: `The Aké Review ${iss.year}`,
+      name: `Aké Review ${iss.year}`,
       price: Number(iss.price.replace(/[^\d]/g, "")),
       colours: [],
       cover: iss.cover,
@@ -195,16 +224,27 @@ export const products: Product[] = [
 
 export const productById = (id: string) => products.find((p) => p.id === id);
 export const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+export const pounds = (n: number) => `£${n.toLocaleString("en-GB", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
+/** a product's price in a shop's currency */
+export const priceIn = (p: Product, store: Store) => (store === "london" ? (p.gbp ?? Math.max(1, Math.round(p.price / 500))) : p.price);
+/** an amount in a shop's currency, formatted */
+export const money = (n: number, store: Store) => (store === "london" ? pounds(n) : naira(n));
 export const kindLabel = (k: Kind) => kinds.find((x) => x.key === k)?.label ?? "";
-/** the Aké Review issue's product id, for "Add to cart" on the Review pages */
+/** Aké Review issue's product id, for "Add to cart" on the Review pages */
 export const reviewId = (year: string) => `ake-review-${year}`;
 
-/** delivery, set at checkout: flat rates for Aké to confirm */
-export const deliveries = [
-  { key: "lagos", label: "Delivery in Lagos", price: 2500, note: "2 to 4 working days" },
-  { key: "nigeria", label: "Delivery elsewhere in Nigeria", price: 4500, note: "3 to 7 working days" },
-  { key: "pickup", label: "Collect at Aké Lagos or Aké London", price: 0, note: "Free · at the festival bookshop" },
-] as const;
-export type DeliveryKey = (typeof deliveries)[number]["key"];
-/** spend this much and delivery in Nigeria is free */
-export const FREE_FROM = 30000;
+/** delivery, set at checkout: flat rates for Aké to confirm, per shop */
+export type Delivery = { key: string; label: string; price: number; note: string };
+export const deliveriesFor: Record<Store, Delivery[]> = {
+  lagos: [
+    { key: "lagos", label: "Delivery in Lagos", price: 2500, note: "2 to 4 working days" },
+    { key: "nigeria", label: "Delivery elsewhere in Nigeria", price: 4500, note: "3 to 7 working days" },
+    { key: "pickup", label: "Collect at Aké Lagos", price: 0, note: "Free · at the festival bookshop" },
+  ],
+  london: [
+    { key: "uk", label: "Delivery in the UK", price: 5, note: "3 to 5 working days" },
+    { key: "pickup", label: "Collect at Aké London", price: 0, note: "Free · 3 July 2027, Gateway House" },
+  ],
+};
+/** spend this much and delivery is free (in the shop's currency) */
+export const freeFrom: Record<Store, number> = { lagos: 30000, london: 60 };

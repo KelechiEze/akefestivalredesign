@@ -1,4 +1,4 @@
-/* The header menu, London sub-menu, footer columns and site map. */
+/* The header menu, London sub-menu and footer columns. */
 import { at, isLondon, londonHref, routes, sec, sharedPath } from "./routes";
 
 /* ------------------------------------------------------------------ */
@@ -13,14 +13,6 @@ export type MenuItem =
 
 const L = routes.lagos;
 
-/** Merch sub-menu, shared by the Lagos and London headers. */
-const merchLinks: MenuLink[] = [
-  { label: "T-shirts", href: `${routes.merch}?cat=tshirts#products` },
-  { label: "Key holders", href: `${routes.merch}?cat=keyholders#products` },
-  { label: "Mugs", href: `${routes.merch}?cat=mugs#products` },
-  { label: "Water bottles", href: `${routes.merch}?cat=bottles#products` },
-];
-
 export const menu: MenuItem[] = [
   {
     kind: "mega",
@@ -31,23 +23,30 @@ export const menu: MenuItem[] = [
       { label: "Aké Lagos", href: routes.lagos, heading: true },
       { label: "Theme", href: routes.lagosTheme },
       { label: "Programme", href: routes.lagosProgramme },
+      { label: "Venue", href: routes.lagosVenue },
       { label: "Guests", href: routes.lagosGuests },
       { label: "What's On", href: routes.lagosWhatsOn },
       { label: "Apply", href: routes.lagosApply },
       { label: "Volunteering", href: routes.lagosVolunteer, sub: true },
       { label: "Vendors", href: routes.lagosVendors, sub: true },
-      { label: "Publications", href: `${routes.shop}?cat=review` },
-      { label: "Merch", href: routes.merch },
+      { label: "Partners", href: routes.lagosPartners },
+      { label: "Media", href: routes.media },
+      { label: "News", href: routes.lagosNews },
+      { label: "Merch", href: `${routes.merch}?store=lagos` },
       { label: "Past festivals", href: at(L, sec.lagos.past) },
     ],
     london: [
       { label: "Aké London", href: routes.london, heading: true },
-      { label: "Venue", href: routes.londonVenue },
+      { label: "Programme", href: routes.londonProgramme },
+      { label: "Guests", href: routes.londonGuests },
       { label: "What's On", href: at(routes.london, sec.london.day) },
-      { label: "Guests", href: routes.london },
+      { label: "Apply", href: routes.londonApply },
+      { label: "Volunteering", href: routes.londonVolunteer, sub: true },
+      { label: "Vendors", href: routes.londonVendors, sub: true },
+      { label: "Partners", href: routes.londonPartners },
       { label: "Media", href: londonHref(routes.media) },
       { label: "Press Pass", href: londonHref(at(routes.media, sec.media.press)), sub: true },
-      { label: "News", href: londonHref(routes.news), sub: true },
+      { label: "News", href: londonHref(routes.news) },
       { label: "Merch", href: londonHref(routes.merch) },
     ],
   },
@@ -63,8 +62,8 @@ export const menu: MenuItem[] = [
       { label: "Press", href: at(routes.media, sec.media.press) },
     ],
   },
+  /* every story, Lagos and London (each festival's own news is under Festivals) */
   { kind: "link", key: "news", label: "News", href: routes.news },
-  { kind: "drop", key: "merch", label: "Merch", href: routes.merch, links: merchLinks },
   { kind: "link", key: "shop", label: "Shop", href: routes.shop },
   {
     kind: "drop",
@@ -73,6 +72,7 @@ export const menu: MenuItem[] = [
     href: routes.about,
     links: [
       { label: "Book Buzz Foundation", href: at(routes.about, sec.about.bbf) },
+      { label: "Team", href: at(routes.about, sec.about.team), sub: true },
       { label: "Partners", href: at(routes.about, sec.about.partners) },
       { label: "Contact", href: at(routes.about, sec.about.contact) },
     ],
@@ -82,8 +82,7 @@ export const menu: MenuItem[] = [
 /** Which top-level menu item is active for a path (Lagos and London light "Festivals"). */
 export function activeMenuKey(path: string) {
   if (path === routes.lagos || path.startsWith(`${routes.lagos}/`) || isLondon(path) || path === routes.publications) return "festivals";
-  if (path === routes.merch) return "merch";
-  if (path === routes.shop || path.startsWith(`${routes.shop}/`) || path === routes.cart || path === routes.checkout) return "shop";
+  if (path === routes.shop || path === routes.merch || path.startsWith(`${routes.shop}/`) || path === routes.cart || path === routes.checkout) return "shop";
   if (path.startsWith(routes.review)) return "review";
   if (path.startsWith(routes.media)) return "media";
   if (path.startsWith(routes.news)) return "news";
@@ -96,11 +95,13 @@ export function activeMenuKey(path: string) {
   same Festivals mega-menu, where London pages show the London column on the
   left and Lagos on the right. Programme and Eat the Book sit under About the
   day; tickets are the ticket button. Links to shared pages (Media, News,
-  Merch, About) go to their /london copies, so you stay in London.
+  Shop, About) go to their /london copies, so you stay in London. Venue is
+  a Lagos item only.
 */
 export const londonMenu: MenuItem[] = ([
-  menu[0],
-  { kind: "link", key: "ldn-venue", label: "Venue", href: routes.londonVenue },
+  // Festivals keeps London visitors in London: its link is the London landing page
+  // (the drop-down still lists both festivals, London first)
+  { ...menu[0], href: routes.london },
   {
     kind: "drop",
     key: "ldn-day",
@@ -108,7 +109,7 @@ export const londonMenu: MenuItem[] = ([
     href: routes.london,
     links: [
       { label: "About the day", href: routes.london },
-      { label: "Programme", href: at(routes.london, sec.london.day) },
+      { label: "Programme", href: routes.londonProgramme },
       { label: "Eat the Book", href: routes.londonEat },
     ],
   },
@@ -133,7 +134,7 @@ export const londonMenu: MenuItem[] = ([
       { label: "Social media", href: `${routes.news}#social` },
     ],
   },
-  { kind: "drop", key: "ldn-merch", label: "Merch", href: routes.merch, links: merchLinks },
+  { kind: "link", key: "ldn-shop", label: "Shop", href: routes.shop },
   {
     kind: "drop",
     key: "ldn-about",
@@ -141,6 +142,7 @@ export const londonMenu: MenuItem[] = ([
     href: routes.about,
     links: [
       { label: "About Aké Festival", href: routes.about },
+      { label: "Team", href: at(routes.about, sec.about.team), sub: true },
       { label: "Partners", href: routes.londonPartners },
       { label: "Contact us", href: at(routes.about, sec.about.contact) },
     ],
@@ -158,10 +160,9 @@ export function activeLondonKey(path: string) {
     if (shared.startsWith(routes.media)) return "ldn-media";
     if (shared.startsWith(routes.news)) return "ldn-news";
     if (shared.startsWith(routes.about)) return "ldn-about";
-    return "ldn-merch"; // merch, shop, cart
+    return "ldn-shop"; // merch, shop, cart
   }
-  if (path === routes.londonVenue) return "ldn-venue";
-  if (path === routes.london || path === routes.londonTickets || path === routes.londonEat) return "ldn-day";
+  if (path === routes.london || path === routes.londonTickets || path === routes.londonEat || path === routes.londonProgramme) return "ldn-day";
   if (path === routes.londonPartners) return "ldn-about";
   return "";
 }
@@ -170,7 +171,8 @@ export const londonSubnav = [
   { label: "About the day", href: routes.london },
   { label: "Tickets", href: routes.londonTickets },
   { label: "Eat the Book", href: routes.londonEat },
-  { label: "Venue & Travel", href: routes.londonVenue },
+  { label: "Programme", href: routes.londonProgramme },
+  { label: "Guests", href: routes.londonGuests },
   { label: "Partners", href: routes.londonPartners },
 ];
 
@@ -214,32 +216,6 @@ export const footerColumns: { title: string; links: MenuLink[] }[] = [
       { label: "Contact", href: at(routes.about, sec.about.contact) },
       { label: "Partners", href: at(routes.about, sec.about.partners) },
       { label: "Press", href: at(routes.media, sec.media.press) },
-      { label: "Privacy policy", href: at(routes.about, sec.about.privacy) },
-      { label: "Site map", href: at(routes.about, sec.about.siteMap) },
-    ],
-  },
-];
-
-/** About › Site map (linked versions of the wireframe's lists). */
-export const siteMap: { title: string; links: MenuLink[] }[] = [
-  {
-    title: "Aké Lagos",
-    links: [
-      { label: "Home", href: routes.home },
-      { label: "Festival", href: routes.lagos },
-      { label: "What's On", href: routes.lagosWhatsOn },
-      { label: "Register", href: routes.lagosApply },
-      { label: "Past festivals", href: at(L, sec.lagos.past) },
-    ],
-  },
-  { title: "Aké London", links: londonSubnav },
-  {
-    title: "More",
-    links: [
-      { label: "Aké Review", href: routes.review },
-      { label: "Media", href: routes.media },
-      { label: "News", href: routes.news },
-      { label: "About Us", href: routes.about },
       { label: "Privacy policy", href: at(routes.about, sec.about.privacy) },
     ],
   },

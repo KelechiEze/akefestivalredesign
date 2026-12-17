@@ -10,18 +10,23 @@ import Link from "@/components/shared/site-link";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { cart } from "@/lib/shop/cart";
-import { deliveries, FREE_FROM, naira, type DeliveryKey } from "@/lib/shop/catalog";
+import { deliveriesFor, freeFrom, money } from "@/lib/shop/catalog";
 import { routes } from "@/lib/site";
 import { Arr, BagIcon, CartLines, FreeBar, useCartTotals } from "./shop-ui";
 
 export function CartPage() {
-  const { rows, count, subtotal } = useCartTotals();
-  const [del, setDel] = useState<DeliveryKey>("lagos");
+  const { rows, count, subtotal, store } = useCartTotals();
+  const deliveries = deliveriesFor[store];
+  const [picked, setDel] = useState<string>(deliveries[0].key);
   const [note, setNote] = useState(false);
-  const d = deliveries.find((x) => x.key === del)!;
-  const free = del !== "pickup" && subtotal >= FREE_FROM;
+  // the shop may change under the page: fall back to its first delivery option
+  const d = deliveries.find((x) => x.key === picked) ?? deliveries[0];
+  const del = d.key;
+  const free = del !== "pickup" && subtotal >= freeFrom[store];
   const ship = free ? 0 : d.price;
   const total = subtotal + ship;
+  const naira = (n: number) => money(n, store);
+  const london = store === "london";
 
   return (
     <div className="sh-page">
@@ -46,13 +51,13 @@ export function CartPage() {
               <BagIcon size={34} />
             </span>
             <h2>Your cart is empty</h2>
-            <p>Festival tees, mugs, bottles, key holders and every issue of the Aké Review are waiting in the shop.</p>
+            <p>Festival books, tees, mugs, bottles, key holders and every issue of Aké Review are waiting in the shop.</p>
             <div className="sh-empty-btns">
-              <Link className="sh-btn" href={routes.merch}>
-                Shop the merch <Arr />
+              <Link className="sh-btn" href={routes.shop}>
+                Go to the shop <Arr />
               </Link>
               <Link className="sh-btn ghost" href={`${routes.shop}?cat=review`}>
-                The Aké Review
+                Aké Review
               </Link>
             </div>
           </div>
@@ -90,7 +95,7 @@ export function CartPage() {
                 </label>
                 <label>
                   <span>Phone (for the courier)</span>
-                  <input name="phone" type="tel" autoComplete="tel" required placeholder="+234…" />
+                  <input name="phone" type="tel" autoComplete="tel" required placeholder={london ? "+44…" : "+234…"} />
                 </label>
               </fieldset>
 
@@ -112,7 +117,7 @@ export function CartPage() {
                   {del !== "pickup" && (
                     <motion.label className="sh-addr" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
                       <span>Delivery address</span>
-                      <textarea name="address" autoComplete="street-address" required placeholder="Street, area, city, state" />
+                      <textarea name="address" autoComplete="street-address" required placeholder={london ? "Street, town, postcode" : "Street, area, city, state"} />
                     </motion.label>
                   )}
                 </AnimatePresence>
@@ -136,11 +141,11 @@ export function CartPage() {
               <button className="sh-btn pay" type="submit">
                 Pay {naira(total)} <Arr />
               </button>
-              <p className="sh-fine">Paid securely in naira. Orders are packed by the Aké team in Lagos.</p>
+              <p className="sh-fine">{london ? "Paid securely in pounds. Orders are packed by the Aké London team." : "Paid securely in naira. Orders are packed by the Aké team in Lagos."}</p>
               <AnimatePresence>
                 {note && (
                   <motion.p className="sh-note" role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                    Online payment is not switched on yet. Once the payment provider (Paystack) is connected, this button takes you to pay. Your cart is saved.
+                    Online payment is not switched on yet. Once the payment provider ({london ? "Stripe" : "Paystack"}) is connected, this button takes you to pay. Your cart is saved.
                   </motion.p>
                 )}
               </AnimatePresence>

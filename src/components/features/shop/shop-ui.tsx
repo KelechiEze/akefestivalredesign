@@ -23,13 +23,20 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { cart, MAX_QTY, useCart, type Line } from "@/lib/shop/cart";
-import { FREE_FROM, kinds, naira, productById, products, type Colour, type Kind, type Product } from "@/lib/shop/catalog";
+import { freeFrom, kinds, money, priceIn, productById, products, type Colour, type Kind, type Product } from "@/lib/shop/catalog";
+import { storeState, stores, useStore, type Store } from "@/lib/shop/currency";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 import { routes } from "@/lib/site";
 import { ProductArt, type View } from "./product-art";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const noop = () => () => {};
+/** what a product costs in the visitor's shop, formatted */
+export function usePrice() {
+  const store = useStore();
+  return { store, price: (p: Product, qty = 1) => money(priceIn(p, store) * qty, store), fmt: (n: number) => money(n, store) };
+}
+
 export const productHref = (p: Product) => (p.kind === "review" ? `${routes.review}/${p.id.replace("ake-review-", "")}` : `${routes.shop}/${p.id}`);
 
 /* ---------- a product's picture ---------- */
@@ -73,13 +80,14 @@ export function Qty({ value, onChange, label, small }: { value: number; onChange
 
 /* ---------- one product in the grid ---------- */
 export function ProductCard({ p }: { p: Product }) {
+  const { price } = usePrice();
   const [ci, setCi] = useState(0);
   const c = p.colours[ci];
   const href = productHref(p);
   const needsSize = !!p.sizes?.length;
   return (
     <article className="sh-card">
-      <Link href={href} className="sh-card-pic" aria-label={`${p.name}${c ? `, ${c.name}` : ""}, ${naira(p.price)}`}>
+      <Link href={href} className="sh-card-pic" aria-label={`${p.name}${c ? `, ${c.name}` : ""}, ${price(p)}`}>
         <span className="sh-card-art">
           <ProductVisual p={p} colour={c} sizes="(max-width: 600px) 45vw, (max-width: 1100px) 30vw, 22vw" />
         </span>
@@ -95,7 +103,7 @@ export function ProductCard({ p }: { p: Product }) {
           <Link href={href}>
             {p.name} {c && <span>({c.name})</span>}
           </Link>
-          <b>{naira(p.price)}</b>
+          <b>{price(p)}</b>
         </div>
         {p.colours.length > 1 && (
           <div className="sh-dots" role="group" aria-label={`${p.name} colours`}>
@@ -130,16 +138,17 @@ export function ProductCard({ p }: { p: Product }) {
 /* ---------- filter tabs and grid ---------- */
 type Sort = "featured" | "low" | "high";
 export function ShopGrid({ only, initial = "all" }: { only?: Kind[]; initial?: Kind | "all" }) {
+  const store = useStore();
   const list = useMemo(() => products.filter((p) => !only || only.includes(p.kind)), [only]);
   const tabs = kinds.filter((k) => list.some((p) => p.kind === k.key));
   const [cat, setCat] = useState<Kind | "all">(tabs.some((t) => t.key === initial) ? initial : "all");
   const [sort, setSort] = useState<Sort>("featured");
   const shown = useMemo(() => {
     const l = list.filter((p) => cat === "all" || p.kind === cat);
-    if (sort === "low") return [...l].sort((a, b) => a.price - b.price);
-    if (sort === "high") return [...l].sort((a, b) => b.price - a.price);
+    if (sort === "low") return [...l].sort((a, b) => priceIn(a, store) - priceIn(b, store));
+    if (sort === "high") return [...l].sort((a, b) => priceIn(b, store) - priceIn(a, store));
     return l;
-  }, [list, cat, sort]);
+  }, [list, cat, sort, store]);
 
   const pick = (k: Kind | "all") => {
     setCat(k);
@@ -192,18 +201,53 @@ export function ShopGrid({ only, initial = "all" }: { only?: Kind[]; initial?: K
   );
 }
 
+/* ---------- Shop Aké Lagos / Shop Aké London ---------- */
+/**
+ * The two shops side by side; the chosen one sets the currency of every
+ * price on the site. `force` opens a shop from the address (?store= or the
+ * /london/shop copy) instead of from the visitor's location.
+ */
+export function StoreSwitch({ force }: { force?: Store }) {
+  const store = useStore();
+  useEffect(() => {
+    if (force && storeState.get() !== force) storeState.set(force);
+  }, [force]);
+  return (
+    <div className="sh-stores" role="tablist" aria-label="Choose a shop">
+      {stores.map((s) => {
+        const on = store === s.key;
+        return (
+          <button key={s.key} type="button" role="tab" aria-selected={on} className={`sh-store ${s.key}${on ? " on" : ""}`} onClick={() => storeState.set(s.key)}>
+            {on && <motion.span layoutId="sh-store" className="sh-store-bg" transition={{ type: "spring", stiffness: 380, damping: 34 }} />}
+            <span className="sh-store-sign" aria-hidden="true">
+              {s.sign}
+            </span>
+            <span className="sh-store-t">
+              <b>{s.label}</b>
+              <small>{s.note}</small>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /* ---------- cart maths ---------- */
 export function useCartTotals() {
   const { lines } = useCart();
+  const store = useStore();
   const rows = lines.map((l) => ({ l, p: productById(l.id) })).filter((r): r is { l: Line; p: Product } => !!r.p);
   const count = rows.reduce((n, r) => n + r.l.qty, 0);
-  const subtotal = rows.reduce((n, r) => n + r.l.qty * r.p.price, 0);
-  return { rows, count, subtotal };
+  // in the visitor's shop's currency
+  const subtotal = rows.reduce((n, r) => n + r.l.qty * priceIn(r.p, store), 0);
+  return { rows, count, subtotal, store };
 }
 
 /* ---------- the cart's lines ---------- */
 export function CartLines({ compact }: { compact?: boolean }) {
   const { rows } = useCartTotals();
+  const { price } = usePrice();
   return (
     <ul className={`sh-lines${compact ? " compact" : ""}`}>
       <AnimatePresence initial={false}>
@@ -226,7 +270,7 @@ export function CartLines({ compact }: { compact?: boolean }) {
                   </button>
                 </div>
               </div>
-              <b className="sh-line-price">{naira(p.price * l.qty)}</b>
+              <b className="sh-line-price">{price(p, l.qty)}</b>
             </motion.li>
           );
         })}
@@ -237,12 +281,15 @@ export function CartLines({ compact }: { compact?: boolean }) {
 
 /** how far the cart is from free delivery */
 export function FreeBar({ subtotal }: { subtotal: number }) {
-  const left = Math.max(0, FREE_FROM - subtotal);
+  const store = useStore();
+  const from = freeFrom[store];
+  const where = store === "london" ? "in the UK" : "in Nigeria";
+  const left = Math.max(0, from - subtotal);
   return (
     <div className="sh-free">
-      <p>{left ? <>Add {naira(left)} more for free delivery in Nigeria</> : <>Your order has free delivery in Nigeria</>}</p>
+      <p>{left ? <>Add {money(left, store)} more for free delivery {where}</> : <>Your order has free delivery {where}</>}</p>
       <span>
-        <i style={{ transform: `scaleX(${Math.min(1, subtotal / FREE_FROM)})` }} />
+        <i style={{ transform: `scaleX(${Math.min(1, subtotal / from)})` }} />
       </span>
     </div>
   );
@@ -274,7 +321,7 @@ export function CartButton({ active }: { active?: boolean }) {
 /* ---------- the cart drawer ---------- */
 export function CartDrawer() {
   const { open } = useCart();
-  const { rows, count, subtotal } = useCartTotals();
+  const { rows, count, subtotal, store } = useCartTotals();
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const path = usePathname();
   useScrollLock(open, ".sh-drawer-body");
@@ -321,7 +368,7 @@ export function CartDrawer() {
                   <BagIcon size={30} />
                 </span>
                 <h3>Your cart is empty</h3>
-                <p>Festival tees, mugs, bottles, key holders and every issue of the Aké Review.</p>
+                <p>Festival books, tees, mugs, bottles, key holders and every issue of Aké Review.</p>
                 <Link className="sh-btn" href={routes.shop} onClick={() => cart.close()}>
                   Go to the shop <Arr />
                 </Link>
@@ -335,7 +382,7 @@ export function CartDrawer() {
                 <footer className="sh-drawer-foot">
                   <p className="sh-sub">
                     <span>Subtotal</span>
-                    <b>{naira(subtotal)}</b>
+                    <b>{money(subtotal, store)}</b>
                   </p>
                   <p className="sh-fine">Delivery is worked out at checkout.</p>
                   <Link className="sh-btn" href={`${routes.cart}#checkout`} onClick={() => cart.close()}>

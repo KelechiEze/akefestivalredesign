@@ -5,14 +5,14 @@
 
   Files load in this order, and later files may refine earlier ones, so keep
   the numbering when adding a file:
-    00–05    shared hero and building blocks, home additions
+    00–06    shared hero and building blocks, home additions
     10–13    festival-wide pages (Review, Media, News, About)
     20–24    Aké London pages
     30–32    page-wide refinements (one colour per page, tiles, polish)
-    40–51    header menus, London white sections, motion, the shop, logos, headline glow
+    40–53    header menus, London white sections, motion, the shop, logos, headline glow,
+             the home split hero
 */
 @import "./00-shared.css";
-@import "./05-home.css";
 @import "./06-book-covers.css";
 @import "./10-review.css";
 @import "./11-media.css";
@@ -45,3 +45,5 @@
 @import "./47-newsletter.css";
 @import "./48-home-ni.css";
 @import "./49-alignment.css";
+@import "./52-festival-updates.css";
+@import "./53-split-hero.css";

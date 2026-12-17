@@ -4,7 +4,7 @@
   Aké London · Eat the Book: chefs cook dishes described in African novels,
   served at lunch with readings from the books.
 
-  Laid out after the cutent.jpg reference (its hero left out), in Aké
+  Laid out after the docs/reference/cutent.jpg reference (its hero left out), in Aké
   London's blue and white:
 
   Intro    text on the left (title, what it is, date, time and place, the

@@ -6,7 +6,7 @@ import {
   GuestsBlock,
   InvolvedBlock,
   PastBlock,
-  ProgrammeBlock,
+  // ProgrammeBlock, // switched off for now (see below)
   RegisterBlock,
   WhatsOnBlock,
 } from "@/components/features/lagos/sections";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Aké Lagos" };
 
 const S = sec.lagos;
 const DOCK = [
-  { id: S.programme, label: "Programme" },
+  // { id: S.programme, label: "Programme" }, // section switched off for now
   { id: S.guests, label: "Guests" },
   { id: S.whatsOn, label: "What's On" },
   { id: S.register, label: "Register" },
@@ -28,7 +28,8 @@ export default function LagosPage() {
   return (
     <div className="lg">
       <LagosHero />
-      <ProgrammeBlock />
+      {/* The programme section under the hero is switched off for now; the full programme is on /lagos/programme. */}
+      {/* <ProgrammeBlock /> */}
       <GuestsBlock />
       <WhatsOnBlock />
       <RegisterBlock />

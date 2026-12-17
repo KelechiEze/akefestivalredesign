@@ -4,7 +4,7 @@ import { SocialSection } from "@/components/features/news/social";
 
 export const metadata: Metadata = { title: "News" };
 
-/* News — stories, the newsletter, the social wall (loaded on the server, refreshed hourly) and Ten Questions. */
+/* News: every story, Lagos and London, the newsletter and the social wall (loaded on the server, refreshed hourly). */
 export default function Page() {
   return <NewsPage social={<SocialSection />} />;
 }

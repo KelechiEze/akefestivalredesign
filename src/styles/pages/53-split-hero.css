@@ -1,0 +1,1040 @@
+/* =====================================================================
+   Home hero: Aké Lagos | Aké London (split-hero.tsx)
+   After docs/reference/herosecitionlagos.mp4. Lagos in Aké red on the
+   left, London in logo blue on the right. Every move is a transition on
+   translate, scale, opacity or a half's width; the portraits' pointer
+   drift is a transform set by motion. No blur, blend modes or masks.
+   ===================================================================== */
+.dh {
+  --strip: 76px;
+  --t: 1s;
+  --e: cubic-bezier(0.76, 0, 0.24, 1);
+  --eo: cubic-bezier(0.16, 1, 0.3, 1);
+  /* inset of the words inside a half (a half is narrower than the site's page width) */
+  --x: max(24px, 5cqw);
+  --top: calc(var(--navh) + 7cqh);
+  position: relative;
+  display: flex;
+  /* slide up under the floating header */
+  margin-top: calc(-1 * var(--navh));
+  height: 100svh;
+  min-height: 640px;
+  max-height: 1080px;
+  overflow: hidden;
+  background: #170a10;
+  color: #fff;
+  isolation: isolate;
+  container-type: size;
+}
+
+/* ---------- the halves ---------- */
+.dh-side {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  --po: 0.11; /* photo opacity */
+  --so: 0.55; /* shade opacity */
+  transition:
+    width var(--t) var(--e),
+    flex-basis var(--t) var(--e),
+    translate 1.25s var(--eo);
+}
+.dh-lagos {
+  flex: none;
+  width: 50%;
+  --c: #ad1f1f;
+  --c-hi: #d23a32;
+  --c-deep: #5c0b0d;
+  --shade: 46 4 7;
+  --glow: 255 136 92;
+  z-index: 2;
+}
+.dh-london {
+  flex: 1 1 0;
+  --c: #0a229d;
+  --c-hi: #2a4fe0;
+  --c-deep: #040f55;
+  --shade: 3 9 54;
+  --glow: 120 160 255;
+  z-index: 1;
+}
+/* arriving: from the two sides of the screen */
+.dh:not(.is-in) .dh-lagos {
+  translate: -101% 0;
+}
+.dh:not(.is-in) .dh-london {
+  translate: 101% 0;
+}
+
+/* pointing at a half pulls the divider toward the other (mouse only) */
+@media (hover: hover) and (min-width: 861px) {
+  .dh[data-mode="split"]:has(.dh-lagos:hover) .dh-lagos {
+    width: 58%;
+  }
+  .dh[data-mode="split"]:has(.dh-london:hover) .dh-lagos {
+    width: 42%;
+  }
+  .dh[data-mode="split"]:has(.dh-lagos:hover) .dh-seal {
+    left: 58%;
+  }
+  .dh[data-mode="split"]:has(.dh-london:hover) .dh-seal {
+    left: 42%;
+  }
+  .dh[data-mode="split"]:has(.dh-lagos:hover) .dh-lagos .dh-cut {
+    translate: 5cqw 0;
+    scale: 1.04;
+  }
+  .dh[data-mode="split"]:has(.dh-london:hover) .dh-london .dh-cut {
+    scale: 1.04;
+  }
+  /* an open half gives a little room when you point at the strip */
+  .dh[data-mode="lagos"]:has(.dh-london:hover) .dh-lagos {
+    width: calc(100% - var(--strip) - 24px);
+  }
+  .dh[data-mode="london"]:has(.dh-lagos:hover) .dh-lagos {
+    width: calc(var(--strip) + 24px);
+  }
+}
+
+/* one half open, the other folded into a strip */
+.dh[data-mode="lagos"] .dh-lagos {
+  width: calc(100% - var(--strip));
+}
+.dh[data-mode="london"] .dh-lagos {
+  width: var(--strip);
+}
+.dh[data-mode="lagos"] .dh-lagos,
+.dh[data-mode="london"] .dh-london {
+  --po: 0.62;
+  --so: 1;
+}
+
+/* ---------- the stage: as wide as the hero, pinned to the half's outer edge ---------- */
+.dh-stage {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100cqw;
+}
+.dh-lagos .dh-stage {
+  left: 0;
+}
+.dh-london .dh-stage {
+  right: 0;
+}
+
+/* the colour field: lit from where the portrait stands */
+.dh-field {
+  position: absolute;
+  inset: 0;
+}
+.dh-lagos .dh-field {
+  background:
+    radial-gradient(55% 70% at 30% 62%, #d3362e 0%, rgb(211 54 46 / 0) 70%),
+    radial-gradient(60% 60% at 8% 4%, #c22a26 0%, rgb(194 42 38 / 0) 70%),
+    linear-gradient(165deg, #b8231f 0%, #ad1f1f 42%, #7c1112 100%);
+}
+.dh-london .dh-field {
+  background:
+    radial-gradient(55% 70% at 74% 60%, #2a4fe0 0%, rgb(42 79 224 / 0) 70%),
+    radial-gradient(60% 60% at 96% 4%, #1a38c4 0%, rgb(26 56 196 / 0) 70%),
+    linear-gradient(195deg, #1230b8 0%, #0a229d 42%, #061470 100%);
+}
+
+/* festival photos, tinted in the half's colour (baked into the files) */
+.dh-photos {
+  position: absolute;
+  inset: -24px;
+}
+.dh-photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  scale: 1.1;
+  transition:
+    opacity 1.4s ease,
+    scale 0s linear 1.4s;
+}
+.dh-photo.on {
+  opacity: var(--po);
+  scale: 1;
+  transition:
+    opacity 1.4s ease,
+    scale 9s linear;
+}
+.dh-photo img {
+  object-fit: cover;
+}
+/* keeps the words readable on the photos */
+.dh-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(var(--shade) / 0.7) 0%, rgb(var(--shade) / 0.25) 42%, rgb(var(--shade) / 0) 64%),
+    linear-gradient(0deg, rgb(var(--shade) / 0.6) 0%, rgb(var(--shade) / 0) 34%);
+  opacity: var(--so);
+  transition: opacity var(--t) ease;
+}
+.dh-london .dh-shade {
+  background:
+    linear-gradient(90deg, rgb(var(--shade) / 0) 0%, rgb(var(--shade) / 0.6) 8%, rgb(var(--shade) / 0.22) 46%, rgb(var(--shade) / 0) 68%),
+    linear-gradient(0deg, rgb(var(--shade) / 0.6) 0%, rgb(var(--shade) / 0) 34%);
+}
+
+/* the city's name, huge and outlined, drifting behind the portrait */
+.dh-word {
+  position: absolute;
+  left: 0;
+  bottom: -5cqh;
+  margin: 0;
+  display: flex;
+  width: max-content;
+  font-size: 34cqh;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.16);
+  pointer-events: none;
+  animation: dhdrift 48s linear infinite;
+}
+.dh-word span {
+  padding-right: 0.35em;
+}
+.dh-london .dh-word {
+  animation-direction: reverse;
+}
+@keyframes dhdrift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- the portrait ---------- */
+.dh-cut {
+  position: absolute;
+  bottom: 0;
+  height: 54cqh;
+  z-index: 2;
+  pointer-events: none;
+  transition:
+    translate var(--t) var(--e),
+    scale var(--t) var(--e);
+}
+.dh-lagos .dh-cut {
+  right: 50cqw;
+  transform-origin: 50% 100%;
+  --gx: 58%;
+  --gy: 30%;
+}
+.dh-london .dh-cut {
+  right: 0;
+  /* the robe-giver's arms come in from the screen's edge, so this one stays pinned to it */
+  transform-origin: 100% 100%;
+  --gx: 45%;
+  --gy: 24%;
+}
+.dh[data-mode="lagos"] .dh-lagos .dh-cut {
+  translate: 40cqw 0;
+  scale: 1.32;
+}
+.dh[data-mode="london"] .dh-london .dh-cut {
+  scale: 1.34;
+}
+.dh-cut-px {
+  height: 100%;
+}
+.dh-cut-in {
+  position: relative;
+  height: 100%;
+  opacity: 0;
+  translate: 0 16%;
+  transform-origin: 50% 100%;
+  transition:
+    translate 1.5s var(--eo) 0.45s,
+    opacity 1.1s ease 0.45s;
+  animation: dhbreathe 7s ease-in-out infinite alternate;
+}
+.is-in .dh-cut-in {
+  opacity: 1;
+  translate: 0 0;
+}
+.dh-cut-in img {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+@keyframes dhbreathe {
+  to {
+    transform: scale(1.018);
+  }
+}
+/* a soft light behind the head */
+.dh-glow {
+  position: absolute;
+  left: var(--gx);
+  top: var(--gy);
+  width: 92%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--glow) / 0.5) 0%, rgb(var(--glow) / 0.16) 36%, rgb(var(--glow) / 0) 66%);
+  animation: dhpulse 5.5s ease-in-out infinite alternate;
+}
+@keyframes dhpulse {
+  from {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+/* ---------- words ---------- */
+.dh-copy {
+  position: absolute;
+  z-index: 3;
+  top: var(--top);
+  left: var(--x);
+  width: min(41cqw, 800px);
+  transition: translate var(--t) var(--e);
+}
+.dh-london .dh-copy,
+.dh-london .dh-foot {
+  left: calc(50cqw + var(--x));
+}
+.dh[data-mode="london"] .dh-london .dh-copy,
+.dh[data-mode="london"] .dh-london .dh-foot {
+  translate: calc(-50cqw + var(--strip)) 0;
+}
+
+.dh-eyebrow {
+  display: flex;
+  margin: 0;
+  overflow: hidden;
+}
+.dh-eyebrow span {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  translate: 0 110%;
+  transition: translate 0.9s var(--eo) 0.5s;
+}
+.dh-eyebrow span::before {
+  content: "";
+  width: 34px;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.8;
+}
+.dh-title {
+  margin: 0.32em 0 0.3em;
+  font-size: clamp(44px, min(5.7cqw, 10cqh), 108px);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  text-shadow: 0 4px 40px rgb(0 0 0 / 0.16);
+}
+.dh-ln {
+  display: block;
+  overflow: hidden;
+  /* room for the italic overhang */
+  padding: 0 0.12em 0.04em 0;
+  margin-right: -0.12em;
+}
+.dh-ln > span {
+  display: inline-block;
+  translate: 0 108%;
+  transition: translate 1.15s var(--eo) 0.6s;
+}
+.dh-ln + .dh-ln > span {
+  transition-delay: 0.7s;
+}
+.dh-london .dh-ln > span {
+  transition-delay: 0.68s;
+}
+.dh-london .dh-ln + .dh-ln > span {
+  transition-delay: 0.78s;
+}
+.dh-line {
+  margin: 0;
+  max-width: 30em;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(16px, 1.3vw, 20px);
+  font-style: italic;
+  line-height: 1.45;
+  color: rgb(255 255 255 / 0.9);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.25);
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity 0.9s ease 0.85s,
+    translate 1s var(--eo) 0.85s;
+}
+.is-in .dh-eyebrow span,
+.is-in .dh-ln > span,
+.is-in .dh-line {
+  translate: 0 0;
+  opacity: 1;
+}
+
+/* the Discover button and the open half's words share one place */
+.dh-swap {
+  display: grid;
+  margin-top: clamp(22px, 3.4cqh, 36px);
+}
+.dh-rest,
+.dh-more {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.5s ease,
+    translate 0.8s var(--eo);
+}
+.dh-rest {
+  align-self: start;
+  opacity: 0;
+  translate: 0 16px;
+  transition-delay: 0.95s;
+}
+.is-in .dh-rest {
+  opacity: 1;
+  translate: 0 0;
+}
+.dh-more {
+  opacity: 0;
+  translate: 0 22px;
+  pointer-events: none;
+}
+.dh[data-mode="lagos"] .dh-lagos .dh-rest,
+.dh[data-mode="london"] .dh-london .dh-rest {
+  opacity: 0;
+  translate: 0 -12px;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+.dh[data-mode="lagos"] .dh-lagos .dh-more,
+.dh[data-mode="london"] .dh-london .dh-more {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+  transition-delay: 0.5s;
+}
+.dh-text {
+  margin: 0;
+  max-width: 440px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.9);
+}
+.dh-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+/* ---------- buttons ---------- */
+.dh-btn,
+.dh-back,
+.dh-cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color 0.45s var(--eo),
+    border-color 0.45s ease,
+    background-color 0.35s ease,
+    box-shadow 0.45s var(--eo),
+    translate 0.45s var(--eo),
+    scale 0.2s ease;
+}
+.dh-btn:active,
+.dh-back:active,
+.dh-cta:active {
+  scale: 0.96;
+}
+/* Discover: the white fill sweeps in from the left, the arrow runs through */
+.dh-btn {
+  gap: 16px;
+  height: 58px;
+  padding: 0 8px 0 28px;
+  border: 1.5px solid rgb(255 255 255 / 0.7);
+  background: transparent;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+.dh-btn::before,
+.dh-back::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.6s var(--eo);
+}
+.dh-btn:hover,
+.dh-btn:focus-visible,
+.dh-back:hover,
+.dh-back:focus-visible {
+  color: var(--c);
+  border-color: #fff;
+}
+.dh-btn:hover::before,
+.dh-btn:focus-visible::before,
+.dh-back:hover::before,
+.dh-back:focus-visible::before {
+  transform: scaleX(1);
+}
+.dh-btn-i {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+  transition: background-color 0.45s ease;
+}
+.dh-btn-i svg {
+  grid-area: 1 / 1;
+  transition: translate 0.5s var(--eo);
+}
+.dh-btn-i svg + svg {
+  translate: -280% 0;
+}
+.dh-btn:hover .dh-btn-i,
+.dh-btn:focus-visible .dh-btn-i {
+  background: var(--c);
+}
+.dh-btn:hover .dh-btn-i svg,
+.dh-btn:focus-visible .dh-btn-i svg {
+  translate: 280% 0;
+}
+.dh-btn:hover .dh-btn-i svg + svg,
+.dh-btn:focus-visible .dh-btn-i svg + svg {
+  translate: 0 0;
+}
+/* the open half's links */
+.dh-cta {
+  gap: 10px;
+  height: 54px;
+  padding: 0 24px;
+  border: 1.5px solid rgb(255 255 255 / 0.55);
+  font-size: 15px;
+  text-decoration: none;
+}
+.dh-cta svg {
+  transition: translate 0.45s var(--eo);
+}
+.dh-cta:hover,
+.dh-cta:focus-visible {
+  translate: 0 -3px;
+  border-color: #fff;
+  background-color: rgb(255 255 255 / 0.12);
+}
+.dh-cta:hover svg,
+.dh-cta:focus-visible svg {
+  translate: 4px 0;
+}
+.dh-cta.solid {
+  border-color: #fff;
+  background-color: #fff;
+  color: var(--c);
+}
+.dh-cta.solid:hover,
+.dh-cta.solid:focus-visible {
+  background-color: #fff;
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.55);
+}
+/* where you pressed, a ring spreads and fades */
+.dh-ripple {
+  position: absolute;
+  z-index: 1;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.32;
+  pointer-events: none;
+  animation: dhripple 0.75s var(--eo) forwards;
+}
+@keyframes dhripple {
+  to {
+    transform: scale(24);
+    opacity: 0;
+  }
+}
+.dh-btn:focus-visible,
+.dh-back:focus-visible,
+.dh-cta:focus-visible,
+.dh-thumbs button:focus-visible,
+.dh-strip:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* ---------- foot of an open half: photo picker, count, back to both ---------- */
+.dh-foot {
+  position: absolute;
+  z-index: 3;
+  left: var(--x);
+  bottom: clamp(24px, 5cqh, 48px);
+  width: calc(100cqw - var(--strip) - 2 * var(--x));
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  opacity: 0;
+  translate: 0 20px;
+  pointer-events: none;
+  transition:
+    opacity 0.5s ease,
+    translate var(--t) var(--e);
+}
+.dh[data-mode="lagos"] .dh-lagos .dh-foot,
+.dh[data-mode="london"] .dh-london .dh-foot {
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    opacity 0.6s ease 0.6s,
+    translate var(--t) var(--e);
+}
+.dh[data-mode="lagos"] .dh-lagos .dh-foot {
+  translate: 0 0;
+}
+.dh-thumbs {
+  display: flex;
+  gap: 10px;
+}
+.dh-thumbs button {
+  position: relative;
+  overflow: hidden;
+  width: 92px;
+  height: 62px;
+  padding: 0;
+  border: 2px solid rgb(255 255 255 / 0);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.1);
+  opacity: 0.62;
+  cursor: pointer;
+  transition:
+    opacity 0.35s ease,
+    border-color 0.35s ease,
+    translate 0.45s var(--eo);
+}
+.dh-thumbs button img {
+  object-fit: cover;
+}
+.dh-thumbs button:hover {
+  opacity: 1;
+  translate: 0 -4px;
+}
+.dh-thumbs button.on {
+  opacity: 1;
+  border-color: #fff;
+}
+/* the timer: fills, then the next photo comes in */
+.dh-thumbs i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #fff;
+  transform-origin: 0 50%;
+  animation: dhbar linear forwards;
+}
+@keyframes dhbar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.dh-count {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: rgb(255 255 255 / 0.6);
+}
+.dh-count b {
+  color: #fff;
+}
+.dh-back {
+  margin-left: auto;
+  gap: 10px;
+  height: 46px;
+  padding: 0 18px;
+  border: 1.5px solid rgb(255 255 255 / 0.5);
+  background: transparent;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.dh-back svg {
+  transition: rotate 0.5s var(--eo);
+}
+.dh-back:hover svg {
+  rotate: 90deg;
+}
+
+/* ---------- a folded half: the strip ---------- */
+.dh-strip {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(180deg, var(--c-hi) 0%, var(--c) 46%, var(--c-deep) 100%);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.dh[data-mode="london"] .dh-lagos .dh-strip,
+.dh[data-mode="lagos"] .dh-london .dh-strip {
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0.12s;
+}
+.dh-strip-t {
+  writing-mode: vertical-rl;
+  font-size: 14px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.dh-lagos .dh-strip-t {
+  rotate: 180deg;
+}
+.dh-strip-a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid rgb(255 255 255 / 0.6);
+  border-radius: 50%;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    scale 0.45s var(--eo);
+}
+.dh-strip-a svg {
+  transition: translate 0.45s var(--eo);
+}
+.dh-strip:hover .dh-strip-a {
+  background-color: #fff;
+  color: var(--c);
+  scale: 1.1;
+}
+.dh-lagos .dh-strip:hover .dh-strip-a svg {
+  translate: 3px 0;
+}
+.dh-london .dh-strip:hover .dh-strip-a svg {
+  translate: -3px 0;
+}
+
+/* ---------- the seal on the divider ---------- */
+.dh-seal {
+  position: absolute;
+  z-index: 6;
+  top: 50%;
+  left: 50%;
+  width: 116px;
+  height: 116px;
+  margin: -58px 0 0 -58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #1d1515;
+  box-shadow: 0 22px 60px -22px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+  scale: 1;
+  transition:
+    left var(--t) var(--e),
+    top var(--t) var(--e),
+    scale 0.7s var(--eo) 1.05s,
+    opacity 0.4s ease 1.05s;
+}
+.dh:not(.is-in) .dh-seal,
+.dh:not([data-mode="split"]) .dh-seal {
+  scale: 0;
+  opacity: 0;
+  transition-delay: 0s;
+}
+.dh-seal svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: dhspin 24s linear infinite;
+}
+.dh-seal text {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  fill: currentColor;
+}
+.dh-seal span {
+  font-size: 40px;
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  background: linear-gradient(90deg, #ad1f1f 50%, #0a229d 50%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes dhspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- phones and small tablets: Lagos above, London below ---------- */
+@media (max-width: 860px) {
+  .dh {
+    --strip: 60px;
+    --x: 22px;
+    flex-direction: column;
+    min-height: 620px;
+    max-height: none;
+  }
+  .dh-lagos {
+    width: 100%;
+    height: 50%;
+    transition:
+      height var(--t) var(--e),
+      translate 1.25s var(--eo);
+  }
+  .dh-london {
+    width: 100%;
+  }
+  .dh[data-mode="lagos"] .dh-lagos {
+    width: 100%;
+    height: calc(100% - var(--strip));
+  }
+  /* the floating header covers the top of the screen, so the Lagos strip reaches below it */
+  .dh[data-mode="london"] .dh-lagos {
+    width: 100%;
+    height: calc(var(--navh) + var(--strip));
+  }
+  .dh-lagos .dh-strip {
+    padding-top: var(--navh);
+  }
+  .dh:not(.is-in) .dh-lagos {
+    translate: 0 -101%;
+  }
+  .dh:not(.is-in) .dh-london {
+    translate: 0 101%;
+  }
+  .dh-stage {
+    width: 100%;
+    height: 100cqh;
+  }
+  .dh-lagos .dh-stage {
+    top: 0;
+    bottom: auto;
+  }
+  .dh-london .dh-stage {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: auto;
+  }
+  .dh-word {
+    font-size: 22cqh;
+  }
+  .dh-lagos .dh-word {
+    bottom: 50cqh;
+  }
+
+  .dh-copy {
+    top: calc(var(--navh) + 22px);
+    width: calc(100% - 2 * var(--x));
+  }
+  .dh-london .dh-copy,
+  .dh-london .dh-foot {
+    left: var(--x);
+  }
+  .dh-london .dh-copy {
+    top: calc(50cqh + 26px);
+  }
+  .dh[data-mode="london"] .dh-london .dh-copy {
+    translate: 0 calc(-50cqh + var(--strip) + var(--navh) + 4px);
+  }
+  .dh[data-mode="london"] .dh-london .dh-foot {
+    translate: 0 0;
+  }
+  .dh-title {
+    font-size: clamp(34px, 10.5cqw, 60px);
+    margin: 0.28em 0 0.24em;
+  }
+  /* at rest the date waits, so the words stay clear of the portrait */
+  .dh-line {
+    display: none;
+    font-size: 15px;
+  }
+  .dh[data-mode="lagos"] .dh-lagos .dh-line,
+  .dh[data-mode="london"] .dh-london .dh-line {
+    display: block;
+  }
+  .dh-swap {
+    margin-top: 18px;
+  }
+  .dh-btn {
+    height: 50px;
+    padding-left: 22px;
+  }
+  .dh-btn-i {
+    width: 36px;
+    height: 36px;
+  }
+  .dh-text {
+    max-width: 62%;
+    font-size: 15px;
+  }
+  .dh-ctas {
+    margin-top: 18px;
+    gap: 10px;
+  }
+  .dh-cta {
+    height: 48px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+
+  .dh-cut {
+    height: 31cqh;
+  }
+  .dh-lagos .dh-cut {
+    right: -8cqw;
+    bottom: 50cqh;
+    transform-origin: 100% 100%;
+  }
+  .dh-london .dh-cut {
+    right: -4cqw;
+  }
+  .dh[data-mode="lagos"] .dh-lagos .dh-cut {
+    translate: 0 calc(50cqh - var(--strip));
+    scale: 1.3;
+  }
+  .dh[data-mode="london"] .dh-london .dh-cut {
+    scale: 1.3;
+  }
+
+  .dh-foot {
+    width: calc(100% - 2 * var(--x));
+    bottom: 18px;
+    gap: 12px;
+  }
+  .dh-lagos .dh-foot {
+    bottom: calc(var(--strip) + 18px);
+  }
+  .dh-thumbs {
+    gap: 8px;
+  }
+  .dh-thumbs button {
+    width: 54px;
+    height: 40px;
+    border-radius: 10px;
+  }
+  .dh-count {
+    display: none;
+  }
+  .dh-back {
+    height: 42px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .dh-strip {
+    flex-direction: row;
+    gap: 14px;
+  }
+  .dh-strip-t {
+    writing-mode: horizontal-tb;
+  }
+  .dh-lagos .dh-strip-t {
+    rotate: none;
+  }
+  .dh-strip-a {
+    width: 36px;
+    height: 36px;
+  }
+  .dh-strip-a svg {
+    rotate: 90deg;
+  }
+
+  .dh-seal {
+    width: 84px;
+    height: 84px;
+    margin: -42px 0 0 -42px;
+    left: auto;
+    right: 18px;
+  }
+  .dh-seal span {
+    font-size: 30px;
+  }
+  .dh-seal text {
+    font-size: 9px;
+  }
+}
+@media (max-width: 860px) and (hover: hover) {
+  .dh-strip:hover .dh-strip-a svg {
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh,
+  .dh * {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .dh-word,
+  .dh-cut-in,
+  .dh-glow,
+  .dh-seal svg {
+    animation: none;
+  }
+}

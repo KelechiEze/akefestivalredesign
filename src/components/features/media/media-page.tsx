@@ -71,7 +71,7 @@ function OnDemand() {
           {archive.map((a) => (
             <button key={a.year} type="button" role="tab" aria-selected={year === a.year} className={year === a.year ? "on" : undefined} onClick={() => pickYear(a.year)}>
               {year === a.year && <motion.span layoutId="md-year" className="md-year-pill" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
-              <b>{a.year}</b>
+              <b>Aké Lagos {a.year}</b>
             </button>
           ))}
         </div>
@@ -87,7 +87,7 @@ function OnDemand() {
           >
             <div className="md-yearhead">
               <p>
-                <b>Aké {y.year}</b>
+                <b>Aké Lagos {y.year}</b>
                 {y.theme && <em>{y.theme}</em>}
                 <span>
                   {y.recordings.length} recording{y.recordings.length === 1 ? "" : "s"}
@@ -101,7 +101,7 @@ function OnDemand() {
             </div>
 
             {y.recordings.length === 0 ? (
-              <p className="md-none">Recordings from Aké {y.year} aren&apos;t on the YouTube channel yet.</p>
+              <p className="md-none">Recordings from Aké Lagos {y.year} aren&apos;t on the YouTube channel yet.</p>
             ) : (
               <>
                 {kinds.length > 1 && (
