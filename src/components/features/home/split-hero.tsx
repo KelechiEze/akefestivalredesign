@@ -22,20 +22,20 @@
   outer edge, so a half changing width only shows more or less of it: nothing
   inside reflows and the photos never resize mid-move. Moves are CSS
   transitions on translate, scale and opacity; the portraits follow the
-  pointer on a spring (transform only). Styles: src/styles/pages/53-split-hero.css.
+  pointer with no lag (usePointerDrift: one rAF writing transform). Styles: src/styles/pages/53-split-hero.css.
 */
 import Image from "next/image";
 import Link from "@/components/shared/site-link";
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { heroSides, type HeroSide } from "@/lib/site";
 import { useApp } from "@/components/layout/providers";
+import { usePointerDrift } from "@/lib/use-pointer-drift";
+
+/** the portrait leans with the pointer; the photos drift the other way, less */
+const SPLIT_DRIFT = [
+  { sel: ".dh-cut-px", x: -16, y: -8 },
+  { sel: ".dh-photos", x: 10, y: 6 },
+];
 
 type Mode = "split" | HeroSide["key"];
 
@@ -83,11 +83,8 @@ export function SplitHero() {
     return () => window.clearInterval(id);
   }, [mode, hidden, inView, step]);
 
-  // the portraits lean toward the pointer
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 60, damping: 18, mass: 0.8 });
-  const sy = useSpring(my, { stiffness: 60, damping: 18, mass: 0.8 });
+  // the portraits lean with the pointer and the photos drift the other way (no lag: see usePointerDrift)
+  usePointerDrift(root, SPLIT_DRIFT);
 
   // a keyboard user is taken to what just appeared (a mouse user's focus stays put)
   const focusIn = (selector: string) =>
@@ -112,16 +109,6 @@ export function SplitHero() {
       className={`dh${inView ? " is-in" : ""}`}
       data-mode={mode}
       aria-label="Aké Lagos and Aké London"
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        mx.set(((e.clientX - r.left) / r.width) * 2 - 1);
-        my.set(((e.clientY - r.top) / r.height) * 2 - 1);
-      }}
-      onPointerLeave={() => {
-        mx.set(0);
-        my.set(0);
-      }}
       onKeyDown={(e) => {
         if (e.key === "Escape" && mode !== "split") close(true);
       }}
@@ -140,8 +127,6 @@ export function SplitHero() {
           paused={hidden || !inView}
           onOpen={(keyboard) => open(s.key, keyboard)}
           onClose={close}
-          sx={sx}
-          sy={sy}
         />
       ))}
 
@@ -179,8 +164,6 @@ function Side({
   paused,
   onOpen,
   onClose,
-  sx,
-  sy,
 }: {
   side: HeroSide;
   first: boolean;
@@ -191,17 +174,10 @@ function Side({
   paused: boolean;
   onOpen: (keyboard: boolean) => void;
   onClose: (keyboard: boolean) => void;
-  sx: MotionValue<number>;
-  sy: MotionValue<number>;
 }) {
   const isOpen = mode === side.key;
   const folded = mode !== "split" && !isOpen;
   const k = side.key;
-  // the portrait drifts with the pointer; the photos drift the other way, less
-  const cx = useTransform(sx, (v) => v * -16);
-  const cy = useTransform(sy, (v) => v * -8);
-  const px = useTransform(sx, (v) => v * 10);
-  const py = useTransform(sy, (v) => v * 6);
 
   return (
     <div
@@ -216,17 +192,13 @@ function Side({
         <div className="dh-field" aria-hidden="true" />
 
         {/* festival photos in the half's colour */}
-        <motion.div
-          className="dh-photos"
-          style={{ x: px, y: py }}
-          aria-hidden="true"
-        >
+        <div className="dh-photos" aria-hidden="true">
           {side.photos.map((p, n) => (
             <div key={p.src} className={`dh-photo${n === photo ? " on" : ""}`}>
               <Image src={p.src} alt="" fill sizes="100vw" quality={75} />
             </div>
           ))}
-        </motion.div>
+        </div>
         <div className="dh-shade" aria-hidden="true" />
 
         {/* the city's name, very large and outlined, drifting behind */}
@@ -237,7 +209,7 @@ function Side({
 
         {/* the portrait */}
         <div className="dh-cut">
-          <motion.div className="dh-cut-px" style={{ x: cx, y: cy }}>
+          <div className="dh-cut-px">
             <div className="dh-cut-in">
               <span className="dh-glow" aria-hidden="true" />
               <Image
@@ -250,7 +222,7 @@ function Side({
                 preload
               />
             </div>
-          </motion.div>
+          </div>
         </div>
 
         {/* words */}

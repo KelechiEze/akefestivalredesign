@@ -23,6 +23,7 @@ import Link from "@/components/shared/site-link";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { useApp } from "@/components/layout/providers";
+import { usePointerDrift } from "@/lib/use-pointer-drift";
 import { partnerLogo, partners } from "@/lib/site";
 import { Arrow, EchoTitle, Eyebrow, HeroShutter, Reveal, Shutter, ease } from "@/components/shared/motion-kit";
 
@@ -97,6 +98,8 @@ type HeroProps = {
   size?: "lg" | "xl";
 };
 
+const HERO_DRIFT = [{ sel: ".lg-hero-drift", x: -12, y: -8 }];
+
 export function PageHero({
   id,
   tone = "red",
@@ -117,10 +120,8 @@ export function PageHero({
   const { ready } = useApp();
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const sx = useSpring(px, { stiffness: 60, damping: 20 });
-  const sy = useSpring(py, { stiffness: 60, damping: 20 });
+  // the photo leans away from the pointer (no lag: see usePointerDrift)
+  usePointerDrift(ref, HERO_DRIFT);
   const go = ready || !!reduce;
   const d = reduce ? 0 : 0.4;
   const echo = echoFor(tone);
@@ -131,18 +132,12 @@ export function PageHero({
       id={id}
       className={`lg-hero pg-hero ${tone}${compact ? " compact" : ""}${art ? " has-art" : ""}${photo ? "" : " no-photo"}`}
       aria-label={title}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        px.set(((e.clientX - r.left) / r.width - 0.5) * -24);
-        py.set(((e.clientY - r.top) / r.height - 0.5) * -16);
-      }}
     >
       {photo && (
         <div className="lg-hero-photo px-hero">
-          <motion.div className="lg-hero-drift" style={reduce ? undefined : { x: sx, y: sy }}>
+          <div className="lg-hero-drift">
             <Image src={photo} alt="" fill priority sizes="100vw" quality={92} style={{ objectPosition: photoPos }} />
-          </motion.div>
+          </div>
         </div>
       )}
       <div className="lg-hero-shade pg-shade" aria-hidden="true" />

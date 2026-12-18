@@ -13,20 +13,21 @@
 
 import Image from "next/image";
 import Link from "@/components/shared/site-link";
-import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useRef } from "react";
 import { useApp } from "@/components/layout/providers";
+import { usePointerDrift } from "@/lib/use-pointer-drift";
 import { NEWSLETTER, routes } from "@/lib/site";
 import { Arrow, EchoTitle, HeroShutter, ease } from "@/components/shared/motion-kit";
+
+const DRIFT = [{ sel: ".lg-hero-drift", x: -12, y: -8 }];
 
 export function LagosHero() {
   const { ready } = useApp();
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const sx = useSpring(px, { stiffness: 60, damping: 20 });
-  const sy = useSpring(py, { stiffness: 60, damping: 20 });
+  // the photo leans away from the pointer (no lag: see usePointerDrift)
+  usePointerDrift(ref, DRIFT);
 
   const go = ready || !!reduce;
   // the words wait for the shutter
@@ -37,17 +38,11 @@ export function LagosHero() {
       ref={ref}
       className="lg-hero"
       aria-labelledby="lg-title"
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        px.set(((e.clientX - r.left) / r.width - 0.5) * -24);
-        py.set(((e.clientY - r.top) / r.height - 0.5) * -16);
-      }}
     >
       <div className="lg-hero-photo px-hero">
-        <motion.div className="lg-hero-drift" style={reduce ? undefined : { x: sx, y: sy }}>
+        <div className="lg-hero-drift">
           <Image src="/images/hero/festivals.png" alt="" fill priority sizes="100vw" quality={92} style={{ objectPosition: "60% 35%" }} />
-        </motion.div>
+        </div>
       </div>
       <div className="lg-hero-shade" aria-hidden="true" />
 
