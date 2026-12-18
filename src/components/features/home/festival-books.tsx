@@ -146,7 +146,7 @@ export function FestivalBooks() {
             <span>Festival books</span>
           </p>
           <h2 id="fb-title" className="fb-title">
-            Featured books from Aké festivals
+            Books from Aké Lagos 2027
           </h2>
         </div>
         <div className="fb-headside">
