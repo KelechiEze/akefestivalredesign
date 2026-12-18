@@ -183,6 +183,8 @@ export const socials = [
   { label: "X", href: "https://x.com/akefestival" },
   { label: "Facebook", href: "https://www.facebook.com/akefestival" },
   { label: "YouTube", href: "https://www.youtube.com/@AkefestivalOrg/" },
+  /* the Book Buzz Foundation's WhatsApp (0818 038 9525): opens a chat directly */
+  { label: "WhatsApp", href: "https://wa.me/2348180389525", title: "Chat with the Book Buzz Foundation on WhatsApp" },
 ];
 
 /** Aké's TikTok: set the handle once it is confirmed (akefestival.org does not link one yet). */

@@ -1149,6 +1149,10 @@ li.london .mobsubs a:hover {
   --soc: var(--red);
   --fill: var(--brown);
 }
+.soc.whatsapp {
+  --soc: var(--orange);
+  --fill: var(--brown);
+}
 .soc.newsletter {
   --soc: var(--navy);
   --fill: var(--blue);

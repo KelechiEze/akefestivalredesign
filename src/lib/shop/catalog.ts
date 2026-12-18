@@ -1,9 +1,10 @@
 /*
-  The Aké shop: festival books first, then the merch, then Aké Review.
-  There are two shops, Shop Aké Lagos (prices in naira) and Shop Aké London
-  (prices in pounds), with the same range (see currency.ts for which one a
-  visitor sees). Book prices and every pound price are placeholders for Aké
-  to confirm: pounds are worked out from the naira price until then.
+  The Aké shop: the merch, then Aké Review (no books: taken out at the
+  owner's request, 2026-12-18). There are two shops, Shop Aké Lagos (prices
+  in naira) and Shop Aké London (prices in pounds), with the same range (see
+  currency.ts for which one a visitor sees). Every pound price is a
+  placeholder for Aké to confirm: pounds are worked out from the naira price
+  until then.
 
   The only Aké merch on sale today is the black "Ake Shirt" at Ouida Books,
   Lagos (₦10,000, with a small chest logo): the Classic Tee below is that
@@ -13,19 +14,18 @@
   Aké Review issues come from the shelf in content.ts, at Ouida's prices.
 */
 import type { StaticImageData } from "next/image";
-import { festivalBooks, reviewShelf } from "@/lib/site";
+import { reviewShelf } from "@/lib/site";
 import type { Store } from "./currency";
 
-export type Kind = "books" | "tshirts" | "mugs" | "bottles" | "keyholders" | "review";
+export type Kind = "tshirts" | "mugs" | "bottles" | "keyholders" | "review";
 export const kinds: { key: Kind; label: string; one: string }[] = [
-  { key: "books", label: "Books", one: "Book" },
   { key: "tshirts", label: "T-shirts", one: "T-shirt" },
   { key: "mugs", label: "Mugs", one: "Mug" },
   { key: "bottles", label: "Water bottles", one: "Water bottle" },
   { key: "keyholders", label: "Key holders", one: "Key holder" },
   { key: "review", label: "Aké Review", one: "Aké Review" },
 ];
-export const merchKinds = kinds.filter((k) => k.key !== "review" && k.key !== "books");
+export const merchKinds = kinds.filter((k) => k.key !== "review");
 
 /** a colour of a product, and whether the Aké mark on it is printed light */
 export type Colour = { name: string; hex: string; light?: boolean };
@@ -57,28 +57,7 @@ const black: Colour = { name: "Black", hex: "#17171a", light: true };
 const white: Colour = { name: "White", hex: "#f7f6f2" };
 const red: Colour = { name: "Aké red", hex: "#ad1f1f", light: true };
 
-/** a placeholder price for each festival book, until Aké sets them */
-const BOOK_PRICE = 15000;
-const seen = new Set<string>();
-
 export const products: Product[] = [
-  /* ---------- Books: the festival books (the covers on the home page) ---------- */
-  ...festivalBooks
-    .filter((b) => !seen.has(b.id) && seen.add(b.id))
-    .map(
-      (b): Product => ({
-        id: `book-${b.id}`,
-        kind: "books",
-        name: b.title,
-        price: BOOK_PRICE,
-        colours: [],
-        cover: b.cover,
-        blurb: `${b.author}. ${b.about}`,
-        details: [`By ${b.author}`, `Discussed at Aké ${b.year}: ${b.session}`, ...(b.host ? [`Hosted by ${b.host}`] : [])],
-        badge: b.year === festivalBooks[0].year ? `Aké ${b.year}` : undefined,
-      }),
-    ),
-
   /* ---------- T-shirts ---------- */
   {
     id: "classic-tee",

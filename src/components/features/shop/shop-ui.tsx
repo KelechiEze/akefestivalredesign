@@ -368,7 +368,7 @@ export function CartDrawer() {
                   <BagIcon size={30} />
                 </span>
                 <h3>Your cart is empty</h3>
-                <p>Festival books, tees, mugs, bottles, key holders and every issue of Aké Review.</p>
+                <p>Tees, mugs, bottles, key holders and every issue of Aké Review.</p>
                 <Link className="sh-btn" href={routes.shop} onClick={() => cart.close()}>
                   Go to the shop <Arr />
                 </Link>

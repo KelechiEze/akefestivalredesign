@@ -51,7 +51,7 @@ export function CartPage() {
               <BagIcon size={34} />
             </span>
             <h2>Your cart is empty</h2>
-            <p>Festival books, tees, mugs, bottles, key holders and every issue of Aké Review are waiting in the shop.</p>
+            <p>Tees, mugs, bottles, key holders and every issue of Aké Review are waiting in the shop.</p>
             <div className="sh-empty-btns">
               <Link className="sh-btn" href={routes.shop}>
                 Go to the shop <Arr />

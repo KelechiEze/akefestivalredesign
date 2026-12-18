@@ -1,6 +1,6 @@
 /*
   The shop page (server): Shop Aké Lagos (₦) and Shop Aké London (£), then
-  books, the merch and Aké Review, in that order, filtered by ?cat=. Which
+  the merch, then Aké Review, filtered by ?cat=. Which
   shop opens comes from ?store=, the London copy of the page (`store`), or
   else the visitor's location (see src/lib/shop/currency.ts).
 */
@@ -19,7 +19,7 @@ export function ShopPage({ searchParams, store }: { searchParams: Promise<Params
         <header className="sh-shop-head">
           <p className="sh-k">Aké shop</p>
           <h1>Shop</h1>
-          <p>Festival books, merch and every issue of Aké Review. Choose your shop: Aké Lagos in naira, Aké London in pounds.</p>
+          <p>Aké merch and every issue of Aké Review. Choose your shop: Aké Lagos in naira, Aké London in pounds.</p>
         </header>
         <Suspense fallback={<StoreSwitch force={store} />}>
           <Switch searchParams={searchParams} store={store} />

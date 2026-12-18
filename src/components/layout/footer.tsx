@@ -48,7 +48,7 @@ export function Footer() {
           <ul className="ft-social">
             {socials.map((s) => (
               <li key={s.label}>
-                <a href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
+                <a href={s.href} target="_blank" rel="noreferrer" aria-label={"title" in s ? s.title : s.label}>
                   <SocialIcon name={s.label} size={18} />
                   <span>{s.label}</span>
                 </a>
