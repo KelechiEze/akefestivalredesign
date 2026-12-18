@@ -48,7 +48,7 @@ export function BookCovers() {
         <SectionHead
           id="bc-title"
           eyebrow="Festival books"
-          title="Books from the festival"
+          title="Featured books from Aké festivals"
           side="New writing from Africa and its diaspora, read, argued over and signed at Aké. Drag a row to browse, and open any cover."
         />
       </div>
