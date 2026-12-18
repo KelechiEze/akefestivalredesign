@@ -75,9 +75,31 @@
   }
 }
 
+/* the live logo, over the halves; at the exit it hides and the halves'
+   still copies (identical, in the same place) take over for the cut */
+.pl-live {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: pl-off 0.001s forwards;
+}
+@keyframes pl-off {
+  to {
+    visibility: hidden;
+  }
+}
+/* the still copies: no animations, hidden until the exit (delay inline) */
+.pl-logo.still * {
+  animation: none !important;
+}
+.pl-logo.still {
+  animation: pl-on 0.001s backwards;
+}
+
 /* ---------- the logo ---------- */
 .pl-logo {
-  /* large at first: the mark (5.15em wide, 6.37em for Lagos) fills the screen */
+  /* large at first: the mark (5.15em wide) fills the screen */
   font-size: min(calc(82vw / 5.15), 16vh);
   font-family: var(--font-inter), system-ui, sans-serif;
   font-variation-settings: "opsz" 32;
@@ -86,9 +108,6 @@
   align-items: center;
   transform: scale(var(--shrink));
   animation: pl-shrink 0.75s var(--pl-ease) var(--shrink-at) backwards;
-}
-.pl.lagos .pl-logo {
-  font-size: min(calc(82vw / 6.37), 16vh);
 }
 @keyframes pl-shrink {
   from {
@@ -120,9 +139,6 @@
   position: relative;
   width: 5.15em;
   height: 2.52em;
-}
-.pl.lagos .pl-mark {
-  width: 6.37em;
 }
 
 /* the rings: one SVG each, all sharing the logo's ring box */
@@ -170,19 +186,12 @@
   }
 }
 
-/* the words: a column 2.91em wide, its top at the top of AKÉ's capitals.
-   Lagos's words are larger beside the same rings (--k), as in its logo. */
+/* the words: a column 2.91em wide, its top at the top of AKÉ's capitals */
 .pl-type {
-  --k: 1;
   position: absolute;
-  left: calc(2.24em / var(--k));
-  top: calc(0.45em / var(--k));
+  left: 2.24em;
+  top: 0.45em;
   width: 2.91em;
-  font-size: calc(var(--k) * 1em);
-}
-.pl.lagos .pl-type {
-  --k: 1.42;
-  top: calc(0.47em / var(--k));
 }
 /* each line justified to the column's width; tops place the baselines
    where the logo has them (Inter's baseline sits 0.863em down a line) */
@@ -218,9 +227,15 @@
   color: var(--pl-navy);
 }
 
-/* typing: every letter holds its place, hidden until its moment */
+/* typing: every letter holds its place, and pops in at its moment with a
+   quick fade (opacity: it runs on the compositor) */
 .pl-ch {
-  animation: pl-on 0.001s backwards;
+  animation: pl-pop 0.08s linear backwards;
+}
+@keyframes pl-pop {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes pl-on {
   from,
@@ -240,9 +255,6 @@
   .pl-logo {
     font-size: min(calc(86vw / 5.15), 14vh);
   }
-  .pl.lagos .pl-logo {
-    font-size: min(calc(86vw / 6.37), 14vh);
-  }
 }
 
 /* reduced motion: the finished logo, then a short fade */
@@ -253,6 +265,9 @@
   }
   .pl-half {
     animation: pl-fade 0.3s ease 0.6s forwards !important;
+  }
+  .pl-live {
+    display: none;
   }
 }
 @keyframes pl-fade {

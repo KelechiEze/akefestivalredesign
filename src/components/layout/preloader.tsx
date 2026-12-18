@@ -11,8 +11,9 @@
      settles.
   3. "AKÉ" and "ARTS & BOOK FESTIVAL" type themselves in beside the rings,
      large, justified to one width as in the logo.
-  4. The whole mark shrinks to logo size; on London pages "LONDON" then types
-     in underneath, in the logo's navy.
+  4. The whole mark shrinks to logo size, then "LONDON" types in underneath,
+     in the logo's navy, so every visitor sees the festival is in London too
+     (the owner's call, 2026-12-18: on every page, not just London's).
   5. The white page splits down the middle: the left half pulls up, the right
      half pulls down a beat later, cutting the logo cleanly as they go, and the
      hero is there beneath.
@@ -26,14 +27,18 @@
   already there. Arriving from another page, it covers the landing page in
   the same render, so the page never flashes first. Anywhere else it stays
   away: an inline script in the layout hides it before the first paint
-  (html.pl-skip), so it never flashes. London pages get the London logo.
+  (html.pl-skip), so it never flashes.
 
   No per-frame JS: every move, the exit included, is a CSS animation timed
   from the constants below (passed down as delays), on transform, opacity,
-  visibility and the rings' small stroke. React only reads the exit's
-  timing back, to release the hero and unmount. The two halves of the exit hold identical copies of
-  the logo, each slid against its half so the logo stays still while the
-  edge cuts it.
+  and the rings' small stroke. React only reads the exit's timing back, to
+  release the hero and unmount.
+
+  Only one logo animates: it floats above the white page. The two halves
+  each hold a still, finished copy (no animations, so no cost), hidden until
+  the exit; at that instant the live logo hides and the still copies show,
+  identical to the pixel, and each half's copy slides against its half so the
+  logo stays put while the moving edge cuts it.
 */
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -52,8 +57,8 @@ const T = {
   shrink: 2.55, // the mark shrinks to logo size (0.75s)
   city: 3.05, // "LONDON" types in
   cityTick: 0.07,
-  /** the page splits open: London waits for its city line */
-  out: { london: 3.85, lagos: 3.45 },
+  /** the page splits open */
+  out: 3.85,
   /** the exit: each half's move (--pl-wipe in the CSS), and the right half's lag behind the left */
   wipe: 0.85,
   lag: 0.12,
@@ -69,8 +74,6 @@ const RINGS = [
 /** sessionStorage key: the preloader has played in this session */
 export const PL_SEEN = "ake-pl";
 
-type City = "lagos" | "london";
-
 export function Preloader() {
   const { setReady } = useApp();
   const path = usePathname();
@@ -81,7 +84,6 @@ export function Preloader() {
   const [prev, setPrev] = useState<string | null>(null);
   /** had this session already seen the preloader when the page loaded? */
   const seenAtLoad = useRef<boolean | null>(null);
-  const city: City = path.startsWith("/london") ? "london" : "lagos";
 
   // arriving on the landing page from another page: cover it in this same
   // render, so the page never shows for a frame before the preloader
@@ -148,7 +150,7 @@ export function Preloader() {
       Promise.all(anims.map((a) => a.finished)).then(done, () => {});
     } else {
       // no Web Animations API: fall back to the timeline's own numbers
-      const out = T.out[city] * 1000;
+      const out = T.out * 1000;
       timers.push(window.setTimeout(() => setReady(true), out + 150));
       timers.push(window.setTimeout(done, out + (T.wipe + T.lag) * 1000 + 100));
     }
@@ -162,34 +164,39 @@ export function Preloader() {
   if (phase === "gone") return null;
 
   return (
-    <div
-      key={run}
-      ref={box}
-      className={`pl ${city}`}
-      role="status"
-      aria-label={`Welcome to Aké Arts & Book Festival${city === "london" ? " London" : ""}`}
-    >
-      {/* the white page, in two halves that part at the end; each holds the logo */}
-      <div className="pl-half l" aria-hidden="true" style={{ animationDelay: `${T.out[city]}s` }}>
-        <div className="pl-stage" style={{ animationDelay: `${T.out[city]}s` }}>
-          <Logo city={city} />
+    <div key={run} ref={box} className="pl" role="status" aria-label="Welcome to Aké Arts & Book Festival London">
+      {/* the white page, in two halves that part at the end; each holds a still logo for the cut */}
+      <div className="pl-half l" aria-hidden="true" style={{ animationDelay: `${T.out}s` }}>
+        <div className="pl-stage" style={{ animationDelay: `${T.out}s` }}>
+          <Logo still />
         </div>
       </div>
-      <div className="pl-half r" aria-hidden="true" style={{ animationDelay: `${T.out[city] + T.lag}s` }}>
-        <div className="pl-stage" style={{ animationDelay: `${T.out[city] + T.lag}s` }}>
-          <Logo city={city} />
+      <div className="pl-half r" aria-hidden="true" style={{ animationDelay: `${T.out + T.lag}s` }}>
+        <div className="pl-stage" style={{ animationDelay: `${T.out + T.lag}s` }}>
+          <Logo still />
         </div>
+      </div>
+      {/* the one logo that builds itself, over the page until the exit */}
+      <div className="pl-live" aria-hidden="true" style={{ animationDelay: `${T.out}s` }}>
+        <Logo />
       </div>
     </div>
   );
 }
 
-/** "Welcome to", the rings and the words, each on its own clock */
-function Logo({ city }: { city: City }) {
+/**
+ * "Welcome to", the rings and the words, each on its own clock; or, `still`,
+ * the finished logo with no animations, shown from the exit on.
+ */
+function Logo({ still }: { still?: boolean }) {
+  const at = (s: number) => (still ? undefined : { animationDelay: `${s}s` });
   return (
-    <div className="pl-logo" style={{ "--shrink-at": `${T.shrink}s` } as React.CSSProperties}>
-      <p className="pl-welcome" style={{ animationDelay: `${T.lift}s` }}>
-        <Typed text="Welcome to" at={T.welcome} tick={T.welcomeTick} />
+    <div
+      className={`pl-logo${still ? " still" : ""}`}
+      style={(still ? { animationDelay: `${T.out}s` } : { "--shrink-at": `${T.shrink}s` }) as React.CSSProperties}
+    >
+      <p className="pl-welcome" style={at(T.lift)}>
+        <Typed text="Welcome to" at={T.welcome} tick={T.welcomeTick} still={still} />
       </p>
       <div className="pl-mark">
         {RINGS.map((r, i) => (
@@ -199,7 +206,7 @@ function Logo({ city }: { city: City }) {
             viewBox="18 48 212 234"
             style={
               {
-                animationDelay: `${T.rings[i]}s`,
+                ...at(T.rings[i]),
                 transformOrigin: `${((r.cx - 18) / 212) * 100}% ${((r.cy - 48) / 234) * 100}%`,
                 "--tilt": `${r.rot > 0 ? -10 : 10}deg`,
               } as React.CSSProperties
@@ -213,22 +220,20 @@ function Logo({ city }: { city: City }) {
               strokeWidth={r.w}
               transform={`rotate(${r.rot} ${r.cx} ${r.cy})`}
               pathLength={100}
-              style={{ animationDelay: `${T.rings[i]}s` }}
+              style={at(T.rings[i])}
             />
           </svg>
         ))}
         <div className="pl-type">
           <p className="pl-line ake">
-            <Typed text="AKÉ" at={T.ake} tick={T.akeTick} />
+            <Typed text="AKÉ" at={T.ake} tick={T.akeTick} still={still} />
           </p>
           <p className="pl-line tag">
-            <Typed text="ARTS & BOOK FESTIVAL" at={T.tag} tick={T.tagTick} />
+            <Typed text="ARTS & BOOK FESTIVAL" at={T.tag} tick={T.tagTick} still={still} />
           </p>
-          {city === "london" && (
-            <p className="pl-line city">
-              <Typed text="LONDON" at={T.city} tick={T.cityTick} />
-            </p>
-          )}
+          <p className="pl-line city">
+            <Typed text="LONDON" at={T.city} tick={T.cityTick} still={still} />
+          </p>
         </div>
       </div>
     </div>
@@ -238,14 +243,15 @@ function Logo({ city }: { city: City }) {
 /**
  * Text that types itself in the reference's way: every word shows its first
  * letter together, then each grows by a letter per tick. Letters hold their
- * places from the start (only their visibility changes), so nothing reflows.
+ * places from the start (only their opacity changes, on the compositor), so
+ * nothing reflows and a busy main thread can't make the typing stutter.
  */
-function Typed({ text, at, tick }: { text: string; at: number; tick: number }) {
+function Typed({ text, at, tick, still }: { text: string; at: number; tick: number; still?: boolean }) {
   return text.split(" ").map((word, w) => (
     <span key={w} className="pl-word">
       {w > 0 && <span className="pl-sp" />}
       {[...word].map((ch, i) => (
-        <span key={i} className="pl-ch" style={{ animationDelay: `${(at + i * tick).toFixed(3)}s` }}>
+        <span key={i} className="pl-ch" style={still ? undefined : { animationDelay: `${(at + i * tick).toFixed(3)}s` }}>
           {ch}
         </span>
       ))}
