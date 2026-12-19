@@ -20,14 +20,14 @@ code change: just one setting.
 
 ## The emails, form by form
 
-Every form sends two emails: a confirmation to the visitor and an alert to
-office@ (pressing Reply on it answers the visitor).
+Every form sends the visitor a confirmation. Forms that need an answer
+(contact, stands) also alert office@ (pressing Reply answers the visitor).
 
 | Form | Visitor email | Office email | Vercel settings for Brevo templates |
 |---|---|---|---|
 | Contact (About) | "We've got your message" | "New contact message" | `BREVO_TEMPLATE_CONTACT_REPLY`, `BREVO_TEMPLATE_CONTACT_STAFF` |
 | Stands (Aké London › Partners) | "Your Aké London stand application" | "New stand application" | `BREVO_TEMPLATE_STAND_REPLY`, `BREVO_TEMPLATE_STAND_STAFF` |
-| Waitlist (Aké London pages) | "You're on the Aké waitlist" | "New waitlist sign-up" | `BREVO_TEMPLATE_WAITLIST_REPLY`, `BREVO_TEMPLATE_WAITLIST_STAFF` |
+| Waitlist (Aké London pages) | "You're on the Aké waitlist" | None (the person is added to Brevo list #5 "Aké London Waitlist" instead) | `BREVO_TEMPLATE_WAITLIST_REPLY` |
 
 Stands and waitlist emails always use the Aké London design (blue).
 
@@ -64,7 +64,7 @@ With `npm run dev` running, open:
 - Visitor email, London: `http://localhost:3000/api/dev/email-preview?t=contact-reply&city=london`
 - Office email: `http://localhost:3000/api/dev/email-preview?t=contact-staff`
 - Stands: `?t=stand-reply` and `?t=stand-staff`
-- Waitlist: `?t=waitlist-reply` and `?t=waitlist-staff`
+- Waitlist: `?t=waitlist-reply`
 
 These pages only exist on your computer; on the live site they say "Not found".
 
@@ -108,3 +108,18 @@ office email) is set by the website either way.
 |---|---|---|---|
 | Coded emails | Preview, test | Built them | Approve the look |
 | Brevo templates | Add the template number in Vercel | Help if a detail is missing | Design them in Brevo (whenever ready) |
+
+## Emailing the waitlist (Aké team, when the line-up is announced)
+
+Everyone who joins the London waitlist is added to the Brevo list
+**"Aké London Waitlist"** (#5), with their first name and what they're
+interested in (field `WAITLIST_INTEREST`: London, Lagos or Both).
+
+1. Brevo → **Campaigns** → **Create an email campaign**.
+2. Recipients: the list **Aké London Waitlist**. To reach only some people,
+   make a segment first (Contacts → Segments → `WAITLIST_INTEREST` is
+   "Lagos", for example).
+3. Write the email (or start from the newsletter design), and send.
+
+Brevo adds an unsubscribe link to every campaign; people who click it are
+never emailed again, even if they join the waitlist a second time.

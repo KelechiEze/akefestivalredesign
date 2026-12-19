@@ -7,8 +7,10 @@
 */
 import "server-only";
 import { runForm } from "../forms/pipeline";
+import { addContactToLists } from "../brevo";
+import { brevoWaitlistList } from "../env";
 import { contactSchema, standSchema, waitlistSchema } from "../forms/schemas";
-import { contactReply, contactStaffAlert, standReply, standStaffAlert, waitlistReply, waitlistStaffAlert } from "../email/templates";
+import { contactReply, contactStaffAlert, standReply, standStaffAlert, waitlistReply } from "../email/templates";
 import type { FormState } from "./form-state";
 
 const first = (name: string) => name.split(/\s+/)[0];
@@ -63,7 +65,7 @@ export async function sendStand(_prev: FormState, formData: FormData): Promise<F
   );
 }
 
-/** Aké London › The waitlist */
+/** Aké London › The waitlist: saved, confirmed to the person, added to the Brevo waitlist list */
 export async function sendWaitlist(_prev: FormState, formData: FormData): Promise<FormState> {
   return runForm(
     {
@@ -73,8 +75,16 @@ export async function sendWaitlist(_prev: FormState, formData: FormData): Promis
       emailKey: "l-email",
       emails: ({ fields: f, submissionId, receivedAt }) => {
         const d = { first: f["l-first"], email: f["l-email"], interest: f["l-city"], submissionId, receivedAt };
-        return { visitorName: d.first, staff: waitlistStaffAlert(d), reply: waitlistReply(d), templates: { staff: "WAITLIST_STAFF", reply: "WAITLIST_REPLY" } };
+        // no office alert: nobody needs to answer a sign-up; the team sees the list in Brevo
+        return { visitorName: d.first, reply: waitlistReply(d), templates: { reply: "WAITLIST_REPLY" } };
       },
+      // into Brevo's "Aké London Waitlist" list, so the team can email everyone when the line-up is out
+      afterSave: ({ fields: f }) =>
+        addContactToLists({
+          email: f["l-email"],
+          attributes: { FIRSTNAME: f["l-first"], WAITLIST_INTEREST: f["l-city"] },
+          listIds: [brevoWaitlistList()],
+        }),
       success: (f) => ({
         message: `Thanks, ${first(f["l-first"])}. You're on the list, and we've emailed ${f["l-email"]}.`, first: first(f["l-first"]),
         details: [

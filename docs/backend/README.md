@@ -207,6 +207,7 @@ Set them in Vercel (Production and Preview separately) and in `.env.local` for l
 | `BREVO_API_KEY` | 1 | Brevo API key |
 | `BREVO_SENDER_EMAIL` | 1 | The "from" address, on Aké's verified domain |
 | `BREVO_LIST_LAGOS` / `BREVO_LIST_LONDON` | 1 | Brevo list IDs |
+| `BREVO_LIST_WAITLIST` | 1 | Brevo list for London waitlist sign-ups ("Aké London Waitlist" = **5**) |
 | `BREVO_DOI_TEMPLATE_ID` | 1 | Brevo double opt-in email template |
 | `STAFF_NOTIFY_EMAIL` | 1 | Where form submissions and new-order alerts go. Several addresses allowed, comma-separated; the first is the reply-to on emails to visitors |
 | `BREVO_TEMPLATE_CONTACT_REPLY`, `BREVO_TEMPLATE_CONTACT_STAFF` | 1 | Optional. A Brevo transactional template number; when set, it replaces the coded email ([guide 11](../guides/11-email-templates.md)) |
@@ -468,3 +469,4 @@ Every change to this plan gets a line here before the code changes.
 | 2026-12-19 | Contact form live on akefestivalredesign.vercel.app: `backend` merged into `main`. Backend work now happens on the `backend` branch and goes to `main` once it works on a Preview | Kelechi |
 | 2026-12-19 | Stands (`vendors`) and London sign-up (`waitlist`, until Aké decides it should be the newsletter) forms connected. All forms share one pipeline (`src/server/forms/pipeline.ts`); each sends an office alert and a visitor confirmation (Aké London design), each swappable for a Brevo template (`BREVO_TEMPLATE_STAND_*`, `BREVO_TEMPLATE_WAITLIST_*`) | Kelechi |
 | 2026-12-19 | Rule 10: every form, sign-up, order or request sends the person a confirmation email. Email deliverability checked: Brevo DKIM and DMARC in place on akefestival.org; SPF doesn't list Brevo (optional, see guide 12) | Kelechi |
+| 2026-12-19 | Waitlist: sign-ups also go into Brevo list #5 "Aké London Waitlist" (contact field `WAITLIST_INTEREST` = London / Lagos / Both), so the team can email everyone from Brevo when the line-up is out. No office alert for waitlist sign-ups (nobody needs to reply); still saved in Firestore and confirmed to the person | Kelechi |

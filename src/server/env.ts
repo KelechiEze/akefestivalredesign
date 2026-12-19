@@ -97,12 +97,19 @@ export function turnstileSecret(): string {
   Optional Brevo template ID for an email, e.g. BREVO_TEMPLATE_CONTACT_REPLY=12.
   When set, Brevo's template is used instead of the coded one.
 */
-export type TemplateName = "CONTACT_REPLY" | "CONTACT_STAFF" | "STAND_REPLY" | "STAND_STAFF" | "WAITLIST_REPLY" | "WAITLIST_STAFF";
+export type TemplateName = "CONTACT_REPLY" | "CONTACT_STAFF" | "STAND_REPLY" | "STAND_STAFF" | "WAITLIST_REPLY";
 
 export function brevoTemplateId(name: TemplateName): number | undefined {
   const raw = optional(`BREVO_TEMPLATE_${name}`);
   if (!raw) return undefined;
   const id = Number(raw);
   if (!Number.isInteger(id) || id <= 0) throw new Error(`BREVO_TEMPLATE_${name} must be a Brevo template number.`);
+  return id;
+}
+
+/** Brevo list the London waitlist sign-ups go into ("Aké London Waitlist", #5). */
+export function brevoWaitlistList(): number {
+  const id = Number(required("BREVO_LIST_WAITLIST"));
+  if (!Number.isInteger(id) || id <= 0) throw new Error("BREVO_LIST_WAITLIST must be a Brevo list number.");
   return id;
 }

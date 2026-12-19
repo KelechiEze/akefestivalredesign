@@ -5,7 +5,8 @@
     3. validate every field (zod)     (else: the field errors)
     4. rate limit, 5 per form/hour    (counted only for valid sends)
     5. save to Firestore `submissions`
-    6. emails to office@ and the visitor, after the reply is sent
+    6. after the reply is sent: the visitor's confirmation, the office alert
+       (forms that need a reply) and any extra step (e.g. a Brevo list)
   It returns only a success flag, a message and field errors.
 */
 import "server-only";
@@ -35,10 +36,13 @@ export type FormSpec<S extends z.ZodObject> = {
   emailKey: keyof z.infer<S> & string;
   emails: (saved: Saved<z.infer<S>>) => {
     visitorName: string;
-    staff: BuiltEmail;
     reply: BuiltEmail;
-    templates: { staff: TemplateName; reply: TemplateName };
+    /** the office alert; leave out for forms nobody needs to answer (the waitlist) */
+    staff?: BuiltEmail;
+    templates: { reply: TemplateName; staff?: TemplateName };
   };
+  /** an extra step after saving, e.g. adding the person to a Brevo list */
+  afterSave?: (saved: Saved<z.infer<S>>) => Promise<void>;
   /** the thank-you, and who the "check your email" modal addresses */
   success: (fields: z.infer<S>) => { message: string; first: string; details: { label: string; value: string }[] };
   /** said when something breaks, e.g. "your message wasn't sent" */
@@ -88,7 +92,12 @@ export async function runForm<S extends z.ZodObject>(spec: FormSpec<S>, formData
     });
 
     const saved = { fields, submissionId: ref.id, receivedAt: new Date(at) };
-    after(() => sendFormEmails(spec, saved, email));
+    after(async () => {
+      await sendFormEmails(spec, saved, email);
+      if (spec.afterSave) {
+        await spec.afterSave(saved).catch((err) => console.error(`[forms] ${spec.form} extra step failed (submission ${saved.submissionId})`, err));
+      }
+    });
 
     const { message, first, details } = spec.success(fields);
     return { ok: true, at, message, sent: { first, email, details } };
@@ -102,8 +111,17 @@ async function sendFormEmails<S extends z.ZodObject>(spec: FormSpec<S>, saved: S
   const { visitorName, staff, reply, templates } = spec.emails(saved);
   const office = staffEmails();
   const results = await Promise.allSettled([
-    sendEmail({ to: office.map((e) => ({ email: e })), replyTo: { email, name: visitorName }, ...staff, templateId: brevoTemplateId(templates.staff) }),
     sendEmail({ to: { email, name: visitorName }, replyTo: { email: office[0], name: "Aké Arts & Book Festival" }, ...reply, templateId: brevoTemplateId(templates.reply) }),
+    ...(staff
+      ? [
+          sendEmail({
+            to: office.map((e) => ({ email: e })),
+            replyTo: { email, name: visitorName },
+            ...staff,
+            templateId: templates.staff ? brevoTemplateId(templates.staff) : undefined,
+          }),
+        ]
+      : []),
   ]);
   for (const r of results) {
     if (r.status === "rejected") console.error(`[forms] ${spec.form} email failed (submission ${saved.submissionId})`, r.reason);

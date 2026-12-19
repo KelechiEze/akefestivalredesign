@@ -234,21 +234,3 @@ export function waitlistReply(w: WaitlistDetails): BuiltEmail {
     params: waitlistParams(w),
   });
 }
-
-export function waitlistStaffAlert(w: WaitlistDetails): BuiltEmail {
-  return buildStaffAlert({
-    city: "london",
-    subject: `New waitlist sign-up: ${w.first} (${w.interest})`,
-    formLabel: "Aké London waitlist",
-    title: "New waitlist sign-up",
-    name: w.first,
-    email: w.email,
-    rows: [
-      { label: "Name", value: w.first },
-      { label: "Interested in", value: w.interest },
-    ],
-    submissionId: w.submissionId,
-    receivedAt: w.receivedAt,
-    params: waitlistParams(w),
-  });
-}

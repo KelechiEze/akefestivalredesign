@@ -3,7 +3,7 @@
     /api/dev/email-preview?t=contact-reply&city=london
     /api/dev/email-preview?t=contact-staff
     /api/dev/email-preview?t=stand-reply   (or stand-staff)
-    /api/dev/email-preview?t=waitlist-reply (or waitlist-staff)
+    /api/dev/email-preview?t=waitlist-reply
   Returns 404 on any production build.
 */
 import {
@@ -12,7 +12,6 @@ import {
   standReply,
   standStaffAlert,
   waitlistReply,
-  waitlistStaffAlert,
   type BuiltEmail,
 } from "@/server/email/templates";
 
@@ -40,7 +39,6 @@ export async function GET(request: Request) {
     "stand-reply": () => standReply(stand),
     "stand-staff": () => standStaffAlert(stand),
     "waitlist-reply": () => waitlistReply(waitlist),
-    "waitlist-staff": () => waitlistStaffAlert(waitlist),
   };
   const build = emails[t];
   if (!build) return new Response(`Unknown email. Try: ${Object.keys(emails).join(", ")}`, { status: 404 });

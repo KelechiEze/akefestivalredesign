@@ -53,3 +53,28 @@ export async function sendEmail(email: Email): Promise<void> {
     throw new Error(`Brevo send failed (${res.status}): ${(await res.text()).slice(0, 500)}`);
   }
 }
+
+const CONTACTS_URL = "https://api.brevo.com/v3/contacts";
+
+/**
+  Adds a person to Brevo lists, creating the contact or updating it if it
+  already exists (e.g. a newsletter subscriber joining the waitlist).
+  Someone who unsubscribed in Brevo stays unsubscribed.
+  In development with no BREVO_API_KEY, prints instead.
+*/
+export async function addContactToLists(contact: { email: string; attributes: Record<string, string>; listIds: number[] }): Promise<void> {
+  const { apiKey } = brevoEnv();
+  if (!apiKey) {
+    console.log(`\n[brevo] No BREVO_API_KEY: would add ${contact.email} to lists ${contact.listIds.join(", ")}\n`);
+    return;
+  }
+  const res = await fetch(CONTACTS_URL, {
+    method: "POST",
+    headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({ email: contact.email, attributes: contact.attributes, listIds: contact.listIds, updateEnabled: true }),
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`Brevo contact failed (${res.status}): ${(await res.text()).slice(0, 500)}`);
+  }
+}

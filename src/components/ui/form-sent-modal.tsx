@@ -67,7 +67,7 @@ const COPY: Record<SentVariant, Copy> = {
     steps: [
       { title: "Look for our email", text: "Your confirmation is on its way. Not there in a few minutes? Check spam or promotions, so the line-up news finds you." },
       { title: "What you'll hear about", text: "The line-up as soon as it's announced, and a reminder before early bird prices end." },
-      { title: "Changed your mind?", text: "Reply to our email and we'll take you off the list." },
+      { title: "Leave whenever you like", text: "Every email we send has an unsubscribe link at the bottom: one click and you're off the list." },
     ],
     cta: { label: "Add 3 July to calendar", href: calendarHref, external: true },
   },
