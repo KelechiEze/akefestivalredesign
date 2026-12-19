@@ -40,7 +40,7 @@ export type FormSpec<S extends z.ZodObject> = {
     templates: { staff: TemplateName; reply: TemplateName };
   };
   /** the thank-you, and who the "check your email" modal addresses */
-  success: (fields: z.infer<S>) => { message: string; first: string };
+  success: (fields: z.infer<S>) => { message: string; first: string; details: { label: string; value: string }[] };
   /** said when something breaks, e.g. "your message wasn't sent" */
   failure: string;
 };
@@ -90,8 +90,8 @@ export async function runForm<S extends z.ZodObject>(spec: FormSpec<S>, formData
     const saved = { fields, submissionId: ref.id, receivedAt: new Date(at) };
     after(() => sendFormEmails(spec, saved, email));
 
-    const { message, first } = spec.success(fields);
-    return { ok: true, at, message, sent: { first, email } };
+    const { message, first, details } = spec.success(fields);
+    return { ok: true, at, message, sent: { first, email, details } };
   } catch (err) {
     console.error(`[forms] ${spec.form} failed`, err);
     return { ok: false, at, message: `Sorry, something went wrong and ${spec.failure}. Please try again in a moment, or email office@akefestival.org.` };

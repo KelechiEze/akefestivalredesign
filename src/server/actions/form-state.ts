@@ -4,7 +4,7 @@ export type FormState = {
   message?: string;
   errors?: Record<string, string>;
   /** On a real send: who to address in the "check your email" modal. */
-  sent?: { first: string; email: string };
+  sent?: { first: string; email: string; details: { label: string; value: string }[] };
   /** Changes on every reply, so the form can react (reset, refresh the bot check). */
   at?: number;
 };

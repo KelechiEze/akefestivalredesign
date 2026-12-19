@@ -25,7 +25,13 @@ export async function sendContact(_prev: FormState, formData: FormData): Promise
         const d = { name: f["c-name"], email: f["c-email"], topic: f["c-topic"], message: f["c-msg"], submissionId, receivedAt };
         return { visitorName: d.name, staff: contactStaffAlert(d), reply: contactReply(d), templates: { staff: "CONTACT_STAFF", reply: "CONTACT_REPLY" } };
       },
-      success: (f) => ({ message: `Thanks, ${first(f["c-name"])}. We've got your message and sent a copy to ${f["c-email"]}.`, first: first(f["c-name"]) }),
+      success: (f) => ({
+        message: `Thanks, ${first(f["c-name"])}. We've got your message and sent a copy to ${f["c-email"]}.`, first: first(f["c-name"]),
+        details: [
+          { label: "About", value: f["c-topic"] },
+          { label: "Message", value: f["c-msg"].length > 140 ? `${f["c-msg"].slice(0, 140).trimEnd()}…` : f["c-msg"] },
+        ],
+      }),
       failure: "your message wasn't sent",
     },
     formData,
@@ -44,7 +50,13 @@ export async function sendStand(_prev: FormState, formData: FormData): Promise<F
         const d = { business: f["s-biz"], email: f["s-email"], category: f["s-type"], submissionId, receivedAt };
         return { visitorName: d.business, staff: standStaffAlert(d), reply: standReply(d), templates: { staff: "STAND_STAFF", reply: "STAND_REPLY" } };
       },
-      success: (f) => ({ message: `Thank you, ${f["s-biz"]}. Your stand application is in, and we've emailed ${f["s-email"]}.`, first: f["s-biz"] }),
+      success: (f) => ({
+        message: `Thank you, ${f["s-biz"]}. Your stand application is in, and we've emailed ${f["s-email"]}.`, first: f["s-biz"],
+        details: [
+          { label: "Business", value: f["s-biz"] },
+          { label: "Selling", value: f["s-type"] },
+        ],
+      }),
       failure: "your application wasn't sent",
     },
     formData,
@@ -63,7 +75,13 @@ export async function sendWaitlist(_prev: FormState, formData: FormData): Promis
         const d = { first: f["l-first"], email: f["l-email"], interest: f["l-city"], submissionId, receivedAt };
         return { visitorName: d.first, staff: waitlistStaffAlert(d), reply: waitlistReply(d), templates: { staff: "WAITLIST_STAFF", reply: "WAITLIST_REPLY" } };
       },
-      success: (f) => ({ message: `Thanks, ${first(f["l-first"])}. You're on the list, and we've emailed ${f["l-email"]}.`, first: first(f["l-first"]) }),
+      success: (f) => ({
+        message: `Thanks, ${first(f["l-first"])}. You're on the list, and we've emailed ${f["l-email"]}.`, first: first(f["l-first"]),
+        details: [
+          { label: "Name", value: f["l-first"] },
+          { label: "Interested in", value: f["l-city"] },
+        ],
+      }),
       failure: "you weren't signed up",
     },
     formData,

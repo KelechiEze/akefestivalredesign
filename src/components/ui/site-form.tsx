@@ -17,7 +17,7 @@
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState } from "react";
 import { HONEYPOT, initialFormState, type FormState } from "@/server/actions/form-state";
 import { Turnstile } from "./turnstile";
-import { contactSentCopy, FormSentModal, type Sent, type SentCopy } from "./form-sent-modal";
+import { FormSentModal, type Sent, type SentVariant } from "./form-sent-modal";
 
 export type SentForm = { data: FormData; first: string };
 type Action = (prev: FormState, data: FormData) => Promise<FormState>;
@@ -46,25 +46,35 @@ export function SiteForm({
   children,
   onSent,
   action,
-  sentCopy = contactSentCopy,
+  sentVariant = "contact",
 }: {
   className?: string;
   children: React.ReactNode;
   onSent?: (sent: SentForm) => void;
   action?: Action;
-  /** Wording of the "check your email" modal shown after a real send. */
-  sentCopy?: SentCopy;
+  /** Which "check your email" modal opens after a real send. */
+  sentVariant?: SentVariant;
 }) {
   if (action)
     return (
-      <ConnectedForm className={className} action={action} sentCopy={sentCopy}>
+      <ConnectedForm className={className} action={action} sentVariant={sentVariant}>
         {children}
       </ConnectedForm>
     );
   return <LocalForm className={className} onSent={onSent}>{children}</LocalForm>;
 }
 
-function ConnectedForm({ className, children, action, sentCopy }: { className?: string; children: React.ReactNode; action: Action; sentCopy: SentCopy }) {
+function ConnectedForm({
+  className,
+  children,
+  action,
+  sentVariant,
+}: {
+  className?: string;
+  children: React.ReactNode;
+  action: Action;
+  sentVariant: SentVariant;
+}) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const ref = useRef<HTMLFormElement>(null);
   // the modal shows for the latest successful reply until it is closed
@@ -102,7 +112,7 @@ function ConnectedForm({ className, children, action, sentCopy }: { className?: 
           </div>
         )}
       </form>
-      <FormSentModal sent={sent} copy={sentCopy} onClose={() => setClosedAt(state.at)} />
+      <FormSentModal sent={sent} variant={sentVariant} onClose={() => setClosedAt(state.at)} />
     </FormContext.Provider>
   );
 }
