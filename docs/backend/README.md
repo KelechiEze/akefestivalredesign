@@ -19,6 +19,7 @@ Plain-English setup guides (exact steps, and who does what) are in [docs/guides/
 7. **Read the Next.js docs first.** This project runs Next.js 16, which differs from older versions (see `AGENTS.md`). Before writing Server Actions, Route Handlers or caching code, read the matching guide in `node_modules/next/dist/docs/` (for example `app/getting-started/mutating-data.md`, `app/getting-started/route-handlers.md`, `app/guides/forms.md`).
 8. **Only the dependencies listed in [§3](#3-architecture) are added.** Anything else goes into this document first.
 9. **The front end doesn't change look.** The backend plugs into the existing pages and components. Design changes are out of scope.
+10. **Everyone who sends something gets an email confirming it.** Every form, sign-up, order or request a person makes sends them a branded confirmation email (Aké / Aké London design, `src/server/email/`), as well as the staff alert where there is one. A new feature that takes someone's details isn't finished until its confirmation email exists.
 
 ---
 
@@ -466,3 +467,4 @@ Every change to this plan gets a line here before the code changes.
 | 2026-12-19 | Contact form connected (Phase 1a). Emails are coded templates in `src/server/email/` (site look, Aké/Aké London logo), sent with `htmlContent`; each can be replaced by a Brevo transactional template by setting `BREVO_TEMPLATE_*` (same `params` sent either way). Added a confirmation email to the visitor alongside the staff alert. Dev-only preview at `/api/dev/email-preview`. `zod` added | Kelechi |
 | 2026-12-19 | Contact form live on akefestivalredesign.vercel.app: `backend` merged into `main`. Backend work now happens on the `backend` branch and goes to `main` once it works on a Preview | Kelechi |
 | 2026-12-19 | Stands (`vendors`) and London sign-up (`waitlist`, until Aké decides it should be the newsletter) forms connected. All forms share one pipeline (`src/server/forms/pipeline.ts`); each sends an office alert and a visitor confirmation (Aké London design), each swappable for a Brevo template (`BREVO_TEMPLATE_STAND_*`, `BREVO_TEMPLATE_WAITLIST_*`) | Kelechi |
+| 2026-12-19 | Rule 10: every form, sign-up, order or request sends the person a confirmation email. Email deliverability checked: Brevo DKIM and DMARC in place on akefestival.org; SPF doesn't list Brevo (optional, see guide 12) | Kelechi |
