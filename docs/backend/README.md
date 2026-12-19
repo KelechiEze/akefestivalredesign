@@ -2,7 +2,9 @@
 
 This document is the plan for turning the Aké site from a front end only into a working shop and set of forms: a database, payments, emails, a staff admin and, last, content editing for staff.
 
-**Status:** agreed, not started · **Created:** 2026-12-16 · **Branch it applies to:** `main` and onward
+Plain-English setup guides (exact steps, and who does what) are in [docs/guides/](../guides/README.md).
+
+**Status:** agreed; Phase 0 in progress · **Created:** 2026-12-16 · **Branch it applies to:** `main` and onward
 
 ---
 
@@ -12,7 +14,7 @@ This document is the plan for turning the Aké site from a front end only into a
 2. **Phases run in order.** A phase starts only when the one before it meets every exit criterion and is signed off. A phase that is *gated* (waiting on a decision from Aké) can be skipped and done later only if the phases after it don't depend on it; the doc says when that's the case.
 3. **The server sets every price.** Totals, delivery fees and discounts are always worked out on the server from the catalog. A price sent by the browser is ignored.
 4. **The database is reached from the server only.** Firestore is read and written with the Firebase Admin SDK in server code. Firestore security rules deny all access from browsers. The one exception is the staff admin (Phase 4), and only for signed-in staff.
-5. **Secrets live only in environment variables** (Vercel project settings, and `.env.local` on a developer's machine, which is never committed). Server modules start with `import "server-only"`, the same pattern as `src/lib/social/feed.ts`, so they can't end up in the browser.
+5. **Secrets live only in environment variables** (Vercel project settings, and `.env.local` on a developer's machine, which is never committed). All backend code lives in `src/server/`, and every file there starts with `import "server-only"` (the same pattern as `src/lib/social/feed.ts`), so it can't end up in the browser.
 6. **Test keys until go-live.** Paystack, Stripe, Brevo and Firebase use test, sandbox or staging accounts until Phase 6.
 7. **Read the Next.js docs first.** This project runs Next.js 16, which differs from older versions (see `AGENTS.md`). Before writing Server Actions, Route Handlers or caching code, read the matching guide in `node_modules/next/dist/docs/` (for example `app/getting-started/mutating-data.md`, `app/getting-started/route-handlers.md`, `app/guides/forms.md`).
 8. **Only the dependencies listed in [§3](#3-architecture) are added.** Anything else goes into this document first.
@@ -76,6 +78,7 @@ The site is front end only: no backend, no database, no payments.
 | Payments, London merch | **Undecided**: Paystack (NGN) or Stripe (GBP) | See Phase 5 |
 | London tickets | Ticketing provider (Eventbrite, Ticket Tailor or TicketSource) | The provider takes payment; no custom code |
 | Email | **Brevo** | Order receipts, staff alerts, newsletter lists, double opt-in |
+| Bot check | **Cloudflare Turnstile** | Free, usually invisible "are you human" check on every public form; the token is verified on the server. No npm package: one script tag and a `fetch` to Cloudflare |
 
 ### Allowed dependencies
 
@@ -85,24 +88,51 @@ The site is front end only: no backend, no database, no payments.
 | `zod` | Validating every form and action input on the server | 1 |
 | `firebase` (client SDK) | Staff sign-in in the admin only | 4 |
 
-Paystack, Brevo and Stripe are called through their REST APIs with `fetch`. No SDKs.
+Paystack, Brevo, Stripe and Turnstile are called through their REST APIs with `fetch`. No SDKs. `server-only` is provided by Next.js itself, so it isn't a separate dependency.
 
 ### Where new code goes
 
+All backend code lives in **one folder, `src/server/`**, kept apart from the front end. Every file in it starts with `import "server-only"`, so the build fails if a page or component tries to pull it into the browser. Route Handlers must sit under `src/app/` (that's how Next.js routes URLs); they stay thin and call into `src/server/`.
+
 ```
-src/lib/server/            server-only code (each file starts with import "server-only")
-  firebase.ts              Admin SDK setup: db, auth, storage
-  env.ts                   reads and checks the environment variables
-  brevo.ts                 send email, add or remove contacts
-  paystack.ts              initialize and verify transactions, check signatures
-  orders.ts                order pricing, creation and status changes
-  rate-limit.ts            per-visitor limits for forms
-src/app/actions/           Server Actions ("use server"): forms.ts, checkout.ts, admin.ts
-src/app/api/paystack/webhook/route.ts
+src/server/                    backend: server-only code
+  env.ts                       reads and checks the environment variables
+  firebase.ts                  Admin SDK setup: db, auth, storage
+  brevo.ts                     send email, add or remove contacts
+  turnstile.ts                 verify the bot-check token
+  rate-limit.ts                per-visitor limits for forms
+  paystack.ts                  initialize and verify transactions, check signatures
+  orders.ts                    order pricing, creation and status changes
+  actions/                     Server Actions ("use server"): forms.ts, checkout.ts, admin.ts
+src/app/api/paystack/webhook/route.ts   thin wrapper around src/server/paystack.ts
 src/app/cart/confirmation/page.tsx
-src/app/admin/...          staff admin (Phase 4+)
-firestore.rules            security rules (deny all browser access)
+src/app/admin/                 staff admin (Phase 4+); its README.md maps the pages. No page.tsx yet, so /admin doesn't exist until Phase 4
+src/server/auth.ts             checks the staff session cookie and staff claim (Phase 4)
+firestore.rules                security rules (deny all browser access)
 ```
+
+### Security measures
+
+Security is built in from Phase 0, not added at the end. Each item says which phase brings it in.
+
+| # | Measure | What it stops | Phase |
+|---|---|---|---|
+| 1 | All backend code in `src/server/` with `import "server-only"` | Secrets or database code reaching the browser | 0 |
+| 2 | Firestore rules deny every browser read and write; only the server (Admin SDK) touches data | Anyone reading or changing data directly | 0 |
+| 3 | Secrets only in Vercel environment variables (encrypted) and `.env.local`; separate staging and production keys; `.env*` is git-ignored | Leaked keys; a test mistake touching live data | 0 |
+| 4 | Security headers on every response: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera, microphone, geolocation off), `poweredByHeader: false` | Downgrade to http, clickjacking, MIME sniffing, leaking full URLs | 0 |
+| 5 | Two-step verification on every account: Google (Firebase), Vercel, GitHub, Brevo, Paystack, Cloudflare | Account takeover from a stolen password | 0 (Aké and developer) |
+| 6 | The Firebase service account has only the roles it needs (Firestore user, not project owner) | A leaked key doing more damage than necessary | 0 |
+| 7 | Every Server Action re-checks everything: `zod` validation with length limits on every field, unknown fields dropped | Malformed or oversized input, injection | 1 |
+| 8 | Cloudflare Turnstile token verified on the server for every public form and the newsletter | Automated spam and sign-up bots | 1 |
+| 9 | Honeypot field plus a per-visitor rate limit (IP stored only as a salted hash) | Bots that get past Turnstile; flooding | 1 |
+| 10 | Staff emails escape all user input (no raw HTML from forms) | Someone injecting links or scripts into staff emails | 1 |
+| 11 | Server Actions return only a success flag and field errors, never stack traces or database data | Leaking internal details to attackers | 1 |
+| 12 | Next.js built-in Server Action protection: POST only, Origin must match Host, encrypted action IDs | Cross-site request forgery | 1 (built in) |
+| 13 | Content-Security-Policy: sent as `Content-Security-Policy-Report-Only` first, enforced at go-live once every third-party source (YouTube, Turnstile, social feeds, Paystack) is listed. Hash-based (SRI) rather than nonces, so pages stay static and fast | Injected scripts (XSS) | 1 (report-only), 6 (enforced) |
+| 14 | Paystack webhook: signature checked, amount re-checked against the stored order, each event processed once | Forged payment confirmations | 3 |
+| 15 | Staff admin: Firebase Auth plus an allowlist checked on the server in every admin action, not only on the page | Non-staff reaching the admin | 4 |
+| 16 | `npm audit` before each phase is merged; Vercel's firewall (WAF) and attack-challenge mode available during traffic spikes | Known-vulnerable packages; floods at peak | every phase |
 
 ---
 
@@ -165,11 +195,11 @@ Kept in **Brevo only** (one list each for Lagos and London; "Both" means both li
 
 ## 5. Environment variables
 
-Set them in Vercel (Production and Preview separately) and in `.env.local` for local development. `src/lib/server/env.ts` checks the ones each phase needs at startup and fails loudly if any is missing.
+Set them in Vercel (Production and Preview separately) and in `.env.local` for local development. `src/server/env.ts` checks the ones each phase needs at startup and fails loudly if any is missing.
 
 | Variable | Phase | What it is |
 |---|---|---|
-| `SITE_URL` | 0 | Public URL of the site (used in Paystack return links and emails) |
+| `SITE_URL` | 0 | Public URL of the site (used in Paystack return links and emails). Emails fall back to `https://akefestivalredesign.vercel.app` when it's missing or not https, so logos load |
 | `FIREBASE_PROJECT_ID` | 0 | Firebase project (staging or production) |
 | `FIREBASE_CLIENT_EMAIL` | 0 | Service account email |
 | `FIREBASE_PRIVATE_KEY` | 0 | Service account key (newlines stored as `\n`) |
@@ -177,8 +207,11 @@ Set them in Vercel (Production and Preview separately) and in `.env.local` for l
 | `BREVO_SENDER_EMAIL` | 1 | The "from" address, on Aké's verified domain |
 | `BREVO_LIST_LAGOS` / `BREVO_LIST_LONDON` | 1 | Brevo list IDs |
 | `BREVO_DOI_TEMPLATE_ID` | 1 | Brevo double opt-in email template |
-| `STAFF_NOTIFY_EMAIL` | 1 | Where form submissions and new-order alerts go |
+| `STAFF_NOTIFY_EMAIL` | 1 | Where form submissions and new-order alerts go. Several addresses allowed, comma-separated; the first is the reply-to on emails to visitors |
+| `BREVO_TEMPLATE_CONTACT_REPLY`, `BREVO_TEMPLATE_CONTACT_STAFF` | 1 | Optional. A Brevo transactional template number; when set, it replaces the coded email ([guide 11](../guides/11-email-templates.md)) |
 | `RATE_LIMIT_SALT` | 1 | Random string used to hash IPs |
+| `TURNSTILE_SECRET_KEY` | 1 | Cloudflare Turnstile secret, server only |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | 1 | Cloudflare Turnstile site key (public by design; it only identifies the widget) |
 | `PAYSTACK_SECRET_KEY` | 3 | `sk_test_…` until Phase 6, then `sk_live_…` |
 | `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | 4 | Browser config for staff sign-in only |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | 5 | Only if Option B (GBP) is chosen |
@@ -198,30 +231,41 @@ Each phase lists: **Goal** · **Aké provides** · **Tasks** · **Exit criteria*
 
 **Tasks**
 - [ ] Two Firebase projects: `ake-staging` and `ake-production`. Turn on Firestore (region close to Lagos and London, e.g. `europe-west`) and Authentication.
-- [ ] `firestore.rules`: deny all reads and writes (`allow read, write: if false;`). Deploy them to both projects.
+- [ ] `firestore.rules`: deny all reads and writes (`allow read, write: if false;`). Deploy them to both projects. (File written; deploy once the projects exist.)
 - [ ] Service account for each project; put the keys in Vercel (Preview → staging, Production → production).
-- [ ] Vercel project linked to the repo; Preview deploys on branches.
-- [ ] Add `firebase-admin`. Create `src/lib/server/firebase.ts` (single Admin app instance, server-only) and `src/lib/server/env.ts`.
-- [ ] Brevo account; verify Aké's sending domain (SPF, DKIM, DMARC records in DNS).
+- [x] Vercel project linked to the repo (https://akefestivalredesign.vercel.app/); Preview deploys on branches.
+- [ ] Cloudflare account created by Aké, developer invited as a member; Turnstile widget for akefestival.org and akefestivalredesign.vercel.app (keys go straight into Vercel, never into chat).
+- [x] Add `firebase-admin`. Create `src/server/firebase.ts` (single Admin app instance, server-only) and `src/server/env.ts`.
+- [x] Brevo account; verify Aké's sending domain (Brevo code, two DKIM records and DMARC added on Bluehost, 2026-12-17). Sender `office@akefestival.org` verified; lists created: Lagos = 3, London = 4.
+- [x] Security headers in `next.config.ts` and `poweredByHeader: false` (see [Security measures](#security-measures), item 4).
+- [ ] Two-step verification on the Google, Vercel, GitHub and Brevo accounts; service account limited to Firestore access (items 5 and 6).
 - [ ] Start the Paystack account application (Aké).
 
 **Exit criteria**
 - [ ] A temporary server-only check on a staging Preview deploy writes a document to Firestore and reads it back. Remove the check afterwards.
 - [ ] A Firestore request straight from a browser is refused by the rules.
-- [ ] Brevo shows the domain as verified.
+- [x] Brevo shows the domain as verified.
 - [ ] No secret appears in the repo or the browser bundle (search the build output for `PRIVATE_KEY` and `sk_`).
 
 ### Phase 1: Forms and newsletter
 
 **Goal:** every form on the site really sends, and newsletter sign-ups land in Brevo.
 
-**Aké provides:** who receives each form's emails; the newsletter sender name; the wording of the opt-in email.
+**Split into two parts (2026-12-18):** the site owner is building the newsletter's Brevo templates herself, so:
+- **Phase 1a, forms (start now):** contact, stands, waitlist and the other forms. They need no Brevo template: the staff alert is a plain email built in code (`htmlContent`, all user input escaped) and sent through Brevo's transactional API. In development, with no `BREVO_API_KEY` set, the alert is printed in the terminal instead of sent. Until Aké's Cloudflare account exists, Cloudflare's published Turnstile **test keys** are used (development and Preview only). Step-by-step: [guide 9](../guides/09-form-submissions.md).
+- **Phase 1b, newsletter (when the owner's opt-in template exists):** the newsletter form, double opt-in (`BREVO_DOI_TEMPLATE_ID`) and `/newsletter/unsubscribe`.
+
+The exit criteria below are met per part: 1a's are the first two, 1b's the third.
+
+**Aké provides:** the wording of the opt-in email. (Decided: all form and staff emails go to office@akefestival.org; sender "Aké Arts & Book Festival" <office@akefestival.org>; separate Lagos and London lists; the Aké team writes and sends the newsletter, quarterly.)
 
 **Tasks**
 - [ ] Add `zod`. One schema per form, built from the field names the forms already use (e.g. `first`, `email`, `phone`, `c-topic`, `s-type`, `a-kind`, `l-city`).
-- [ ] `src/app/actions/forms.ts`: one Server Action per form. Each one validates, checks the honeypot, applies the rate limit, saves to `submissions`, and emails `STAFF_NOTIFY_EMAIL` through Brevo.
+- [ ] `src/server/actions/forms.ts`: one Server Action per form. Each one validates, checks the honeypot, applies the rate limit, saves to `submissions`, and emails `STAFF_NOTIFY_EMAIL` through Brevo.
 - [ ] Honeypot: a hidden field that real people leave empty; filled means bot, so return fake success and save nothing.
-- [ ] Rate limit (`src/lib/server/rate-limit.ts`): for example, 5 submissions per form per hour per visitor, counted in `rateLimits`.
+- [ ] Cloudflare Turnstile on every public form and the newsletter: the widget in the form, and `src/server/turnstile.ts` verifies the token before anything is saved or sent. A failed check returns a general error.
+- [ ] `Content-Security-Policy-Report-Only` header listing the site's third-party sources (security item 13).
+- [ ] Rate limit (`src/server/rate-limit.ts`): for example, 5 submissions per form per hour per visitor, counted in `rateLimits`.
 - [ ] `SiteForm` (`src/components/ui/site-form.tsx`) takes an `action` prop. It shows a pending state, the real success message, and field errors from the server. Remove the "isn't connected yet" note.
 - [ ] Newsletter (`src/components/ui/newsletter-form.tsx`): create the Brevo contact with **double opt-in**; the Lagos / London / Both choice picks the list(s).
 - [ ] `/newsletter/unsubscribe`: removes the email from the Brevo lists. Brevo's own unsubscribe link in each email keeps working too.
@@ -239,9 +283,9 @@ Each phase lists: **Goal** · **Aké provides** · **Tasks** · **Exit criteria*
 **Aké provides:** starting stock numbers for staging (rough numbers are fine; real ones come in Phase 6).
 
 **Tasks**
-- [ ] `src/lib/server/orders.ts`: `priceCart(lines, deliveryKey)` recomputes every line with `productById`, and delivery with `deliveries` and `FREE_FROM`, all from `src/lib/shop/catalog.ts`. Unknown products, colours or sizes, or a quantity over 20 (the cart's `MAX`), are rejected.
+- [ ] `src/server/orders.ts`: `priceCart(lines, deliveryKey)` recomputes every line with `productById`, and delivery with `deliveries` and `FREE_FROM`, all from `src/lib/shop/catalog.ts`. Unknown products, colours or sizes, or a quantity over 20 (the cart's `MAX`), are rejected.
 - [ ] Stock check against `inventory`. Out-of-stock lines come back to the page with a clear message.
-- [ ] `createOrder` Server Action (`src/app/actions/checkout.ts`): validate customer and address (an address is required unless collecting), price the cart, write an order with status `pending` and a new `reference`.
+- [ ] `createOrder` Server Action (`src/server/actions/checkout.ts`): validate customer and address (an address is required unless collecting), price the cart, write an order with status `pending` and a new `reference`.
 - [ ] The checkout form in `cart-page.tsx` submits to `createOrder` (the browser sends only the cart lines: product, colour, size, quantity).
 - [ ] A seed script for staging `inventory`.
 
@@ -257,7 +301,7 @@ Each phase lists: **Goal** · **Aké provides** · **Tasks** · **Exit criteria*
 **Aké provides:** the Paystack account (test keys are enough to build; live keys come in Phase 6).
 
 **Tasks**
-- [ ] `src/lib/server/paystack.ts`:
+- [ ] `src/server/paystack.ts`:
   - `initialize(order)`: `POST https://api.paystack.co/transaction/initialize` with `email`, `amount` (**kobo** = naira × 100), `reference` (the order's), `callback_url` (`SITE_URL/cart/confirmation`) and `metadata.orderId`.
   - `verify(reference)`: `GET https://api.paystack.co/transaction/verify/{reference}`.
   - `checkSignature(rawBody, header)`: HMAC-SHA512 of the raw body with `PAYSTACK_SECRET_KEY`, compared to `x-paystack-signature` with a constant-time comparison.
@@ -293,7 +337,7 @@ Each phase lists: **Goal** · **Aké provides** · **Tasks** · **Exit criteria*
   - Orders: list with filters by status and date; order detail; buttons to move status (`packed`, `shipped`, `ready_for_collection`, `completed`, `refunded`) with an optional note.
   - Moving to `shipped` or `ready_for_collection` emails the customer.
   - Submissions inbox per form, marked new / read / done.
-  - CSV export of orders and submissions.
+  - CSV export of orders and submissions ("Download as Excel"): pick the form or order status and a date range. Files are UTF-8 with a byte-order mark so Excel shows names like "Aké" correctly, and cells starting with `=`, `+`, `-` or `@` are escaped so a submission can't run a formula in Excel.
   - Stock: view and edit `inventory`.
 - [ ] Refunds happen in the **Paystack dashboard**; staff then mark the order `refunded` in the admin.
 
@@ -351,7 +395,7 @@ Each phase lists: **Goal** · **Aké provides** · **Tasks** · **Exit criteria*
 **Tasks**
 - [ ] Firestore collections `news`, `guests`, `programme`, `products`, `settings/shop` (see [§4](#4-data-model-firestore)).
 - [ ] One-off import script: copies today's content from `src/lib/site/*.ts` and `src/lib/shop/catalog.ts` into Firestore (staging first, then production).
-- [ ] Data functions in `src/lib/server/content.ts` with `"use cache"`, `cacheTag(...)` and `cacheLife(...)` (the project has `cacheComponents` on; read `app/getting-started/caching.md` and `app/getting-started/revalidating.md` first). Pages switch from the code files to these functions with no visual change.
+- [ ] Data functions in `src/server/content.ts` with `"use cache"`, `cacheTag(...)` and `cacheLife(...)` (the project has `cacheComponents` on; read `app/getting-started/caching.md` and `app/getting-started/revalidating.md` first). Pages switch from the code files to these functions with no visual change.
 - [ ] Admin editors under `/admin/content/...`: list, create, edit, publish/unpublish. Image upload to **Firebase Storage**; image hosts added to `images.remotePatterns` in `next.config.ts`.
 - [ ] Saving calls `updateTag(...)` so the page refreshes right away.
 - [ ] Checkout pricing (Phase 2) reads products and delivery settings from Firestore instead of `catalog.ts`; the same "server sets the price" rule applies.
@@ -370,8 +414,7 @@ Each phase lists: **Goal** · **Aké provides** · **Tasks** · **Exit criteria*
 | Decision | Who decides | Blocks |
 |---|---|---|
 | Paystack account opened in Aké's name, and who handles it | Aké | Phase 3 (start the application in Phase 0) |
-| Who receives each form's emails | Aké | Phase 1 |
-| Newsletter sender name, opt-in wording, who writes newsletters | Aké | Phase 1 |
+| Opt-in email wording (sender, lists and who writes newsletters are decided) | Aké | Phase 1 |
 | Real products, photos, prices and stock | Aké | Phase 6 (rough stock for Phase 2) |
 | Who packs and delivers orders; confirm delivery rates and the ₦30,000 free-delivery threshold | Aké | Phase 4 / 6 |
 | Staff who get admin access | Aké | Phase 4 |
@@ -415,3 +458,10 @@ Every change to this plan gets a line here before the code changes.
 | Date | Change | By |
 |---|---|---|
 | 2026-12-16 | Document created: Firebase (Firestore/Auth/Storage), Vercel, Paystack, Brevo; London currency open; CMS as the last phase | — |
+| 2026-12-18 | Decided: every Aké email (form submissions, staff and order alerts, sender, reply-to) goes to office@akefestival.org | Kelechi |
+| 2026-12-18 | Plain-English setup guides added in `docs/guides/`. Firebase: a dedicated `ake-website` service account with only the Cloud Datastore User role; Firestore in europe-west2 (London) | Kelechi |
+| 2026-12-18 | Admin folder `src/app/admin/` created with a README map only (no routes). CSV export detail: Excel-friendly encoding and formula escaping | Kelechi |
+| 2026-12-18 | Phase 1 split: **1a forms** start now (no Brevo template needed: staff alerts are built in code; dev prints them when no Brevo key is set; Cloudflare's Turnstile test keys until Aké's account exists). **1b newsletter** waits for the owner's Brevo opt-in template. Form work is tested on a branch's Preview deploy, not pushed to `main`, until 1a's exit criteria pass. Guide 9 added | Kelechi |
+| 2026-12-18 | All backend code moves into one folder, `src/server/` (Server Actions in `src/server/actions/`). Added Cloudflare Turnstile and its two env vars. Added the Security measures table (headers, 2FA, least-privilege service account, CSP report-only then enforced). Brevo domain, sender and lists done. News content: the stories already on the front end are the content; no WordPress import | Kelechi |
+| 2026-12-19 | Contact form connected (Phase 1a). Emails are coded templates in `src/server/email/` (site look, Aké/Aké London logo), sent with `htmlContent`; each can be replaced by a Brevo transactional template by setting `BREVO_TEMPLATE_*` (same `params` sent either way). Added a confirmation email to the visitor alongside the staff alert. Dev-only preview at `/api/dev/email-preview`. `zod` added | Kelechi |
+| 2026-12-19 | Contact form live on akefestivalredesign.vercel.app: `backend` merged into `main`. Backend work now happens on the `backend` branch and goes to `main` once it works on a Preview | Kelechi |

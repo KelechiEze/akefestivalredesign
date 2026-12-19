@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Firebase / Google service-account key files: never commit
+ake-staging-*.json
+ake-production-*.json
+*-firebase-adminsdk-*.json
+service-account*.json

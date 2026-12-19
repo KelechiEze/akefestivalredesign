@@ -2249,6 +2249,38 @@ details p {
 .ft-form .thanks {
   margin-top: 0;
 }
+/* connected forms: busy button, field errors, hidden honeypot, bot check */
+.ft-submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.ft-err {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+}
+.dark .ft-err,
+.lg-dark .ft-err {
+  color: #ffd9b8;
+}
+.ft-field [aria-invalid="true"] {
+  border-color: var(--orange);
+}
+.thanks.thanks-err {
+  border-left-color: var(--red);
+}
+.ft-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.ft-turnstile:empty {
+  display: none;
+}
 /* link columns */
 .ft-cols {
   display: grid;

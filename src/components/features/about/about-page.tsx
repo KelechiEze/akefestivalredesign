@@ -22,7 +22,8 @@ import Link from "@/components/shared/site-link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { contactTopics, londonPartnerNames, partners, privacyPoints, sec, team, trustees } from "@/lib/site";
-import { SiteForm } from "@/components/ui/site-form";
+import { FieldError, SiteForm } from "@/components/ui/site-form";
+import { sendContact } from "@/server/actions/forms";
 import { SectionDock } from "@/components/shared/section-dock";
 import { Arrow, Chips, Field, LogoTile, PageHero, Reveal, SectionHead, Shutter, Submit } from "@/components/shared/page-kit";
 
@@ -238,11 +239,10 @@ function Contact() {
             </span>
             <h3>Book Buzz Foundation</h3>
             <p>34 Ajanaku Street, Off Salvation Road, Awuse Estate, Opebi, Ikeja, Lagos.</p>
-            <span className="lg-venue-tag">The real form sends to the festival inbox. In this prototype nothing is sent.</span>
           </Reveal>
         </div>
         <Reveal delay={0.15}>
-          <SiteForm className="ft-form ab-form">
+          <SiteForm className="ft-form ab-form" action={sendContact}>
             <div className="ft-fields">
               <Field id="c-name" label="Name" required auto="name" placeholder="Your name" />
               <Field id="c-email" label="Email" type="email" required auto="email" placeholder="you@example.com" />
@@ -250,7 +250,8 @@ function Contact() {
             <Chips name="c-topic" legend="About" options={contactTopics} />
             <div className="ft-field">
               <label htmlFor="c-msg">Message</label>
-              <textarea id="c-msg" placeholder="How can we help?" />
+              <textarea id="c-msg" name="c-msg" required maxLength={5000} placeholder="How can we help?" />
+              <FieldError name="c-msg" />
             </div>
             <div className="ft-row">
               <span />

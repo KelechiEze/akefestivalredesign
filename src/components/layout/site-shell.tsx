@@ -143,8 +143,8 @@ function Header({ path }: { path: string }) {
         transition={{ duration: 0.35, ease }}
       >
         <Link className="logo" href={ldn ? routes.london : routes.home} aria-label={ldn ? "Aké London, home" : "Aké Arts & Book Festival, home"}>
-          <Image className="la" src="/images/brand/ake-logo.png" alt="Aké Arts & Book Festival" width={451} height={180} preload />
-          <Image className="lo" src="/images/brand/ake-london-logo.png" alt="Aké Arts & Book Festival London" width={420} height={240} />
+          <Image className="la" src="/images/brand/ake-logo.png" alt="Aké Arts & Book Festival" width={248} height={104} preload />
+          <Image className="lo" src="/images/brand/ake-london-logo.png" alt="Aké Arts & Book Festival London" width={216} height={104} />
         </Link>
 
         <nav className="main" aria-label="Main" onPointerLeave={() => setHoverKey(null)}>
