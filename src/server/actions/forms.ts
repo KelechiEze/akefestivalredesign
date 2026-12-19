@@ -1,124 +1,71 @@
 "use server";
 /*
-  Server Actions for the site's forms. Each one:
-    1. checks the Cloudflare Turnstile token
-    2. checks the honeypot (filled = bot: pretend success, save nothing)
-    3. applies the rate limit (5 per form per hour per visitor)
-    4. validates every field (zod)
-    5. saves the submission to Firestore `submissions`
-    6. emails office@ and the visitor through Brevo, after the reply is sent
-  It returns only a success flag, a message and field errors.
+  Server Actions for the site's forms. Each one hands its form to runForm()
+  (src/server/forms/pipeline.ts): bot check, honeypot, validation, rate
+  limit, save to Firestore `submissions`, then the office alert and the
+  visitor's confirmation through Brevo.
 */
 import "server-only";
-import { headers } from "next/headers";
-import { after } from "next/server";
-import { FieldValue } from "firebase-admin/firestore";
-import { db } from "../firebase";
-import { brevoTemplateId, staffEmails } from "../env";
-import { verifyTurnstile } from "../turnstile";
-import { checkRateLimit } from "../rate-limit";
-import { sendEmail } from "../brevo";
-import { contactSchema, fieldErrors } from "../forms/schemas";
-import { contactReply, contactStaffAlert, type ContactDetails } from "../email/templates";
-import { HONEYPOT, type FormState } from "./form-state";
+import { runForm } from "../forms/pipeline";
+import { contactSchema, standSchema, waitlistSchema } from "../forms/schemas";
+import { contactReply, contactStaffAlert, standReply, standStaffAlert, waitlistReply, waitlistStaffAlert } from "../email/templates";
+import type { FormState } from "./form-state";
 
-const GENERIC_ERROR = "Sorry, something went wrong and your message wasn't sent. Please try again in a moment, or email office@akefestival.org.";
+const first = (name: string) => name.split(/\s+/)[0];
 
-async function visitorIp(): Promise<string | null> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
-}
-
-function str(formData: FormData, key: string): string | null {
-  const v = formData.get(key);
-  return typeof v === "string" ? v : null;
-}
-
+/** About › Contact us */
 export async function sendContact(_prev: FormState, formData: FormData): Promise<FormState> {
-  const at = Date.now();
-  try {
-    const ip = await visitorIp();
-
-    // 1. bot check
-    if (!(await verifyTurnstile(str(formData, "cf-turnstile-response"), ip))) {
-      return { ok: false, at, message: "We couldn't confirm you're not a robot. Please wait a second and try again." };
-    }
-
-    // 2. honeypot
-    if (str(formData, HONEYPOT)) {
-      return { ok: true, at, message: "Thanks. We've got your message." };
-    }
-
-    // 3. validate (before counting, so typos don't use up the limit)
-    const parsed = contactSchema.safeParse({
-      "c-name": str(formData, "c-name"),
-      "c-email": str(formData, "c-email"),
-      "c-topic": str(formData, "c-topic"),
-      "c-msg": str(formData, "c-msg"),
-    });
-    if (!parsed.success) {
-      return { ok: false, at, message: "Please check the highlighted fields.", errors: fieldErrors(parsed.error) };
-    }
-
-    // 4. rate limit
-    if (!(await checkRateLimit("contact", ip))) {
-      return { ok: false, at, message: "You've sent a few messages already. Please try again in an hour, or email office@akefestival.org." };
-    }
-
-    // 5. save
-    const fields = parsed.data;
-    const ref = await db().collection("submissions").add({
+  return runForm(
+    {
       form: "contact",
-      fields,
-      email: fields["c-email"],
-      status: "new",
-      createdAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
-    });
-
-    // 6. emails, after the visitor has their answer
-    const details: ContactDetails = {
-      name: fields["c-name"],
-      email: fields["c-email"],
-      topic: fields["c-topic"],
-      message: fields["c-msg"],
-      submissionId: ref.id,
-      receivedAt: new Date(at),
-    };
-    after(() => sendContactEmails(details));
-
-    const first = details.name.split(/\s+/)[0];
-    return {
-      ok: true,
-      at,
-      message: `Thanks, ${first}. We've got your message and sent a copy to ${details.email}.`,
-      sent: { first, email: details.email },
-    };
-  } catch (err) {
-    console.error("[forms] sendContact failed", err);
-    return { ok: false, at, message: GENERIC_ERROR };
-  }
+      schema: contactSchema,
+      keys: ["c-name", "c-email", "c-topic", "c-msg"],
+      emailKey: "c-email",
+      emails: ({ fields: f, submissionId, receivedAt }) => {
+        const d = { name: f["c-name"], email: f["c-email"], topic: f["c-topic"], message: f["c-msg"], submissionId, receivedAt };
+        return { visitorName: d.name, staff: contactStaffAlert(d), reply: contactReply(d), templates: { staff: "CONTACT_STAFF", reply: "CONTACT_REPLY" } };
+      },
+      success: (f) => ({ message: `Thanks, ${first(f["c-name"])}. We've got your message and sent a copy to ${f["c-email"]}.`, first: first(f["c-name"]) }),
+      failure: "your message wasn't sent",
+    },
+    formData,
+  );
 }
 
-async function sendContactEmails(c: ContactDetails): Promise<void> {
-  const staff = contactStaffAlert(c);
-  const reply = contactReply(c);
-  const office = staffEmails();
-  const results = await Promise.allSettled([
-    sendEmail({
-      to: office.map((email) => ({ email })),
-      replyTo: { email: c.email, name: c.name },
-      ...staff,
-      templateId: brevoTemplateId("CONTACT_STAFF"),
-    }),
-    sendEmail({
-      to: { email: c.email, name: c.name },
-      replyTo: { email: office[0], name: "Aké Arts & Book Festival" },
-      ...reply,
-      templateId: brevoTemplateId("CONTACT_REPLY"),
-    }),
-  ]);
-  for (const r of results) {
-    if (r.status === "rejected") console.error(`[forms] contact email failed (submission ${c.submissionId})`, r.reason);
-  }
+/** Aké London › Partners › Apply for a stand */
+export async function sendStand(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runForm(
+    {
+      form: "vendors",
+      schema: standSchema,
+      keys: ["s-biz", "s-email", "s-type"],
+      emailKey: "s-email",
+      emails: ({ fields: f, submissionId, receivedAt }) => {
+        const d = { business: f["s-biz"], email: f["s-email"], category: f["s-type"], submissionId, receivedAt };
+        return { visitorName: d.business, staff: standStaffAlert(d), reply: standReply(d), templates: { staff: "STAND_STAFF", reply: "STAND_REPLY" } };
+      },
+      success: (f) => ({ message: `Thank you, ${f["s-biz"]}. Your stand application is in, and we've emailed ${f["s-email"]}.`, first: f["s-biz"] }),
+      failure: "your application wasn't sent",
+    },
+    formData,
+  );
+}
+
+/** Aké London › The waitlist */
+export async function sendWaitlist(_prev: FormState, formData: FormData): Promise<FormState> {
+  return runForm(
+    {
+      form: "waitlist",
+      schema: waitlistSchema,
+      keys: ["l-first", "l-email", "l-city"],
+      emailKey: "l-email",
+      emails: ({ fields: f, submissionId, receivedAt }) => {
+        const d = { first: f["l-first"], email: f["l-email"], interest: f["l-city"], submissionId, receivedAt };
+        return { visitorName: d.first, staff: waitlistStaffAlert(d), reply: waitlistReply(d), templates: { staff: "WAITLIST_STAFF", reply: "WAITLIST_REPLY" } };
+      },
+      success: (f) => ({ message: `Thanks, ${first(f["l-first"])}. You're on the list, and we've emailed ${f["l-email"]}.`, first: first(f["l-first"]) }),
+      failure: "you weren't signed up",
+    },
+    formData,
+  );
 }

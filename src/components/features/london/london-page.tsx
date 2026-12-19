@@ -27,6 +27,8 @@ import { useRef, useState } from "react";
 import { at, calendarHref, LONDON_DATE, londonDay, londonDayPhotos, londonDayPlan, londonFaq, londonPartnerNames, photos, routes, sec } from "@/lib/site";
 import { Icon } from "@/components/ui/icons";
 import { SiteForm } from "@/components/ui/site-form";
+import { waitlistSentCopy } from "@/components/ui/form-sent-modal";
+import { sendWaitlist } from "@/server/actions/forms";
 import { SectionDock } from "@/components/shared/section-dock";
 import { Accordion, Arrow, Chips, DaysToGo, Field, LogoTile, Marquee, PillBtn, Reveal, SectionHead, Shutter, Submit } from "@/components/shared/page-kit";
 import { LineJourney } from "./elizabeth-line";
@@ -378,7 +380,7 @@ export function Waitlist() {
           </Reveal>
         </div>
         <Reveal delay={0.12}>
-          <SiteForm className="ft-form ld-form">
+          <SiteForm className="ft-form ld-form" action={sendWaitlist} sentCopy={waitlistSentCopy}>
             <div className="ft-fields">
               <Field id="l-first" label="First name" required auto="given-name" placeholder="Your first name" />
               <Field id="l-email" label="Email" type="email" required auto="email" placeholder="you@example.com" />

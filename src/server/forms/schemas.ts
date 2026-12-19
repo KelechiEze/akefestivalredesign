@@ -4,7 +4,9 @@
 */
 import "server-only";
 import { z } from "zod";
-import { contactTopics } from "@/lib/site/pages";
+import { contactTopics, londonCategories } from "@/lib/site/pages";
+
+export const WAITLIST_INTEREST = ["London", "Lagos", "Both"] as const;
 
 /** One line of text: no line breaks or control characters (they're used in email subjects). */
 const line = (label: string, max: number) =>
@@ -34,6 +36,18 @@ export const contactSchema = z.object({
 });
 
 export type ContactFields = z.infer<typeof contactSchema>;
+
+export const standSchema = z.object({
+  "s-biz": line("business name", 120),
+  "s-email": email,
+  "s-type": z.enum(londonCategories as [string, ...string[]], { error: "Please choose what you sell." }),
+});
+
+export const waitlistSchema = z.object({
+  "l-first": line("first name", 60),
+  "l-email": email,
+  "l-city": z.enum(WAITLIST_INTEREST, { error: "Please choose London, Lagos or Both." }),
+});
 
 /** The first error for each field, keyed by field name. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {

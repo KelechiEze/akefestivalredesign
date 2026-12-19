@@ -97,7 +97,9 @@ export function turnstileSecret(): string {
   Optional Brevo template ID for an email, e.g. BREVO_TEMPLATE_CONTACT_REPLY=12.
   When set, Brevo's template is used instead of the coded one.
 */
-export function brevoTemplateId(name: "CONTACT_REPLY" | "CONTACT_STAFF"): number | undefined {
+export type TemplateName = "CONTACT_REPLY" | "CONTACT_STAFF" | "STAND_REPLY" | "STAND_STAFF" | "WAITLIST_REPLY" | "WAITLIST_STAFF";
+
+export function brevoTemplateId(name: TemplateName): number | undefined {
   const raw = optional(`BREVO_TEMPLATE_${name}`);
   if (!raw) return undefined;
   const id = Number(raw);

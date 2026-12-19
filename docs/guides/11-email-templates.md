@@ -18,6 +18,19 @@ The site uses the coded email **unless** a Brevo template number has been put
 into Vercel. So the team can take their time, and switching later needs no
 code change: just one setting.
 
+## The emails, form by form
+
+Every form sends two emails: a confirmation to the visitor and an alert to
+office@ (pressing Reply on it answers the visitor).
+
+| Form | Visitor email | Office email | Vercel settings for Brevo templates |
+|---|---|---|---|
+| Contact (About) | "We've got your message" | "New contact message" | `BREVO_TEMPLATE_CONTACT_REPLY`, `BREVO_TEMPLATE_CONTACT_STAFF` |
+| Stands (Aké London › Partners) | "Your Aké London stand application" | "New stand application" | `BREVO_TEMPLATE_STAND_REPLY`, `BREVO_TEMPLATE_STAND_STAFF` |
+| Waitlist (Aké London pages) | "You're on the Aké waitlist" | "New waitlist sign-up" | `BREVO_TEMPLATE_WAITLIST_REPLY`, `BREVO_TEMPLATE_WAITLIST_STAFF` |
+
+Stands and waitlist emails always use the Aké London design (blue).
+
 ## The two contact-form emails
 
 | Email | Goes to | What it says | Vercel setting to swap in a Brevo template |
@@ -50,6 +63,8 @@ With `npm run dev` running, open:
 - Visitor email, Lagos: `http://localhost:3000/api/dev/email-preview?t=contact-reply`
 - Visitor email, London: `http://localhost:3000/api/dev/email-preview?t=contact-reply&city=london`
 - Office email: `http://localhost:3000/api/dev/email-preview?t=contact-staff`
+- Stands: `?t=stand-reply` and `?t=stand-staff`
+- Waitlist: `?t=waitlist-reply` and `?t=waitlist-staff`
 
 These pages only exist on your computer; on the live site they say "Not found".
 
@@ -69,6 +84,10 @@ These pages only exist on your computer; on the live site they say "Not found".
    | `{{ params.message }}` | Their message |
    | `{{ params.received_at }}` | When it came in (Lagos time) |
    | `{{ params.submission_id }}` | Reference number in the database |
+   | `{{ params.business }}`, `{{ params.category }}` | Stands only: business name, what they sell |
+   | `{{ params.interest }}` | Waitlist only: London, Lagos or Both |
+
+   (For stands, `name` and `first_name` hold the business name.)
 
 3. Set the subject line in the template too (the coded subject isn't used
    when a Brevo template is). Sender: "Aké Arts & Book Festival"

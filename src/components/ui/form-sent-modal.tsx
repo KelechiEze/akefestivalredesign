@@ -37,6 +37,32 @@ export const contactSentCopy: SentCopy = {
   ],
 };
 
+export const standSentCopy: SentCopy = {
+  eyebrow: "Stand application sent",
+  title: (name) => `Thank you${name ? `, ${name}` : ""}. Now check your email.`,
+  steps: [
+    {
+      title: "Look for our email",
+      text: "We've sent a confirmation with a copy of your application. If it isn't in your inbox in a few minutes, check your spam or promotions folder and mark us as safe.",
+    },
+    { title: "What happens next", text: "The Aké London team will email you the stand price, size and set-up times, and confirm your place." },
+    { title: "Questions before then?", text: "Write to office@akefestival.org and mention your business name." },
+  ],
+};
+
+export const waitlistSentCopy: SentCopy = {
+  eyebrow: "You're on the waitlist",
+  title: (first) => `You're on the list${first ? `, ${first}` : ""}. Now check your email.`,
+  steps: [
+    {
+      title: "Look for our email",
+      text: "We've just sent you a confirmation. If it isn't in your inbox in a few minutes, check your spam or promotions folder and mark us as safe, so the line-up news finds you.",
+    },
+    { title: "What you'll hear about", text: "The line-up as soon as it's announced, and a reminder before early bird prices end." },
+    { title: "Changed your mind?", text: "Reply to our email or write to office@akefestival.org and we'll take you off the list." },
+  ],
+};
+
 export function FormSentModal({ sent, copy, onClose }: { sent: Sent | null; copy: SentCopy; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const reduce = useReducedMotion();

@@ -15,6 +15,8 @@ import { animate, motion, useInView, useMotionValue, useTransform } from "motion
 import { useEffect, useRef } from "react";
 import { at, londonCategories, londonPartnerNames, partnerTierPlaces, partnerTiers, routes, sec, STANDS } from "@/lib/site";
 import { SiteForm } from "@/components/ui/site-form";
+import { standSentCopy } from "@/components/ui/form-sent-modal";
+import { sendStand } from "@/server/actions/forms";
 import { Arrow, Chips, Field, LogoTile, Marquee, PageHero, Reveal, SectionHead, Shutter, Submit, TiltCard, ease } from "@/components/shared/page-kit";
 
 const CONTACT = at(routes.about, sec.about.contact);
@@ -159,7 +161,7 @@ function Stands() {
           <p className="lp-note">Stand price, size and set-up times go here.</p>
         </div>
         <Reveal delay={0.15}>
-          <SiteForm className="ft-form lp-form">
+          <SiteForm className="ft-form lp-form" action={sendStand} sentCopy={standSentCopy}>
             <div className="ft-fields">
               <Field id="s-biz" label="Business name" required auto="organization" placeholder="Your business" />
               <Field id="s-email" label="Email" type="email" required auto="email" placeholder="you@example.com" />

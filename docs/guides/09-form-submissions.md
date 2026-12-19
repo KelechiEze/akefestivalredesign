@@ -150,7 +150,7 @@ Before building, prove the website can reach the database:
 - [x] `src/server/brevo.ts`: `sendEmail()` through Brevo's API with our own
   HTML (every value escaped). It prints instead of sending when there's no
   key in development.
-- [ ] `src/server/actions/forms.ts`: `sendContact` (done), then `sendStand` and
+- [x] `src/server/actions/forms.ts`: `sendContact`, then `sendStand` and
   `sendWaitlist`. Each runs the six steps in the diagram above.
 
 ### Step 3: Connect the forms (Claude)
@@ -161,7 +161,7 @@ Before building, prove the website can reach the database:
   then it shows a small "I'm human" box.
 - [x] Remove the line on the About page that says "In this prototype nothing
   is sent".
-- [ ] Contact first. Once it passes step 4, do Stands and London sign-up.
+- [x] Contact first. Once it passes step 4, do Stands and London sign-up (built 19 Dec 2026; London sign-up as a waitlist).
 
 > **Built 19 Dec 2026 (contact):** the visitor also gets a branded
 > "we've got your message" email. Designs and how to swap in Brevo templates:
@@ -218,7 +218,7 @@ When every box in steps 4 and 5 is ticked:
 > the site's address is missing in Cloudflare Turnstile → Hostname
 > management. "Sorry, something went wrong" means a Production setting is
 > missing or wrong: Vercel → Deployments → the latest → Logs shows
-> `Missing environment variable …` or `[forms] sendContact failed`. Fix it,
+> `Missing environment variable …` or `[forms] contact failed` (or `vendors` / `waitlist`). Fix it,
 > then Redeploy.
 
 ## Where submissions are seen
