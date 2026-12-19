@@ -15,8 +15,8 @@ export const venue2026 = {
   photo: "/images/venues/silkwood.jpg",
   intro:
     "Everyone is welcome at Ake Festival. The festival venue is in Ikeja GRA which is twelve minutes from the Murtala Mohammed International Airport. Ikeja GRA is safe with many places to eat, drink, stay and make merry. Whether you're an old hand or a rookie traveller, there are hotels in Lagos that will suit your budget. Below are some of the hotels and guest houses that are within walking distance (or a short ride) from the festival venue.",
-  help: "For enquiries, or if you need a hand with securing accommodation, please send an email to logistics@bookbuzzfoundation.org. We're happy to help.",
-  helpEmail: "logistics@bookbuzzfoundation.org",
+  help: "For enquiries, or if you need a hand with securing accommodation, please send an email to office@akefestival.org. We're happy to help.",
+  helpEmail: "office@akefestival.org",
 };
 
 export type Hotel = {

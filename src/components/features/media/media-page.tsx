@@ -27,7 +27,7 @@ const DOCK = [
   { id: S.press, label: "Press" },
   { id: FAQ_ID, label: "FAQ" },
 ];
-export const PRESS_EMAIL = "comms@bookbuzzfoundation.org";
+export const PRESS_EMAIL = "office@akefestival.org";
 const PRESS_RELEASE = "https://docs.google.com/document/d/1c-K2BYUYMUL_U6oZmu0CPFdKUut9PSHZzV-zFePv_AA/edit?usp=sharing";
 
 export function MediaPage() {
