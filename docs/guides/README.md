@@ -24,6 +24,7 @@ These guides are the easy-to-read companion to it.
 | 10 | [Paystack setup (test mode)](10-paystack-setup.md) | Accepting the invite, getting the test secret key, setting the test webhook URL | Keys: do now; code in Phase 3 |
 | 11 | [The form emails](11-email-templates.md) | Our coded email designs, previewing them, and how the team swaps in Brevo templates later | **Contact, stands and waitlist emails done** (19 Dec 2026) |
 | 12 | [Keeping emails out of spam](12-email-deliverability.md) | What's set up on the domain, the one optional DNS change, and how to test each form's emails before launch | DNS checked (19 Dec 2026); tests to run |
+| 13 | [Where form entries go, and how the emails work](13-where-form-entries-go.md) | Firebase (the full record), Brevo emails (automatic and campaigns), the Lagos and London lists, and which lists the team may email. **Share with the team** | Up to date (19 Dec 2026) |
 
 ## Golden rules
 

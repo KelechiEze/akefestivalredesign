@@ -192,6 +192,10 @@ One document per webhook event received (`{ provider, event, reference, received
 
 Kept in **Brevo only** (one list each for Lagos and London; "Both" means both lists). They aren't copied into Firestore, so there's one place to unsubscribe from.
 
+### Brevo lists for form entries
+
+Every form also files the person into a Brevo list, in a folder per city: **Aké Lagos** (Lagos – Contact #8, Lagos Newsletter #3) and **Aké London** (London – Contact #9, London – Stands #10, London – Waitlist #5, London Newsletter #4). Contact messages go to London when the topic is "Aké London", otherwise Lagos. The full entry stays in Firestore `submissions`; Brevo holds the person, their name and their choice (`CONTACT_TOPIC`, `STAND_BUSINESS`, `STAND_CATEGORY`, `WAITLIST_INTEREST`). Only the waitlist and newsletter lists may be sent campaigns; contact and stands lists are records, not mailing lists.
+
 ---
 
 ## 5. Environment variables
@@ -207,7 +211,7 @@ Set them in Vercel (Production and Preview separately) and in `.env.local` for l
 | `BREVO_API_KEY` | 1 | Brevo API key |
 | `BREVO_SENDER_EMAIL` | 1 | The "from" address, on Aké's verified domain |
 | `BREVO_LIST_LAGOS` / `BREVO_LIST_LONDON` | 1 | Brevo list IDs |
-| `BREVO_LIST_WAITLIST` | 1 | Brevo list for London waitlist sign-ups ("Aké London Waitlist" = **5**) |
+| `BREVO_LIST_WAITLIST`, `BREVO_LIST_LONDON_STANDS`, `BREVO_LIST_LAGOS_CONTACT`, `BREVO_LIST_LONDON_CONTACT` | 1 | Brevo lists each form files people into: **5** London – Waitlist, **10** London – Stands, **8** Lagos – Contact, **9** London – Contact ([guide 13](../guides/13-where-form-entries-go.md)) |
 | `BREVO_DOI_TEMPLATE_ID` | 1 | Brevo double opt-in email template |
 | `STAFF_NOTIFY_EMAIL` | 1 | Where form submissions and new-order alerts go. Several addresses allowed, comma-separated; the first is the reply-to on emails to visitors |
 | `BREVO_TEMPLATE_CONTACT_REPLY`, `BREVO_TEMPLATE_CONTACT_STAFF` | 1 | Optional. A Brevo transactional template number; when set, it replaces the coded email ([guide 11](../guides/11-email-templates.md)) |
@@ -470,3 +474,4 @@ Every change to this plan gets a line here before the code changes.
 | 2026-12-19 | Stands (`vendors`) and London sign-up (`waitlist`, until Aké decides it should be the newsletter) forms connected. All forms share one pipeline (`src/server/forms/pipeline.ts`); each sends an office alert and a visitor confirmation (Aké London design), each swappable for a Brevo template (`BREVO_TEMPLATE_STAND_*`, `BREVO_TEMPLATE_WAITLIST_*`) | Kelechi |
 | 2026-12-19 | Rule 10: every form, sign-up, order or request sends the person a confirmation email. Email deliverability checked: Brevo DKIM and DMARC in place on akefestival.org; SPF doesn't list Brevo (optional, see guide 12) | Kelechi |
 | 2026-12-19 | Waitlist: sign-ups also go into Brevo list #5 "Aké London Waitlist" (contact field `WAITLIST_INTEREST` = London / Lagos / Both), so the team can email everyone from Brevo when the line-up is out. No office alert for waitlist sign-ups (nobody needs to reply); still saved in Firestore and confirmed to the person | Kelechi |
+| 2026-12-19 | Brevo organised by city: folders "Aké Lagos" and "Aké London"; new lists Lagos – Contact (#8), London – Contact (#9), London – Stands (#10); waitlist renamed "Aké London – Waitlist" (#5); newsletter lists moved into their city folders. Contact and stands entries now also filed into their list. Guide 13 explains it all | Kelechi |

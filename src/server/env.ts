@@ -107,9 +107,18 @@ export function brevoTemplateId(name: TemplateName): number | undefined {
   return id;
 }
 
-/** Brevo list the London waitlist sign-ups go into ("Aké London Waitlist", #5). */
-export function brevoWaitlistList(): number {
-  const id = Number(required("BREVO_LIST_WAITLIST"));
-  if (!Number.isInteger(id) || id <= 0) throw new Error("BREVO_LIST_WAITLIST must be a Brevo list number.");
+/**
+  Brevo lists that form entries are filed into, by city (Brevo folders
+  "Aké Lagos" and "Aké London"):
+    BREVO_LIST_LAGOS_CONTACT   8   Aké Lagos – Contact
+    BREVO_LIST_LONDON_CONTACT  9   Aké London – Contact
+    BREVO_LIST_LONDON_STANDS  10   Aké London – Stands
+    BREVO_LIST_WAITLIST        5   Aké London – Waitlist
+*/
+export type FormList = "BREVO_LIST_LAGOS_CONTACT" | "BREVO_LIST_LONDON_CONTACT" | "BREVO_LIST_LONDON_STANDS" | "BREVO_LIST_WAITLIST";
+
+export function brevoList(name: FormList): number {
+  const id = Number(required(name));
+  if (!Number.isInteger(id) || id <= 0) throw new Error(`${name} must be a Brevo list number.`);
   return id;
 }
