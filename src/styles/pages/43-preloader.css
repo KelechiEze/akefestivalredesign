@@ -1,6 +1,6 @@
 /* =====================================================================
    Preloader: the Aké logo builds itself on white ("Welcome to", the rings,
-   the words, the shrink, LONDON), then the page splits: left half up,
+   the words, the shrink), then the page splits: left half up,
    right half down. Timings live in preloader.tsx (inline delays).
 
    Units: the logo is laid out in em, where 1em = 100 pixels of the London
@@ -219,12 +219,6 @@
   font-size: 0.225em;
   font-weight: 700;
   color: var(--pl-brown);
-}
-.pl-line.city {
-  top: 2.55em;
-  font-size: 0.58em;
-  font-weight: 700;
-  color: var(--pl-navy);
 }
 
 /* typing: every letter holds its place, and pops in at its moment with a
