@@ -11,9 +11,8 @@
      settles.
   3. "AKÉ" and "ARTS & BOOK FESTIVAL" type themselves in beside the rings,
      large, justified to one width as in the logo.
-  4. The whole mark shrinks to logo size, then "LONDON" types in underneath,
-     in the logo's navy, so every visitor sees the festival is in London too
-     (the owner's call, 2026-12-18: on every page, not just London's).
+  4. The whole mark shrinks to logo size. (No "LONDON" line: removed at the
+     owner's request, 2026-12-19.)
   5. The white page splits down the middle: the left half pulls up, the right
      half pulls down a beat later, cutting the logo cleanly as they go, and the
      hero is there beneath.
@@ -55,10 +54,8 @@ const T = {
   tag: 1.9,
   tagTick: 0.05,
   shrink: 2.55, // the mark shrinks to logo size (0.75s)
-  city: 3.05, // "LONDON" types in
-  cityTick: 0.07,
-  /** the page splits open */
-  out: 3.85,
+  /** the page splits open, a beat after the shrink settles */
+  out: 3.4,
   /** the exit: each half's move (--pl-wipe in the CSS), and the right half's lag behind the left */
   wipe: 0.85,
   lag: 0.12,
@@ -164,7 +161,7 @@ export function Preloader() {
   if (phase === "gone") return null;
 
   return (
-    <div key={run} ref={box} className="pl" role="status" aria-label="Welcome to Aké Arts & Book Festival London">
+    <div key={run} ref={box} className="pl" role="status" aria-label="Welcome to Aké Arts & Book Festival">
       {/* the white page, in two halves that part at the end; each holds a still logo for the cut */}
       <div className="pl-half l" aria-hidden="true" style={{ animationDelay: `${T.out}s` }}>
         <div className="pl-stage" style={{ animationDelay: `${T.out}s` }}>
@@ -230,9 +227,6 @@ function Logo({ still }: { still?: boolean }) {
           </p>
           <p className="pl-line tag">
             <Typed text="ARTS & BOOK FESTIVAL" at={T.tag} tick={T.tagTick} still={still} />
-          </p>
-          <p className="pl-line city">
-            <Typed text="LONDON" at={T.city} tick={T.cityTick} still={still} />
           </p>
         </div>
       </div>
