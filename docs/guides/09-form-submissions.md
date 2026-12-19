@@ -203,7 +203,7 @@ contact form.
 ### Step 6: Sign off and go live (you)
 
 When every box in steps 4 and 5 is ticked:
-- [ ] `npm run build` and `npm run lint` pass, and `npm audit` shows nothing serious.
+- [x] `npm run build` and `npm run lint` pass, and `npm audit` shows nothing serious.
 - [ ] Production settings in Vercel (**Production only**): the same names with
   **production** values: production Firebase (already done), a new
   `RATE_LIMIT_SALT`, `SITE_URL=https://akefestivalredesign.vercel.app` (later
@@ -211,7 +211,15 @@ When every box in steps 4 and 5 is ticked:
   (`ake-website-production`), and the **real** Turnstile keys. Until Aké's
   Cloudflare account exists, the forms can't go live: test keys never go in
   Production.
-- [ ] Merge to `main`. Send one real message on the live site and check that it arrives.
+- [x] Merge to `main` (contact form, 19 Dec 2026).
+- [ ] Send one real message on the live site and check that it arrives.
+
+> **If the live form fails:** "We couldn't confirm you're not a robot" means
+> the site's address is missing in Cloudflare Turnstile → Hostname
+> management. "Sorry, something went wrong" means a Production setting is
+> missing or wrong: Vercel → Deployments → the latest → Logs shows
+> `Missing environment variable …` or `[forms] sendContact failed`. Fix it,
+> then Redeploy.
 
 ## Where submissions are seen
 
