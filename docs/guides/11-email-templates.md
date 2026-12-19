@@ -1,0 +1,91 @@
+# 11. The form emails: our coded designs, and swapping in Brevo templates
+
+**Who:** Claude built the coded emails; **Kelechi** previews and tests them;
+the **Aké team** can later replace any of them with a template made in Brevo.
+
+## The short answer
+
+Yes, the team can make the email templates in Brevo, and we can still send
+emails today. Brevo accepts **either** of these when the website sends an email:
+
+1. **Our own coded email** (the design lives in the website's code). This is
+   what's used now.
+2. **A Brevo template number**, plus the details to fill in (name, message,
+   and so on). The design then lives in Brevo, and the team can change it
+   without a developer.
+
+The site uses the coded email **unless** a Brevo template number has been put
+into Vercel. So the team can take their time, and switching later needs no
+code change: just one setting.
+
+## The two contact-form emails
+
+| Email | Goes to | What it says | Vercel setting to swap in a Brevo template |
+|---|---|---|---|
+| **Message received** | The visitor | "Thanks, Ada. We've got your message", a copy of what they sent, a button to the festival | `BREVO_TEMPLATE_CONTACT_REPLY` |
+| **New contact message** | office@akefestival.org | Name, email, topic, message, time, reference. Pressing **Reply** answers the visitor | `BREVO_TEMPLATE_CONTACT_STAFF` |
+
+Both follow the website's look: white page, the Aké logo on top, **one**
+colour band (red for Lagos; blue with the Aké London logo when the topic is
+"Aké London"), Georgia headings and Arial text, thin grey lines, and the
+address and socials at the bottom.
+
+The logo is loaded from the public website
+(`https://akefestivalredesign.vercel.app/images/brand/...` for now; the
+`SITE_URL` address once it's set to an https address), because an email app
+can't load pictures from your computer.
+
+## On the website after sending
+
+When the form sends, the fields clear and a modal opens, in the same style
+as the newsletter welcome: "Thank you, Ada. Now check your email.", the
+address the copy went to, and three short steps (look in your inbox or spam,
+when we reply, office@ for anything urgent). The wording is in
+`src/components/ui/form-sent-modal.tsx`.
+
+## See the designs (Kelechi)
+
+With `npm run dev` running, open:
+
+- Visitor email, Lagos: `http://localhost:3000/api/dev/email-preview?t=contact-reply`
+- Visitor email, London: `http://localhost:3000/api/dev/email-preview?t=contact-reply&city=london`
+- Office email: `http://localhost:3000/api/dev/email-preview?t=contact-staff`
+
+These pages only exist on your computer; on the live site they say "Not found".
+
+## How the team swaps in a Brevo template (Aké, later)
+
+1. Brevo → **Transactional** → **Templates** → **New template**. (Transactional,
+   not the Marketing/Campaign templates used for the newsletter.)
+2. Design it. Wherever a visitor's detail should appear, type one of these
+   exactly, with the curly brackets:
+
+   | Type this | Shows |
+   |---|---|
+   | `{{ params.first_name }}` | First name, e.g. Ada |
+   | `{{ params.name }}` | Full name |
+   | `{{ params.email }}` | Their email |
+   | `{{ params.topic }}` | What it's about (Aké Lagos, Press, …) |
+   | `{{ params.message }}` | Their message |
+   | `{{ params.received_at }}` | When it came in (Lagos time) |
+   | `{{ params.submission_id }}` | Reference number in the database |
+
+3. Set the subject line in the template too (the coded subject isn't used
+   when a Brevo template is). Sender: "Aké Arts & Book Festival"
+   <office@akefestival.org>.
+4. Save and **activate** the template. Note its number (shown as `#12` or in
+   the address bar).
+5. Kelechi: Vercel → Settings → Environment Variables → add
+   `BREVO_TEMPLATE_CONTACT_REPLY` = that number (or `BREVO_TEMPLATE_CONTACT_STAFF`
+   for the office email) → redeploy. To go back to the coded email, delete the
+   setting and redeploy.
+
+The reply-to address (office@ for the visitor email, the visitor for the
+office email) is set by the website either way.
+
+## Who does what
+
+| Step | Kelechi | Claude | Aké |
+|---|---|---|---|
+| Coded emails | Preview, test | Built them | Approve the look |
+| Brevo templates | Add the template number in Vercel | Help if a detail is missing | Design them in Brevo (whenever ready) |

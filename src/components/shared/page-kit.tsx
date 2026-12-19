@@ -23,6 +23,7 @@ import Link from "@/components/shared/site-link";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { useApp } from "@/components/layout/providers";
+import { FieldError, useFormFeedback } from "@/components/ui/site-form";
 import { usePointerDrift } from "@/lib/use-pointer-drift";
 import { partnerLogo, partners } from "@/lib/site";
 import { Arrow, EchoTitle, Eyebrow, HeroShutter, Reveal, Shutter, ease } from "@/components/shared/motion-kit";
@@ -467,10 +468,21 @@ export function Field({
   placeholder?: string;
   auto?: string;
 }) {
+  const { errors } = useFormFeedback();
   return (
     <div className="ft-field">
       <label htmlFor={id}>{label}</label>
-      <input id={id} type={type} required={required} placeholder={placeholder} autoComplete={auto} />
+      <input
+        id={id}
+        name={id}
+        type={type}
+        required={required}
+        placeholder={placeholder}
+        autoComplete={auto}
+        aria-invalid={errors[id] ? true : undefined}
+        aria-describedby={errors[id] ? `${id}-err` : undefined}
+      />
+      <FieldError name={id} />
     </div>
   );
 }
@@ -495,9 +507,10 @@ export function Chips({ name, legend, options, value, onChange }: { name: string
 }
 
 export function Submit({ children }: { children: React.ReactNode }) {
+  const { pending } = useFormFeedback();
   return (
-    <button className="ft-submit fx" type="submit">
-      {children}
+    <button className="ft-submit fx" type="submit" disabled={pending} aria-disabled={pending}>
+      {pending ? "Sending…" : children}
       <Arrow />
     </button>
   );

@@ -1,21 +1,113 @@
 "use client";
 
 /*
-  The site's forms (newsletter, waitlist, contact, stands). None is wired to
-  a back end yet: submitting sends nothing.
+  The site's forms (newsletter, waitlist, contact, stands).
 
-  On submit the form empties itself (form.reset(): typed text is cleared,
-  radios go back to their first choice). By default a short on-screen note
-  confirms it; a form that passes `onSent` (the newsletter) shows its own
-  confirmation instead and gets the values that were typed.
+  With an `action` (a Server Action from src/server/actions/forms.ts) the form
+  really sends: a hidden honeypot field and the Turnstile bot check go along,
+  the button shows it's busy, then the server's thank-you or the field to fix
+  appears. Fields are kept on an error and cleared on success, and the
+  "check your email" modal (FormSentModal) opens.
+
+  Without an `action` (forms not connected yet) the form empties itself and
+  shows a short note; a form that passes `onSent` (the newsletter) shows its
+  own confirmation instead and gets the values that were typed.
 */
 
-import { useState } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState } from "react";
+import { HONEYPOT, initialFormState, type FormState } from "@/server/actions/form-state";
+import { Turnstile } from "./turnstile";
+import { contactSentCopy, FormSentModal, type Sent, type SentCopy } from "./form-sent-modal";
 
 export type SentForm = { data: FormData; first: string };
+type Action = (prev: FormState, data: FormData) => Promise<FormState>;
 
-/* ---------- generic form: confirms on screen, then clears ---------- */
-export function SiteForm({ className, children, onSent }: { className?: string; children: React.ReactNode; onSent?: (sent: SentForm) => void }) {
+/* ---------- what fields and the button read from their form ---------- */
+const FormContext = createContext<{ errors: Record<string, string>; pending: boolean }>({ errors: {}, pending: false });
+
+export function useFormFeedback() {
+  return useContext(FormContext);
+}
+
+/** The server's message for one field, if any. */
+export function FieldError({ name }: { name: string }) {
+  const { errors } = useFormFeedback();
+  if (!errors[name]) return null;
+  return (
+    <span className="ft-err" id={`${name}-err`} role="alert">
+      {errors[name]}
+    </span>
+  );
+}
+
+/* ---------- generic form ---------- */
+export function SiteForm({
+  className,
+  children,
+  onSent,
+  action,
+  sentCopy = contactSentCopy,
+}: {
+  className?: string;
+  children: React.ReactNode;
+  onSent?: (sent: SentForm) => void;
+  action?: Action;
+  /** Wording of the "check your email" modal shown after a real send. */
+  sentCopy?: SentCopy;
+}) {
+  if (action)
+    return (
+      <ConnectedForm className={className} action={action} sentCopy={sentCopy}>
+        {children}
+      </ConnectedForm>
+    );
+  return <LocalForm className={className} onSent={onSent}>{children}</LocalForm>;
+}
+
+function ConnectedForm({ className, children, action, sentCopy }: { className?: string; children: React.ReactNode; action: Action; sentCopy: SentCopy }) {
+  const [state, formAction, pending] = useActionState(action, initialFormState);
+  const ref = useRef<HTMLFormElement>(null);
+  // the modal shows for the latest successful reply until it is closed
+  const [closedAt, setClosedAt] = useState<number | undefined>();
+  const sent: Sent | null = state.ok && state.sent && state.at !== closedAt ? state.sent : null;
+
+  useEffect(() => {
+    if (state.ok) ref.current?.reset();
+  }, [state]);
+
+  return (
+    <FormContext.Provider value={{ errors: state.errors ?? {}, pending }}>
+      <form
+        ref={ref}
+        className={className}
+        aria-busy={pending}
+        onSubmit={(e) => {
+          // send without React's automatic reset, so fields stay on an error
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          startTransition(() => formAction(data));
+        }}
+      >
+        <div className="ft-hp" aria-hidden="true">
+          <label>
+            Leave this empty
+            <input type="text" name={HONEYPOT} tabIndex={-1} autoComplete="off" />
+          </label>
+        </div>
+        {children}
+        <Turnstile resetKey={state.at} />
+        {state.message && (
+          <div className={`thanks${state.ok ? "" : " thanks-err"}`} role="status">
+            {state.message}
+          </div>
+        )}
+      </form>
+      <FormSentModal sent={sent} copy={sentCopy} onClose={() => setClosedAt(state.at)} />
+    </FormContext.Provider>
+  );
+}
+
+function LocalForm({ className, children, onSent }: { className?: string; children: React.ReactNode; onSent?: (sent: SentForm) => void }) {
   const [msg, setMsg] = useState("");
   return (
     <form
