@@ -701,12 +701,11 @@
 .atm-photo img {
   object-fit: cover;
   object-position: 50% 25%;
-  filter: grayscale(1);
-  transition: filter 0.6s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  /* in full colour (owner's request, 2026-12-19); hover only zooms */
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .atm-lead:hover .atm-photo img,
 .atm-people li:hover .atm-photo img {
-  filter: grayscale(0);
   transform: scale(1.04);
 }
 /* the director: one tall card */
