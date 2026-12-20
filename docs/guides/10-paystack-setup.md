@@ -1,117 +1,107 @@
-# 10. Paystack setup (test mode)
+# 10. Paystack: what's left to do (test mode)
 
-**Status: invite received** (18 Dec 2026). Kehinde Olukoju invited Kelechi
-to the **Book Buzz Foundation** team on Paystack (the foundation behind
-Aké). Next step: accept the invite, then copy the **test** secret key into
-Vercel and `.env.local`.
+**Done already** (no need to repeat): you're in Book Buzz Foundation's
+Paystack team, the test secret key is in Vercel and `.env.local`,
+`CRON_SECRET` is in Vercel, and the payment code is built.
 
-Paystack is the payment page for the Lagos shop. The customer clicks "Pay",
-goes to Paystack's own page, pays by card, bank transfer or USSD, and comes
-back to our site. Card details never touch our website.
+**Test mode** = fake cards, no real money. Everything below is in test mode.
 
-**Test mode** is a practice version of Paystack. It uses fake cards and no
-real money moves. We build and test everything in test mode. Live mode
-only gets switched on at go-live (Phase 6).
+---
 
-## Can we start now?
+## Step A: Check the Test Webhook URL in Paystack (2 minutes)
 
-- **Getting the keys: yes, now.** Test mode works even if Aké's business
-  account is still being approved.
-- **Writing the payment code: not yet.** In the plan, payments are Phase 3.
-  They need the orders that Phase 2 creates, and Phase 2 comes after the
-  forms (Phase 1). So: get the keys ready now, and the code comes in order.
+The webhook is Paystack messaging our website: "this order is paid".
 
-## Step 1: Accept the invite (Kelechi)
+1. Log in at **dashboard.paystack.com**. Check the name at the top left
+   says **Book Buzz Foundation**.
+2. Make sure the switch at the top says **Test mode** (not Live).
+3. Left menu → **Settings** → **API Keys & Webhooks**.
+4. Look at the **Test Webhook URL** box. It must say exactly:
+   ```
+   https://akefestivalredesign.vercel.app/api/paystack/webhook
+   ```
+   No spaces, `https`, and nothing after `webhook`. If it's different or
+   empty, type it in and click **Save changes**.
+5. Leave **Test Callback URL** empty.
+6. **Don't touch the Live Webhook URL.** Book Buzz Foundation may use it
+   for something else. Just take a screenshot of what it says and send it
+   to Claude (it isn't secret).
 
-1. Open the email "You have been invited to join an integration on
-   Paystack" (from noreply@paystack.com) and click the green
-   **Set up my account** button.
-2. Create your Paystack login (your name, a strong password), or sign in
-   if you already have one. The invite link may expire, so do this soon.
-   If it has expired, ask Kehinde to send it again.
-3. Turn on **2-step verification**: click your name (top right) →
-   **Settings** / **Security** → 2FA.
-4. Check you're in the right business: the name at the top left should
-   say **Book Buzz Foundation**. If you belong to more than one business,
-   switch to Book Buzz Foundation there.
+That's it for Paystack's side. The address won't answer until our payment
+code is on that site (Step D). Right now it gives "404 not found", which
+is expected.
 
-You can ignore the email's "Developer Quick Links". The "Paystack Test
-Keys" link just goes to the page in Step 3.
+## Step B: Test on your computer
 
-## Step 2: Switch to Test mode (Kelechi)
+1. Run `npm run dev` and open http://localhost:3000/shop.
+2. Make sure the shop shows **Shop Aké Lagos** (prices in ₦).
+3. Add a few items → **Cart** → fill in your details (use **your own
+   email**) → choose a state → **Pay**.
+4. On Paystack's page (it says Test mode), pay with the test card:
 
-At the top of the dashboard, there's a **Test mode / Live mode** switch.
-Make sure it says **Test mode**. Stay in Test mode for everything below.
+   | Field | Value |
+   |---|---|
+   | Card number | `4084 0840 8408 4081` |
+   | Expiry | any future date, e.g. `12/30` |
+   | CVV | `408` |
+   | PIN / OTP (if asked) | `0000` / `123456` |
 
-## Step 3: Copy the test secret key (Kelechi)
+5. You should see **"Your order is paid"**, and the cart empties.
+6. Check that you got the **[TEST]** receipt, and that the **[TEST]** office
+   alert reached the `STAFF_NOTIFY_EMAIL` addresses.
+7. Try a **declined** card (from Paystack's "Test Payments" docs page).
+   You should see "Your payment didn't go through", get one email about
+   it, and still have your cart.
+8. Start a payment and press **Cancel** on Paystack's page. You're back in
+   the cart.
 
-1. Left menu → **Settings** → **API Keys & Webhooks**.
-2. You'll see two test keys:
-   - **Test Public Key** (`pk_test_…`): **we don't need it.** Our site
-     sends people to Paystack's own page, so the public key isn't used.
-   - **Test Secret Key** (`sk_test_…`): **this is the one.** Click to
-     reveal and copy it. Never paste it in chat, email or WhatsApp.
-3. If you can't see the keys, your role in Aké's team doesn't allow it.
-   Ask Kehinde to change your role to **Developer** or **Admin**
-   (Settings → Teams).
+On your computer, Paystack's webhook can't reach you. That's fine: the
+"paid" page checks with Paystack itself.
 
-## Step 4: Put the key in Vercel and `.env.local` (Kelechi)
+Tell Claude how each step went (and whether **Paystack itself** emailed you
+anything). Claude fixes anything that's off.
 
-| Name | Value | Where |
-|---|---|---|
-| `PAYSTACK_SECRET_KEY` | your `sk_test_…` key | Vercel (Preview + Development) and `.env.local` |
+## Step C: One Vercel setting for the test period
 
-In `.env.local`, add one line:
+Right now, **akefestivalredesign.vercel.app is our test site**, even
+though Vercel calls it "Production". The real akefestival.org isn't on it
+yet. For payments to work there in test mode, Production needs the test
+key and a "yes, test mode on Production is OK for now" switch:
 
-```
-PAYSTACK_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxx
-```
+1. vercel.com → the project → **Settings → Environment Variables**.
+2. Find `PAYSTACK_SECRET_KEY` → **Edit** → tick **Production** too → Save.
+3. **Add** a new one:
+   - Key: `PAYSTACK_ALLOW_TEST_IN_PRODUCTION`
+   - Value: `1`
+   - Tick **Production** only.
+   - Save.
 
-In Vercel: Project → **Settings** → **Environment Variables** → add it and
-tick **Preview** and **Development** only. **Don't tick Production yet.**
-Production gets the live key (`sk_live_…`) at go-live.
+At go-live, Claude will remind you to delete this switch and replace the
+test key with the live one. The website refuses a test key on Production
+without the switch, to stop anyone accidentally launching in test mode.
 
-## Step 5: Set the test webhook URL (Kelechi)
+## Step D: Put the payment code on the test site, then test the webhook
 
-A webhook is Paystack messaging our site to say "this order was paid".
-It's how an order officially gets marked **paid**.
+Claude will commit the code and, with your OK, push it so it goes live on
+akefestivalredesign.vercel.app. Then:
 
-Same page (**API Keys & Webhooks**), still in Test mode:
+1. Open https://akefestivalredesign.vercel.app/api/paystack/webhook in your
+   browser. It should now say **"405"** or **"Method not allowed"**. That
+   means the address exists and is waiting for Paystack (a 404 would mean
+   the code isn't there yet).
+2. Do Step B again on the test site (instead of localhost).
+3. In Paystack → **Transactions** → open your test payment → the
+   **webhook** should show as delivered (**200**).
 
-| Field | What to put |
-|---|---|
-| **Test Webhook URL** | `https://akefestivalredesign.vercel.app/api/paystack/webhook` |
-| **Test Callback URL** | Leave empty. Our code tells Paystack where to send people back to. |
+When all of that passes, test payments are done. 🎉
 
-Click **Save**. This page doesn't exist on our site yet (it gets built in
-Phase 3), so Paystack's messages will fail until then. That's fine for now.
+## Later, at go-live (not now)
 
-## Step 6: Note the test cards (for later testing)
+- Book Buzz Foundation gives you the **live** key, by phone or in person
+  (never in a chat). It replaces the test key on Production, and
+  `PAYSTACK_ALLOW_TEST_IN_PRODUCTION` is deleted.
+- Agree with Kehinde about the **Live Webhook URL** (see your screenshot
+  from Step A).
+- The owner's answers to [guide 16](16-payments-questions-for-ake.md).
 
-When we test in Phase 3, use Paystack's fake cards. The current list is
-in Paystack's docs ("Test Payments"). The usual success card is:
-
-| Field | Value |
-|---|---|
-| Card number | `4084 0840 8408 4081` |
-| Expiry | any future date |
-| CVV | `408` |
-| PIN / OTP (if asked) | `0000` / `123456` |
-
-Check Paystack's docs page for a declined card too, so we can test failure.
-
-## What Aké still needs to do (before go-live, not now)
-
-- Finish the **business verification** (CAC documents, business bank
-  account, director ID/BVN) so Live mode can be switched on.
-- Decide who handles refunds in the dashboard.
-
-## Who does what
-
-| Step | Who |
-|---|---|
-| Open the Paystack business account (Book Buzz Foundation), invite Kelechi | **Aké**, Kehinde Olukoju (done, 18 Dec 2026) |
-| Accept the invite, turn on 2FA, copy the test secret key into Vercel and `.env.local`, set the test webhook URL | **Kelechi** |
-| Write the payment code: send people to Paystack, check the webhook is real, mark orders paid | **Claude** (Phase 3) |
-| Test with fake cards: success, decline, leaving the payment page | **Kelechi** and **Claude** (Phase 3) |
-| Business verification, live keys, live webhook URL | **Aké** and **Kelechi** (Phase 6) |
+More detail on the emails: [guide 14](14-shop-emails.md).

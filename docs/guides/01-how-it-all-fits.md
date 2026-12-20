@@ -57,5 +57,6 @@ click when a step needs a person.
 ## Where the backend code lives
 
 All of it is in one folder: `src/server/`. Every file there is locked to the
-server, so it can never be sent to a visitor's browser. The staff dashboard
-will live in `src/app/admin/` (only a plan for now, see its README).
+server, so it can never be sent to a visitor's browser. The admin dashboard
+lives in `src/app/(admin)/ake-console/` and opens only at a secret address
+(see guide 17). The public pages are in `src/app/(site)/`.

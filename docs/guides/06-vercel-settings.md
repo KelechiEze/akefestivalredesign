@@ -1,41 +1,36 @@
-# 6. Vercel settings: where the keys go
+# 6. Vercel settings: the keys still to add
 
-The website project is already on Vercel: https://akefestivalredesign.vercel.app/
+Website on Vercel: https://akefestivalredesign.vercel.app/ (our test site
+for now; Vercel calls it "Production").
 
-Secret keys are stored in Vercel's **Environment Variables**, which are
-encrypted and only readable by the website's server. That's the only place
-they live online.
-
-## How to add one (Kelechi)
+## How to add or edit one
 
 1. vercel.com → open the project → **Settings → Environment Variables**.
-2. Key: the name from the table below. Value: paste the value.
-3. Tick the right environment:
-   - **Preview**: test versions (use the *staging* Firebase values)
-   - **Production**: the live site (use the *production* Firebase values)
-4. Switch **Sensitive** on for anything marked secret.
-5. Save. Then **redeploy** (Deployments → ⋯ → Redeploy) so the site picks it up.
+2. Key: the name from the table. Value: paste the value.
+3. Tick the environments the table says.
+4. Switch **Sensitive** on for anything secret.
+5. **Save**, then **redeploy** (Deployments → ⋯ → Redeploy) so the site
+   picks it up.
 
-## The list
+Never paste a key into a chat, Claude included.
 
-| Name | Value | Secret? | Status |
+## Already set (nothing to do)
+
+Firebase (staging) ×3, Brevo key, sender and list numbers, staff email,
+rate-limit salt, Cloudflare Turnstile ×2, Paystack test key, `CRON_SECRET`.
+
+## Still to add
+
+| Name | Value | Environments | When |
 |---|---|---|---|
-| `SITE_URL` | `https://akefestivalredesign.vercel.app` for now; `https://akefestival.org` at launch | no | can add now |
-| `FIREBASE_PROJECT_ID` | `project_id` from the key file | no | after Firebase |
-| `FIREBASE_CLIENT_EMAIL` | `client_email` from the key file | yes | after Firebase |
-| `FIREBASE_PRIVATE_KEY` | `private_key` from the key file: the whole value between the quotes, from `-----BEGIN PRIVATE KEY-----` to `-----END PRIVATE KEY-----\n`, exactly as it is | **yes** | after Firebase |
-| `BREVO_API_KEY` | from Brevo (see guide 3) | **yes** | Phase 1 |
-| `BREVO_SENDER_EMAIL` | `office@akefestival.org` | no | can add now |
-| `BREVO_LIST_LAGOS` | `3` | no | can add now |
-| `BREVO_LIST_LONDON` | `4` | no | can add now |
-| `BREVO_DOI_TEMPLATE_ID` | the confirmation template's number | no | Phase 1 |
-| `STAFF_NOTIFY_EMAIL` | `office@akefestival.org` | no | can add now |
-| `RATE_LIMIT_SALT` | a random string: run `openssl rand -base64 32` in Terminal and paste the result | **yes** | Phase 1 |
-| `TURNSTILE_SECRET_KEY` | Cloudflare secret key | **yes** | after Cloudflare |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Cloudflare site key | no | after Cloudflare |
+| `PAYSTACK_SECRET_KEY` | edit it: also tick **Production** (same test key) | Production | **now**, guide 10 Step C |
+| `PAYSTACK_ALLOW_TEST_IN_PRODUCTION` | `1` | Production | **now**, guide 10 Step C. Delete at go-live |
+| `SITE_URL` | `https://akefestivalredesign.vercel.app` (at launch: `https://akefestival.org`) | Production | soon (optional: the site works it out without it) |
+| `BREVO_DOI_TEMPLATE_ID` | the number of the owner's newsletter confirmation template in Brevo | all | when the newsletter is connected |
+| Production Firebase ×3 | from the `ake-production` project | Production | **on hold**, until you tell Claude you're ready |
+| Live `PAYSTACK_SECRET_KEY` | `sk_live_…` from Book Buzz Foundation | Production | go-live only |
 
-## On your own computer (for testing locally)
+## On your own computer
 
-The same names go in a file called `.env.local` in the project folder (use
-the **staging** values). Git ignores this file, so it's never uploaded.
-Type or paste the values yourself: don't paste keys into the chat with Claude.
+The same names go in `.env.local` in the project folder (Git ignores it,
+so it's never uploaded). It already has everything needed for testing.

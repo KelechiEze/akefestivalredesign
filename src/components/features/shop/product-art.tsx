@@ -255,8 +255,13 @@ function LeatherKeyholder({ c, side, id }: { c: Colour; side: "front" | "back"; 
 }
 
 /** One product, drawn. `zoom` frames the print for the detail view. */
-export function ProductArt({ p, colour, view = "front", className }: { p: Product; colour?: Colour; view?: View; className?: string }) {
+export function ProductArt(props: { p: Product; colour?: Colour; view?: View; className?: string }) {
   const id = useId().replace(/:/g, "");
+  return drawProduct({ ...props, id });
+}
+
+/** The drawing itself, without hooks, so the server can also turn it into a PNG for emails (src/server/email/product-png.ts). */
+export function drawProduct({ p, colour, view = "front", className, id }: { p: Product; colour?: Colour; view?: View; className?: string; id: string }) {
   const c = colour ?? p.colours[0];
   const side = view === "back" ? "back" : "front";
   const print = p.print ?? "chest";

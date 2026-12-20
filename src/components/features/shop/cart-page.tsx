@@ -2,31 +2,39 @@
 
 /*
   The cart page (/cart): every line with steppers on the left; on the right
-  the order summary and checkout (#checkout): contact, delivery (with the free
-  delivery threshold), address, and the total. Payment is not connected yet:
-  the pay button says so plainly and keeps the cart as it is.
+  the order summary and checkout (#checkout): contact, deliver or collect,
+  the address, and the total.
+
+  The address depends on the shop (src/lib/shop/address.ts):
+    Shop Aké Lagos   street, landmark, town, state; the state sets the
+                     delivery price (Lagos State or elsewhere in Nigeria)
+    Shop Aké London  UK only: two lines, town, postcode
+  Fields carry autocomplete names so phones fill a saved address in one tap;
+  the state and town start from a rough guess from the visitor's connection
+  (the ake-place cookie, src/proxy.ts), which they can change.
+
+  The form goes to createOrder (src/server/actions/checkout.ts) with the
+  cart lines only; the server checks the address, prices everything and,
+  for Lagos, returns Paystack's payment page, which the browser opens.
+  Shop Aké London is checked the same way, then told its payment isn't
+  switched on yet (Phase 5); the cart stays.
 */
 import Link from "@/components/shared/site-link";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
-import { cart } from "@/lib/shop/cart";
-import { deliveriesFor, freeFrom, money } from "@/lib/shop/catalog";
+import { startTransition, useActionState, useEffect, useState } from "react";
+import { cart, type Line } from "@/lib/shop/cart";
+import { storeState, type Store } from "@/lib/shop/currency";
+import { createOrder } from "@/server/actions/checkout";
+import { initialCheckoutState } from "@/server/actions/checkout-state";
+import { HONEYPOT } from "@/server/actions/form-state";
+import { Turnstile } from "@/components/ui/turnstile";
+import { deliveriesFor, money, type Product } from "@/lib/shop/catalog";
+import { COUNTRY, NIGERIA_STATES, PICKUP_LABEL, deliveryFor, deliveryFrom, readPlaceGuess, type DeliveryMethod } from "@/lib/shop/address";
 import { routes } from "@/lib/site";
 import { Arr, BagIcon, CartLines, FreeBar, useCartTotals } from "./shop-ui";
 
 export function CartPage() {
   const { rows, count, subtotal, store } = useCartTotals();
-  const deliveries = deliveriesFor[store];
-  const [picked, setDel] = useState<string>(deliveries[0].key);
-  const [note, setNote] = useState(false);
-  // the shop may change under the page: fall back to its first delivery option
-  const d = deliveries.find((x) => x.key === picked) ?? deliveries[0];
-  const del = d.key;
-  const free = del !== "pickup" && subtotal >= freeFrom[store];
-  const ship = free ? 0 : d.price;
-  const total = subtotal + ship;
-  const naira = (n: number) => money(n, store);
-  const london = store === "london";
 
   return (
     <div className="sh-page">
@@ -70,89 +78,223 @@ export function CartPage() {
               </button>
             </div>
 
-            <form
-              className="sh-checkout"
-              id="checkout"
-              onSubmit={(e) => {
-                e.preventDefault();
-                /* clear the typed details; the cart and the delivery choice stay */
-                e.currentTarget.reset();
-                setNote(true);
-              }}
-            >
-              <h2>Checkout</h2>
-              <FreeBar subtotal={subtotal} />
-
-              <fieldset className="sh-fs">
-                <legend>Your details</legend>
-                <label>
-                  <span>Full name</span>
-                  <input name="name" autoComplete="name" required placeholder="Your full name" />
-                </label>
-                <label>
-                  <span>Email</span>
-                  <input name="email" type="email" autoComplete="email" required placeholder="you@example.com" />
-                </label>
-                <label>
-                  <span>Phone (for the courier)</span>
-                  <input name="phone" type="tel" autoComplete="tel" required placeholder={london ? "+44…" : "+234…"} />
-                </label>
-              </fieldset>
-
-              <fieldset className="sh-fs">
-                <legend>Delivery</legend>
-                <div className="sh-ship-opts">
-                  {deliveries.map((x) => (
-                    <label key={x.key} className={del === x.key ? "on" : ""}>
-                      <input type="radio" name="delivery" value={x.key} checked={del === x.key} onChange={() => setDel(x.key)} />
-                      <span className="sh-ship-t">
-                        <b>{x.label}</b>
-                        <small>{x.note}</small>
-                      </span>
-                      <em>{x.price === 0 ? "Free" : free ? <s>{naira(x.price)}</s> : naira(x.price)}</em>
-                    </label>
-                  ))}
-                </div>
-                <AnimatePresence initial={false}>
-                  {del !== "pickup" && (
-                    <motion.label className="sh-addr" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
-                      <span>Delivery address</span>
-                      <textarea name="address" autoComplete="street-address" required placeholder={london ? "Street, town, postcode" : "Street, area, city, state"} />
-                    </motion.label>
-                  )}
-                </AnimatePresence>
-              </fieldset>
-
-              <dl className="sh-sum">
-                <div>
-                  <dt>Subtotal</dt>
-                  <dd>{naira(subtotal)}</dd>
-                </div>
-                <div>
-                  <dt>Delivery</dt>
-                  <dd>{ship === 0 ? "Free" : naira(ship)}</dd>
-                </div>
-                <div className="tot">
-                  <dt>Total</dt>
-                  <dd>{naira(total)}</dd>
-                </div>
-              </dl>
-
-              <button className="sh-btn pay" type="submit">
-                Pay {naira(total)} <Arr />
-              </button>
-              <p className="sh-fine">{london ? "Paid securely in pounds. Orders are packed by the Aké London team." : "Paid securely in naira. Orders are packed by the Aké team in Lagos."}</p>
-              <AnimatePresence>
-                {note && (
-                  <motion.p className="sh-note" role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                    Online payment is not switched on yet. Once the payment provider ({london ? "Stripe" : "Paystack"}) is connected, this button takes you to pay. Your cart is saved.
-                  </motion.p>
-                )}
-              </AnimatePresence>
-            </form>
+            <Checkout store={store} subtotal={subtotal} rows={rows} />
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+/* ---------- the checkout form ---------- */
+
+function Checkout({ store, subtotal, rows }: { store: Store; subtotal: number; rows: { l: Line; p: Product }[] }) {
+  const london = store === "london";
+  const fmt = (n: number) => money(n, store);
+  const [method, setMethod] = useState<DeliveryMethod>("deliver");
+  // the rough guess from the visitor's connection; read once (this form only exists in the browser)
+  const [guess] = useState(() => (typeof document === "undefined" ? {} : readPlaceGuess(document.cookie)));
+  const guessedState = guess.region && NIGERIA_STATES.some((s) => s.code === guess.region) ? guess.region : "";
+  // the chosen state, kept per shop so switching shops starts clean
+  const [picked, setPicked] = useState<{ store: Store; code: string } | null>(null);
+  const stateCode = store === "lagos" ? (picked?.store === "lagos" ? picked.code : guessedState) : "";
+
+  const quote = deliveryFor(store, method, { stateCode, subtotal });
+  const total = subtotal + (quote?.price ?? 0);
+  const rates = deliveriesFor[store];
+  const pickup = rates.find((r) => r.key === "pickup")!;
+
+  const [state, checkout, pending] = useActionState(createOrder, initialCheckoutState);
+  const err = state.errors ?? {};
+  // stays busy while the browser leaves for Paystack
+  const leaving = state.ok && !!state.payUrl;
+  const busy = pending || leaving;
+
+  useEffect(() => {
+    if (state.ok && state.payUrl) window.location.assign(state.payUrl);
+  }, [state]);
+
+  const fieldError = (name: string) =>
+    err[name] ? (
+      <span className="ft-err" id={`${name}-err`} role="alert">
+        {err[name]}
+      </span>
+    ) : null;
+  const aria = (name: string) => ({ "aria-invalid": !!err[name], "aria-describedby": err[name] ? `${name}-err` : undefined });
+
+  const deliverNote = london
+    ? rates.find((r) => r.key === "uk")?.note
+    : `${fmt(rates.find((r) => r.key === "lagos")!.price)} in Lagos State · ${fmt(rates.find((r) => r.key === "nigeria")!.price)} elsewhere in Nigeria`;
+  const deliverPrice = () => {
+    if (method === "deliver" && quote) return quote.free ? <><s>{fmt(quote.fullPrice)}</s> Free</> : fmt(quote.price);
+    return `from ${fmt(deliveryFrom(store))}`;
+  };
+
+  return (
+    <form
+      className="sh-checkout"
+      id="checkout"
+      aria-busy={busy}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (busy) return;
+        const data = new FormData(e.currentTarget);
+        // only what's in the cart: the server works out every price
+        data.set("lines", JSON.stringify(rows.map(({ l }) => ({ id: l.id, colour: l.colour, size: l.size, qty: l.qty }))));
+        data.set("store", store);
+        data.set("method", method);
+        startTransition(() => checkout(data));
+      }}
+    >
+      <div className="ft-hp" aria-hidden="true">
+        <label>
+          Leave this empty
+          <input type="text" name={HONEYPOT} tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+      <h2>Checkout</h2>
+      <FreeBar subtotal={subtotal} />
+
+      <fieldset className="sh-fs">
+        <legend>Your details</legend>
+        <label>
+          <span>Full name</span>
+          <input name="name" autoComplete="name" required maxLength={100} placeholder="Your full name" {...aria("name")} />
+          {fieldError("name")}
+        </label>
+        <label>
+          <span>Email</span>
+          <input name="email" type="email" autoComplete="email" required maxLength={200} placeholder="you@example.com" {...aria("email")} />
+          {fieldError("email")}
+        </label>
+        <label>
+          <span>Phone (for the courier)</span>
+          <input name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={30} placeholder={london ? "07700 900123 or +44…" : "0803 123 4567 or +234…"} {...aria("phone")} />
+          {fieldError("phone")}
+        </label>
+      </fieldset>
+
+      <fieldset className="sh-fs">
+        <legend>Delivery</legend>
+        <div className="sh-ship-opts">
+          <label className={method === "deliver" ? "on" : ""}>
+            <input type="radio" name="method-choice" value="deliver" checked={method === "deliver"} onChange={() => setMethod("deliver")} />
+            <span className="sh-ship-t">
+              <b>{london ? "Deliver to a UK address" : "Deliver to my address"}</b>
+              <small>{deliverNote}</small>
+            </span>
+            <em>{deliverPrice()}</em>
+          </label>
+          <label className={method === "pickup" ? "on" : ""}>
+            <input type="radio" name="method-choice" value="pickup" checked={method === "pickup"} onChange={() => setMethod("pickup")} />
+            <span className="sh-ship-t">
+              <b>{PICKUP_LABEL[store]}</b>
+              <small>{pickup.note}</small>
+            </span>
+            <em>Free</em>
+          </label>
+        </div>
+
+        <AnimatePresence initial={false}>
+          {method === "deliver" && (
+            <motion.div key={store} className="sh-addr" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
+              <div className="sh-addr-in">
+                <label>
+                  <span>{london ? "Address line 1" : "Street address"}</span>
+                  <input name="line1" autoComplete="address-line1" required maxLength={150} placeholder={london ? "House number and street" : "e.g. 12 Allen Avenue"} {...aria("line1")} />
+                  {fieldError("line1")}
+                </label>
+                <label>
+                  <span>
+                    {london ? "Address line 2" : "Landmark or directions"} <i className="sh-opt">optional</i>
+                  </span>
+                  <input name="line2" autoComplete="address-line2" maxLength={150} placeholder={london ? "Flat, building" : "e.g. opposite the filling station"} {...aria("line2")} />
+                  {fieldError("line2")}
+                </label>
+                <div className="sh-row2">
+                  <label>
+                    <span>Town or city</span>
+                    <input name="city" autoComplete="address-level2" required maxLength={60} defaultValue={guess.city ?? ""} placeholder={london ? "e.g. London" : "e.g. Ikeja"} {...aria("city")} />
+                    {fieldError("city")}
+                  </label>
+                  {london ? (
+                    <label>
+                      <span>Postcode</span>
+                      <input name="postcode" autoComplete="postal-code" autoCapitalize="characters" required maxLength={10} placeholder="SW1A 1AA" {...aria("postcode")} />
+                      {fieldError("postcode")}
+                    </label>
+                  ) : (
+                    <label>
+                      <span>State</span>
+                      <select name="state" autoComplete="address-level1" required value={stateCode} onChange={(e) => setPicked({ store: "lagos", code: e.target.value })} {...aria("state")}>
+                        <option value="" disabled>
+                          Choose your state
+                        </option>
+                        {NIGERIA_STATES.map((s) => (
+                          <option key={s.code} value={s.code}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                      {fieldError("state")}
+                    </label>
+                  )}
+                </div>
+                <p className="sh-country">
+                  Country: <b>{COUNTRY[store]}</b>
+                  {london && (
+                    <>
+                      {" "}
+                      · We deliver to UK addresses only. Sending to Nigeria?{" "}
+                      <button type="button" className="sh-inline" onClick={() => storeState.set("lagos")}>
+                        Switch to Shop Aké Lagos
+                      </button>
+                    </>
+                  )}
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </fieldset>
+
+      <dl className="sh-sum">
+        <div>
+          <dt>Subtotal</dt>
+          <dd>{fmt(subtotal)}</dd>
+        </div>
+        <div>
+          <dt>Delivery</dt>
+          <dd>{quote ? (quote.price === 0 ? "Free" : fmt(quote.price)) : "Choose your state"}</dd>
+        </div>
+        <div className="tot">
+          <dt>Total</dt>
+          <dd>{fmt(total)}</dd>
+        </div>
+      </dl>
+
+      <Turnstile resetKey={state.at} />
+      <button className="sh-btn pay" type="submit" disabled={busy}>
+        {busy ? (
+          london ? "Checking your details…" : "Opening secure payment…"
+        ) : (
+          <>
+            {quote ? `Pay ${fmt(total)}` : "Continue to payment"} <Arr />
+          </>
+        )}
+      </button>
+      <p className="sh-fine">
+        {london
+          ? "Paid securely in pounds once Shop Aké London's payment is switched on. Orders are packed by the Aké London team."
+          : "Paid securely in naira through Paystack (card, bank transfer or USSD; cards from abroad work too). Orders are packed by the Aké team in Lagos."}
+      </p>
+      <AnimatePresence>
+        {state.message && !state.ok && (
+          <motion.p key={state.at} className="sh-note" role="alert" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+            {state.message}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </form>
   );
 }

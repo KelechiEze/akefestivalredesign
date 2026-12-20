@@ -22,6 +22,7 @@ import { sendEmail } from "../brevo";
 import type { BuiltEmail } from "../email/templates";
 import { fieldErrors } from "./schemas";
 import { HONEYPOT, type FormState } from "../actions/form-state";
+import { logEvent } from "../admin/events";
 
 export type FormName = "contact" | "vendors" | "waitlist";
 
@@ -65,10 +66,14 @@ export async function runForm<S extends z.ZodObject>(spec: FormSpec<S>, formData
     const ip = await visitorIp();
 
     if (!(await verifyTurnstile(str(formData, "cf-turnstile-response"), ip))) {
+      after(() => logEvent("spam.turnstile", `${spec.form} form: failed the bot check`, { form: spec.form }));
       return { ok: false, at, message: "We couldn't confirm you're not a robot. Please wait a second and try again." };
     }
 
-    if (str(formData, HONEYPOT)) return { ok: true, at, message: "Thanks. It's been sent." };
+    if (str(formData, HONEYPOT)) {
+      after(() => logEvent("spam.honeypot", `${spec.form} form: bot filled the hidden field`, { form: spec.form }));
+      return { ok: true, at, message: "Thanks. It's been sent." };
+    }
 
     const raw = Object.fromEntries(spec.keys.map((k) => [k, str(formData, k)]));
     const parsed = spec.schema.safeParse(raw);
@@ -77,6 +82,7 @@ export async function runForm<S extends z.ZodObject>(spec: FormSpec<S>, formData
     }
 
     if (!(await checkRateLimit(spec.form, ip))) {
+      after(() => logEvent("spam.rate-limit", `${spec.form} form: too many sends from one visitor`, { form: spec.form }));
       return { ok: false, at, message: "You've sent this form a few times already. Please try again in an hour, or email office@akefestival.org." };
     }
 
@@ -124,6 +130,9 @@ async function sendFormEmails<S extends z.ZodObject>(spec: FormSpec<S>, saved: S
       : []),
   ]);
   for (const r of results) {
-    if (r.status === "rejected") console.error(`[forms] ${spec.form} email failed (submission ${saved.submissionId})`, r.reason);
+    if (r.status === "rejected") {
+      console.error(`[forms] ${spec.form} email failed (submission ${saved.submissionId})`, r.reason);
+      await logEvent("email.failed", `${spec.form} form email failed`, { form: spec.form, submission: saved.submissionId, reason: String(r.reason).slice(0, 200) });
+    }
   }
 }

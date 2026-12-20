@@ -949,11 +949,21 @@ button.navcart {
   background: #f1efeb;
   color: var(--ink);
 }
+.sh-empty h1,
 .sh-empty h2,
 .sh-empty h3 {
   margin: 0;
   font-size: 22px;
   font-weight: 800;
+}
+/* the order confirmation page: a wider note, a bigger heading */
+.sh-empty.big h1 {
+  max-width: 22ch;
+  font-size: clamp(26px, 3vw, 36px);
+  letter-spacing: -0.02em;
+}
+.sh-empty.big h1 + p {
+  max-width: 52ch;
 }
 .sh-empty p {
   max-width: 34ch;
@@ -1037,6 +1047,7 @@ button.navcart {
   font-weight: 600;
 }
 .sh-fs input:not([type="radio"]),
+.sh-fs select,
 .sh-fs textarea {
   width: 100%;
   padding: 12px 14px;
@@ -1052,12 +1063,60 @@ button.navcart {
   resize: vertical;
 }
 .sh-fs input:focus,
+.sh-fs select:focus,
 .sh-fs textarea:focus {
   outline: none;
   border-color: var(--ink);
 }
 .sh-addr {
   overflow: hidden;
+}
+/* the address fields (inside the collapsing .sh-addr, so the gap is padding) */
+.sh-addr-in {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+.sh-fs select {
+  appearance: none;
+  padding-right: 36px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231d1515' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;
+  cursor: pointer;
+}
+.sh-row2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .sh-row2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.sh-opt {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--muted);
+}
+.sh-country {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.sh-country b {
+  color: var(--ink);
+}
+.sh-inline {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
 }
 .sh-ship-opts {
   display: flex;

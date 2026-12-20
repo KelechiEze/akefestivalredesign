@@ -1,35 +1,69 @@
-# Setup guides (plain English)
+# Where we are: done, and what's left
 
-These guides explain, in simple terms, how each part of the website's
-backend is set up: the exact steps, and **who does what**:
+Plain-English guides for the website's backend. **Kelechi** = you,
+**Claude** = the AI assistant guiding you and writing the code, **Aké** =
+the festival team and site owner. Finished setup guides are deleted, so
+everything listed under "To do" is still to do.
 
-- **Kelechi**: you (the developer)
-- **Claude**: the AI assistant writing the code with you
-- **Aké**: the festival team and site owner
+*Last updated: 20 December 2026.*
 
-The full technical plan is [docs/backend/README.md](../backend/README.md).
-These guides are the easy-to-read companion to it.
+---
 
-| # | Guide | What it covers | Status |
+## ✅ Done and working (test setup)
+
+- **Email (Brevo):** domain verified, sender office@akefestival.org, Lagos
+  and London lists.
+- **Database (Firebase, staging):** forms and orders are saved there.
+- **Robot blocker (Cloudflare Turnstile):** real keys, on every form.
+- **Forms:** contact, stands and London waitlist save, email the office and
+  confirm to the person.
+- **Lagos shop checkout:** full addresses, delivery price from the state,
+  Paystack payments in test mode, every order email, hourly reminders and
+  cancellations.
+- **Vercel keys:** all the test-setup keys, including `CRON_SECRET`.
+
+## 📝 To do, in order
+
+| # | What | Who | Guide |
 |---|---|---|---|
-| 1 | [How it all fits together](01-how-it-all-fits.md) | The big picture, and the order we build things in | Read first |
-| 2 | [The newsletter](02-newsletter.md) | How sign-ups and the newsletter work, and costs | Explained |
-| 3 | [Brevo email setup](03-brevo-email-setup.md) | Domain, sender and lists | **Done** (17–18 Dec 2026) |
-| 4 | [Firebase setup](04-firebase-setup.md) | The database that stores form submissions | Waiting on Aké |
-| 5 | [Cloudflare Turnstile setup](05-cloudflare-turnstile-setup.md) | The spam and bot blocker on the forms | Waiting on Aké |
-| 6 | [Vercel settings (keys)](06-vercel-settings.md) | Where the secret keys go, safely | Partly ready |
-| 7 | [Newsletter designs in Brevo](07-newsletter-designs.md) | Building the Lagos and London newsletter templates | In progress |
-| 8 | [The Firebase key file](08-firebase-key-file.md) | What the downloaded `.json` key is for, where its 3 values go (Vercel, `.env.local`), and deleting it | **Done** (18 Dec 2026) |
-| 9 | [Form submissions](09-form-submissions.md) | Making the contact, stands and waitlist forms save and email office@ (Phase 1a); no Brevo template needed | All three forms built (19 Dec 2026); contact live |
-| 10 | [Paystack setup (test mode)](10-paystack-setup.md) | Accepting the invite, getting the test secret key, setting the test webhook URL | Keys: do now; code in Phase 3 |
-| 11 | [The form emails](11-email-templates.md) | Our coded email designs, previewing them, and how the team swaps in Brevo templates later | **Contact, stands and waitlist emails done** (19 Dec 2026) |
-| 12 | [Keeping emails out of spam](12-email-deliverability.md) | What's set up on the domain, the one optional DNS change, and how to test each form's emails before launch | DNS checked (19 Dec 2026); tests to run |
-| 13 | [Where form entries go, and how the emails work](13-where-form-entries-go.md) | Firebase (the full record), Brevo emails (automatic and campaigns), the Lagos and London lists, and which lists the team may email. **Share with the team** | Up to date (19 Dec 2026) |
+| 1 | Check the **Test Webhook URL** in Paystack, and screenshot the Live one | Kelechi | [10, Step A](10-paystack-setup.md) |
+| 2 | **Test a payment on your computer** (success, declined, cancel) | Kelechi, then tell Claude | [10, Step B](10-paystack-setup.md) |
+| 3 | Two Vercel settings for test payments on the test site | Kelechi | [10, Step C](10-paystack-setup.md) |
+| 4 | Commit and push the payment code, then test the webhook on the test site | Claude (asks you first), then Kelechi | [10, Step D](10-paystack-setup.md) |
+| 5 | Test the reminder and cancelled emails | Kelechi | [14](14-shop-emails.md) |
+| 6 | Send the owner the payment questions and bring back her answers | Kelechi | [16](16-payments-questions-for-ake.md) |
+| 7 | Optional: add Brevo to the domain's SPF record (5 minutes) | Kelechi | [12](12-email-deliverability.md) |
+| 8 | Newsletter designs in Brevo (the owner's confirmation template unlocks the sign-up box) | Kelechi / owner | [7](07-newsletter-designs.md) |
+| 9 | Turn on 2-step verification on Google, Vercel, GitHub, Brevo, Paystack, Cloudflare | Kelechi | — |
+| 10 | **Admin dashboard:** add `ADMIN_PATH`, `ADMIN_SECRET`, `ADMIN_EMAILS` in Vercel and `.env.local`, then sign in once and tell Claude how it went | Kelechi | [17](17-admin-dashboard.md) |
+
+**On hold until you say so:** the production Firebase project (`ake-production`).
+Claude will walk you through it when you're ready.
+
+**Later:** the London payment gateway, London tickets, and
+go-live (real prices, live Paystack key, privacy policy, backups). The full
+list is in the [technical plan](../backend/README.md).
+
+---
+
+## Guides to read or share
+
+| Guide | For |
+|---|---|
+| [1. How it all fits together](01-how-it-all-fits.md) | The big picture |
+| [2. The newsletter](02-newsletter.md) | How sign-ups and the newsletter will work |
+| [6. Vercel keys still to add](06-vercel-settings.md) | You |
+| [11. The form emails](11-email-templates.md) | Swapping in Brevo templates later |
+| [13. Where form entries go](13-where-form-entries-go.md) | **Share with the team** |
+| [14. Shop emails](14-shop-emails.md) | Every order email, and how to test them |
+| [15. How payments work](15-how-payments-work.md) | **Share with the team** |
+| [16. Payments: questions for Aké](16-payments-questions-for-ake.md) | **Send to the owner** |
+| [17. The admin dashboard](17-admin-dashboard.md) | You and the office (share the address in person, never in writing) |
 
 ## Golden rules
 
-1. **Never paste a secret key** (Firebase private key, Brevo API key,
-   Cloudflare secret key, Paystack secret key) into a chat, email, WhatsApp, the group or the code.
-   Keys go only into Vercel's settings, or your own `.env.local` file.
+1. **Never paste a secret key** (Firebase, Brevo, Cloudflare, Paystack,
+   `CRON_SECRET`) into a chat, email, WhatsApp or the code. Keys go only
+   into Vercel or your own `.env.local`.
 2. Accounts belong to **Aké**; Kelechi is added as a member.
 3. Turn on **2-step verification** on every account.
