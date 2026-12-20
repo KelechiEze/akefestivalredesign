@@ -35,7 +35,7 @@ body:has(.ad) {
   --ad-muted: #8f8280;
   --ad-faint: #c4b7b5;
   --ad-line: #f3e9e7;
-  --ad-panel: #fffbfa;
+  --ad-panel: #fff;
   --ad-white: #fff;
   --ad-green: #2fc36e;
   --ad-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -235,7 +235,7 @@ body:has(.ad) {
 .ad-main {
   min-width: 0;
   padding: 30px 38px 44px;
-  background: linear-gradient(180deg, #fff 0%, #fffbfa 100%);
+  background: #fff;
 }
 .ad-top {
   display: flex;
