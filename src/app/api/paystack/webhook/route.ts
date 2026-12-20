@@ -60,6 +60,7 @@ export async function POST(request: Request) {
       currency: String(data.currency ?? ""),
       channel: data.channel ?? null,
       paid_at: data.paid_at ?? null,
+      fees: typeof data.fees === "number" ? data.fees : null,
     });
 
     await eventRef.set({ provider: "paystack", event: body.event, reference, outcome: outcome.result, receivedAt: FieldValue.serverTimestamp() });

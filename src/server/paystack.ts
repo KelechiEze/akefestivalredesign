@@ -53,7 +53,7 @@ export async function initialize(order: Order, origin: string): Promise<string> 
 /** How a payment went, straight from Paystack. */
 export async function verify(reference: string): Promise<PaystackTxn> {
   const data = await call<PaystackTxn>(`/transaction/verify/${encodeURIComponent(reference)}`);
-  return { reference: data.reference, status: data.status, amount: data.amount, currency: data.currency, channel: data.channel ?? null, paid_at: data.paid_at ?? null };
+  return { reference: data.reference, status: data.status, amount: data.amount, currency: data.currency, channel: data.channel ?? null, paid_at: data.paid_at ?? null, fees: data.fees ?? null };
 }
 
 /** True when the x-paystack-signature header matches the raw body. */

@@ -8,6 +8,7 @@ import { customersFrom, FIELD_LABELS, FORM_LABELS, listOrders, listSubmissions, 
 import { toCsv } from "@/server/admin/csv";
 import { STATUS_LABEL, type Status } from "@/lib/admin/order-flow";
 import { formatAddress } from "@/lib/shop/address";
+import { received } from "@/server/orders";
 
 const iso = (t: number) => (t ? new Date(t).toISOString().replace("T", " ").slice(0, 16) + " UTC" : "");
 
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
       orders = orders.filter((o) => (status === "to-pack" ? o.status === "paid" || o.status === "packed" : o.status === status));
     }
     if (type === "payments" && state) orders = orders.filter((o) => paymentState(o.status as Status) === state);
-    header = ["Order", "Placed", "Status", "Payment", "Customer", "Email", "Phone", "Items", "Subtotal", "Delivery", "Delivery price", "Total", "Currency", "Address", "Paid at", "Channel", "Note"];
+    header = ["Order", "Placed", "Status", "Payment", "Customer", "Email", "Phone", "Items", "Subtotal", "Delivery", "Delivery price", "Total", "Paystack fee", "Received", "Currency", "Address", "Paid at", "Channel", "Note"];
     rows = orders.map((o) => [
       o.reference,
       iso(o.createdAt),
@@ -41,6 +42,8 @@ export async function GET(request: Request) {
       o.delivery?.label,
       o.delivery?.price,
       o.total,
+      typeof o.payment?.fee === "number" ? o.payment.fee : "",
+      received(o.payment) ?? "",
       o.currency,
       o.address ? formatAddress(o.address).replace(/\n/g, ", ") : "Collect",
       o.payment?.paidAt ?? "",

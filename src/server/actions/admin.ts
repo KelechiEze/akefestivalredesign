@@ -112,6 +112,7 @@ export async function checkWithPaystack(_prev: ActionState, fd: FormData): Promi
         return done("Paystack says it's paid. The order is now Paid and the emails have gone out.");
       }
       if (outcome.result === "mismatch") return fail("Paystack says paid, but the amount doesn't match the order. Check it in the Paystack dashboard.");
+      refresh();
       return done("Paystack says it's paid. The order was already up to date.");
     }
     if (txn.status === "failed" && order.status === "pending") {

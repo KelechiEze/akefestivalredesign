@@ -95,6 +95,15 @@ akefestivalredesign.vercel.app. Then:
 
 When all of that passes, test payments are done. 🎉
 
+## Paystack fees: who pays, and where to see them
+
+- Paystack keeps a small fee from every real payment (for local cards, about 1.5% + ₦100, capped at ₦2,000; check paystack.com/pricing for current rates).
+- The customer pays the normal price. Paystack takes its fee and sends the rest to **Book Buzz Foundation's** bank account. Book Buzz carries the fee.
+- Example: a ₦10,000 order → ₦250 fee → **₦9,750 received**.
+- The admin dashboard shows all three figures (**Customer paid**, **Paystack fee**, **Received**) on each order, on the Payments page, and in the Excel download.
+- An order paid before fees were recorded says "Not recorded yet": open it and press **Check with Paystack** to fill it in.
+- In test mode no real money moves, so these fees are only examples.
+
 ## Later, at go-live (not now)
 
 - Book Buzz Foundation gives you the **live** key, by phone or in person

@@ -50,7 +50,8 @@ export type Order = {
   customer: { name: string; email: string; phone: string };
   /** null when collecting */
   address: Address | null;
-  payment: { provider: "paystack"; reference: string; channel: string | null; paidAt: string | null; amount: number } | null;
+  /** amount = what the customer paid; fee = what Paystack kept (null = not recorded) */
+  payment: { provider: "paystack"; reference: string; channel: string | null; paidAt: string | null; amount: number; fee?: number | null } | null;
   note?: string;
   reminderSentAt?: unknown;
 };
@@ -164,7 +165,16 @@ export async function getOrder(reference: string): Promise<Order | null> {
 /* ---------- payment results ---------- */
 
 /** What Paystack reports about a transaction (verify response or webhook data). */
-export type PaystackTxn = { reference: string; status: string; amount: number; currency: string; channel?: string | null; paid_at?: string | null };
+export type PaystackTxn = { reference: string; status: string; amount: number; currency: string; channel?: string | null; paid_at?: string | null; fees?: number | null };
+
+/** Paystack's fee in kobo/pence → whole units, or null when Paystack didn't say. */
+const feeOf = (txn: PaystackTxn) => (typeof txn.fees === "number" && Number.isFinite(txn.fees) && txn.fees >= 0 ? txn.fees / 100 : null);
+
+/** What reaches the bank after Paystack's fee, or null when the fee isn't known. */
+export function received(payment: Order["payment"]): number | null {
+  if (!payment || typeof payment.fee !== "number") return null;
+  return Math.round((payment.amount - payment.fee) * 100) / 100;
+}
 
 export type MarkPaidResult =
   | { result: "paid"; order: Order; oversold: string[] } // newly paid now: send the emails
@@ -187,7 +197,15 @@ export async function markPaid(txn: PaystackTxn): Promise<MarkPaidResult> {
     const snap = await tx.get(ref);
     if (!snap.exists) return { result: "not-ours" } as const;
     const order = snap.data() as Order;
-    if (PAID_OR_LATER.includes(order.status)) return { result: "already", order } as const;
+    if (PAID_OR_LATER.includes(order.status)) {
+      // paid before fees were recorded: fill the fee in, nothing else changes
+      const fee = feeOf(txn);
+      if (order.payment && typeof order.payment.fee !== "number" && fee !== null && txn.reference === order.payment.reference) {
+        tx.update(ref, { "payment.fee": fee, updatedAt: FieldValue.serverTimestamp() });
+        return { result: "already", order: { ...order, payment: { ...order.payment, fee } } } as const;
+      }
+      return { result: "already", order } as const;
+    }
 
     if (txn.status !== "success" || txn.amount !== order.total * 100 || txn.currency !== order.currency) {
       tx.update(ref, {
@@ -212,7 +230,7 @@ export async function markPaid(txn: PaystackTxn): Promise<MarkPaidResult> {
       tx.update(invRefs[i], { stock: Math.max(0, stock - l.qty), updatedAt: FieldValue.serverTimestamp() });
     });
 
-    const payment: Order["payment"] = { provider: "paystack", reference: txn.reference, channel: txn.channel ?? null, paidAt: txn.paid_at ?? null, amount: txn.amount / 100 };
+    const payment: Order["payment"] = { provider: "paystack", reference: txn.reference, channel: txn.channel ?? null, paidAt: txn.paid_at ?? null, amount: txn.amount / 100, fee: feeOf(txn) };
     tx.update(ref, {
       status: "paid",
       payment,

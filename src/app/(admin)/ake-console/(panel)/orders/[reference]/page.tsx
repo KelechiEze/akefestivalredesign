@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/server/admin/auth";
 import { adminBase } from "@/server/env";
 import { getAdminOrder, paymentState } from "@/server/admin/data";
+import { received } from "@/server/orders";
 import { checkWithPaystack, saveOrderNote, setOrderStatus } from "@/server/actions/admin";
 import { EMAILS_CUSTOMER, nextStatuses, STATUS_LABEL, type Status } from "@/lib/admin/order-flow";
 import { formatAddress } from "@/lib/shop/address";
@@ -104,8 +105,16 @@ async function OrderDetail({ params }: { params: Promise<{ reference: string }> 
               <dd>{o.payment?.channel ?? "—"}</dd>
               <dt>Paid</dt>
               <dd>{o.payment?.paidAt ? when(Date.parse(o.payment.paidAt)) : "Not paid"}</dd>
-              <dt>Amount</dt>
+              <dt>Customer paid</dt>
               <dd>{o.payment ? money(o.payment.amount, o.currency) : "—"}</dd>
+              {o.payment ? (
+                <>
+                  <dt>Paystack fee</dt>
+                  <dd>{typeof o.payment.fee === "number" ? money(o.payment.fee, o.currency) : <span className="muted">Not recorded yet. Press &ldquo;Check with Paystack&rdquo;</span>}</dd>
+                  <dt>Received</dt>
+                  <dd>{received(o.payment) !== null ? <b>{money(received(o.payment)!, o.currency)}</b> : "—"}</dd>
+                </>
+              ) : null}
               <dt>Reminder</dt>
               <dd>{o.reminderSent ? "“Finish your order” email sent" : "None sent"}</dd>
             </dl>

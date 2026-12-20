@@ -10,6 +10,7 @@ import { requireAdmin } from "@/server/admin/auth";
 import { adminBase, paystackTestMode } from "@/server/env";
 import { listOrders, listPaymentEvents, listSystemEvents, paymentState } from "@/server/admin/data";
 import type { Status } from "@/lib/admin/order-flow";
+import { received } from "@/server/orders";
 import { PageHead } from "../../_components/page-head";
 import { TableSkeleton } from "../../_components/skeleton";
 import { LevelBadge, PaymentBadge } from "../../_components/badge";
@@ -29,6 +30,11 @@ async function Payments({ searchParams }: { searchParams: SP }) {
   const rows = orders.map((o) => ({ o, s: paymentState(o.status as Status) }));
   const shown = rows.filter((r) => state === "all" || r.s === state);
   const sum = (s: string) => rows.filter((r) => r.s === s).reduce((n, r) => n + r.o.total, 0);
+  // successful payments: what customers paid, what Paystack kept, what reaches the bank
+  const paid = rows.filter((r) => r.s === "successful" && r.o.payment).map((r) => r.o.payment!);
+  const paidTotal = paid.reduce((n, p) => n + p.amount, 0);
+  const feeTotal = paid.reduce((n, p) => n + (typeof p.fee === "number" ? p.fee : 0), 0);
+  const feesMissing = paid.filter((p) => typeof p.fee !== "number").length;
   const webhookLog = siteEvents.filter((e) => e.kind.startsWith("webhook.") || e.kind.startsWith("checkout."));
 
   return (
@@ -53,6 +59,13 @@ async function Payments({ searchParams }: { searchParams: SP }) {
         ))}
       </div>
 
+      {paid.length ? (
+        <p className="ad-ph-sub ad-rv" style={{ margin: "14px 0 0" }}>
+          Successful payments: <b>{money(paidTotal)}</b> paid by customers · <b>{money(feeTotal)}</b> Paystack fees · <b>{money(paidTotal - feeTotal)}</b> received
+          {feesMissing ? ` (fee not recorded for ${feesMissing} older order${feesMissing === 1 ? "" : "s"}: open it and press “Check with Paystack”)` : ""}.
+        </p>
+      ) : null}
+
       <section className="ad-panel ad-rv" style={{ "--i": 1 } as React.CSSProperties}>
         <h2 className="ad-h2">{state === "all" ? "Every payment attempt" : PAYMENT_LABEL[state]}</h2>
         {shown.length ? (
@@ -63,6 +76,8 @@ async function Payments({ searchParams }: { searchParams: SP }) {
                   <th>Reference</th>
                   <th>Customer</th>
                   <th className="num">Amount</th>
+                  <th className="num">Paystack fee</th>
+                  <th className="num">Received</th>
                   <th>State</th>
                   <th>Channel</th>
                   <th>Started</th>
@@ -83,6 +98,8 @@ async function Payments({ searchParams }: { searchParams: SP }) {
                       </span>
                     </td>
                     <td className="num">{money(o.total, o.currency)}</td>
+                    <td className="num muted">{typeof o.payment?.fee === "number" ? money(o.payment.fee, o.currency) : "—"}</td>
+                    <td className="num">{received(o.payment) !== null ? money(received(o.payment)!, o.currency) : "—"}</td>
                     <td>
                       <PaymentBadge state={s} />
                     </td>
@@ -101,7 +118,8 @@ async function Payments({ searchParams }: { searchParams: SP }) {
         )}
         <p className="ad-ph-sub" style={{ marginTop: 14 }}>
           Pending = sent to Paystack, not paid yet (a reminder goes at 2 hours). Abandoned = still unpaid after 24 hours, closed automatically. Open an order and press
-          &ldquo;Check with Paystack&rdquo; to ask Paystack directly.
+          &ldquo;Check with Paystack&rdquo; to ask Paystack directly. Paystack fee = what Paystack keeps from each payment; Received = what Paystack pays out to
+          Book Buzz Foundation&rsquo;s bank account.
         </p>
       </section>
 
