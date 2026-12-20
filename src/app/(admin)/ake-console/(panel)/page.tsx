@@ -186,7 +186,7 @@ async function Overview() {
               <div className="ad-mini-label">Problems (failed emails, webhooks)</div>
             </div>
           </div>
-          <p className="ad-ph-sub">{lastCron ? `Unpaid-orders check last ran ${ago(lastCron.at, now)}.` : "The hourly unpaid-orders check hasn't reported yet."}</p>
+          <p className="ad-ph-sub">{lastCron ? `Unpaid-orders check last ran ${ago(lastCron.at, now)}.` : "The daily unpaid-orders check hasn't reported yet."}</p>
         </section>
       </div>
     </>

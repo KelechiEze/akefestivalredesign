@@ -20,7 +20,7 @@ One private page where you see **everything** the website records:
 | **Stock** | How many of each item is left; change it right there |
 | **Activity** | One timeline of everything, including spam that was blocked |
 | **Security** | Who is signed in, which browsers are trusted, the sign-in log, "Sign out everywhere" |
-| **System** | Is everything switched on: Paystack test or live, the hourly check, Brevo credits, missing settings |
+| **System** | Is everything switched on: Paystack test or live, the daily check, Brevo credits, missing settings |
 
 Every list has **Download as Excel** where it makes sense. Pages refresh by
 themselves every 30 seconds.

@@ -59,16 +59,20 @@ Preferences**:
 When you test, note whether Paystack sends anything in **test mode**.
 Paystack's help pages don't say, and we'll write the answer here.
 
-## The hourly check (needs `CRON_SECRET`)
+## The daily check (needs `CRON_SECRET`)
 
-Every hour, Vercel runs a check on unpaid orders. For each one, it first
+Once a day (about 8am Lagos time), Vercel runs a check on unpaid orders.
+Vercel's free Hobby plan allows only one run a day; on the Pro plan it can
+go back to every hour (change `vercel.json` to `0 * * * *`). For each one, it first
 asks Paystack "was this paid?", then:
 
 - **Paid after all** (Paystack's message never arrived): marks it paid and
   sends the receipt and the office alert.
 - **Declined:** marks it failed and sends "didn't go through".
-- **2 hours old:** sends the one reminder.
-- **24 hours old:** cancels it and sends "order cancelled".
+- **2 hours old or more:** sends the one reminder (at the next daily run, so
+  between 2 and 26 hours after they started).
+- **24 hours old or more:** cancels it and sends "order cancelled" (between
+  24 and 48 hours).
 
 It runs on the Vercel site (`CRON_SECRET` is set).
 
@@ -112,6 +116,6 @@ It runs on the Vercel site (`CRON_SECRET` is set).
 
 | Step | Who |
 |---|---|
-| Build the emails, the hourly check and the "Return to your cart" link | **Claude** (done) |
+| Build the emails, the daily check and the "Return to your cart" link | **Claude** (done) |
 | Test every email and note what Paystack sends in test mode | **Kelechi** |
 | Status emails (on its way, ready to collect, refunded) | **Claude**, Phase 4 |

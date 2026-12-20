@@ -1,5 +1,7 @@
 /*
-  Hourly job for unpaid orders (Vercel Cron, vercel.json). Every pending
+  Daily job for unpaid orders (Vercel Cron, vercel.json: 07:00 UTC = 08:00
+  Lagos; the Hobby plan allows one run a day, and Vercel may start it any
+  time within that hour). Every pending
   order is checked with Paystack first, then:
     paid after all (webhook missed) → marked paid, receipt + office alert
     declined                        → failed, "didn't go through" email
@@ -68,7 +70,7 @@ export async function GET(request: Request) {
   after(async () => {
     // expired admin sign-in codes, sessions, trusted browsers and locks
     const cleaned = await cleanUpAdminRecords().catch((err) => (console.error("[cron] admin clean-up failed", err), 0));
-    await logEvent("cron.orders", `Hourly check: ${due.length} unpaid order${due.length === 1 ? "" : "s"} looked at`, { checked: due.length, ...counts, adminRecordsRemoved: cleaned });
+    await logEvent("cron.orders", `Daily check: ${due.length} unpaid order${due.length === 1 ? "" : "s"} looked at`, { checked: due.length, ...counts, adminRecordsRemoved: cleaned });
   });
   return Response.json({ checked: due.length, ...counts });
 }

@@ -25,7 +25,7 @@ const SETTINGS: { name: string; what: string; needed: boolean }[] = [
   { name: "NEXT_PUBLIC_TURNSTILE_SITE_KEY", what: "Bot check (browser)", needed: true },
   { name: "RATE_LIMIT_SALT", what: "Spam limits", needed: true },
   { name: "PAYSTACK_SECRET_KEY", what: "Payments", needed: true },
-  { name: "CRON_SECRET", what: "Hourly unpaid-orders check", needed: true },
+  { name: "CRON_SECRET", what: "Daily unpaid-orders check", needed: true },
   { name: "ADMIN_PATH", what: "Admin address", needed: true },
   { name: "ADMIN_SECRET", what: "Admin sign-in", needed: true },
   { name: "ADMIN_EMAILS", what: "Admins (defaults to the two)", needed: false },
@@ -55,8 +55,8 @@ async function System() {
           <div className="ad-mini-label">Paystack</div>
         </div>
         <div className="ad-mini">
-          <Tone tone={cron && now - cron.at < 2 * 3_600_000 ? "green" : "amber"}>{cron ? ago(cron.at, now) : "Not yet"}</Tone>
-          <div className="ad-mini-label">Hourly check last ran</div>
+          <Tone tone={cron && now - cron.at < 26 * 3_600_000 ? "green" : "amber"}>{cron ? ago(cron.at, now) : "Not yet"}</Tone>
+          <div className="ad-mini-label">Daily check last ran</div>
         </div>
         <div className="ad-mini">
           <Tone tone="blue">{payEvents[0] ? ago(payEvents[0].receivedAt, now) : "None yet"}</Tone>
@@ -96,7 +96,7 @@ async function System() {
           </div>
           {cron && (
             <p className="ad-ph-sub" style={{ marginTop: 14 }}>
-              Last hourly check ({when(cron.at)}):{" "}
+              Last daily check ({when(cron.at)}):{" "}
               {Object.entries(cron.detail)
                 .map(([k, v]) => `${k} ${v}`)
                 .join(" · ")}

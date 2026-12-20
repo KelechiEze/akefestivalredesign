@@ -406,7 +406,7 @@ export async function revokeDevice(actor: string, id: string): Promise<void> {
   await audit(actor, "Removed a trusted browser");
 }
 
-/** Deletes expired challenges, sessions, devices and locks (run by the hourly cron). */
+/** Deletes expired challenges, sessions, devices and locks (run by the daily cron). */
 export async function cleanUpAdminRecords(): Promise<number> {
   const now = Date.now();
   let removed = 0;

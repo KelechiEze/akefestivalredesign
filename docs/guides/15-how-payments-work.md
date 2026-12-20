@@ -82,7 +82,7 @@ email. Either email has a button that puts their items back in the cart.
 ### …they pay, but their phone dies or the internet cuts out before they see the "thank you" page?
 **They're still covered.** Paystack tells our website directly, so the
 order is marked paid and the receipt is sent anyway. As a backup, the
-website also checks with Paystack every hour.
+website also checks with Paystack once a day.
 
 ### …the customer is charged, but office@ never gets an email?
 This should be very rare. Check the **Paystack dashboard → Transactions**
