@@ -35,7 +35,7 @@ const initials = (n: string) =>
     .join("")
     .slice(0, 2);
 
-type Person = { name: string; role: string; note?: string; photo?: string };
+type Person = { name: string; role: string; note?: string; photo?: string; credit?: string };
 
 /* ---------- the card row with its arrows ---------- */
 function useRow() {
@@ -67,8 +67,10 @@ function useRow() {
 }
 
 function RowArrows({ ends, go, label }: { ends: { start: boolean; end: boolean }; go: (d: 1 | -1) => void; label: string }) {
+  // nothing to scroll: no arrows
+  if (ends.start && ends.end) return null;
   return (
-    <div className="pc-arrows">
+    <div className="abp-arrows">
       <button type="button" onClick={() => go(-1)} disabled={ends.start} aria-label={`Previous ${label}`}>
         <Arrow back />
       </button>
@@ -81,11 +83,11 @@ function RowArrows({ ends, go, label }: { ends: { start: boolean; end: boolean }
 
 function PersonCard({ p, i, lead, kicker }: { p: Person; i: number; lead?: boolean; kicker: string }) {
   return (
-    <li className={`pc-card${lead ? " is-lead" : ""}${p.photo ? "" : " is-empty"}`} tabIndex={0} style={{ "--i": i } as React.CSSProperties}>
+    <li className={`abp-card${lead ? " is-lead" : ""}${p.photo ? "" : " is-empty"}`} tabIndex={0} style={{ "--i": i } as React.CSSProperties}>
       {p.photo ? (
-        <Image className="pc-img" src={p.photo} alt={p.name} fill sizes="(max-width: 600px) 70vw, 280px" />
+        <Image className="abp-img" src={p.photo} alt={p.name} fill sizes="(max-width: 600px) 70vw, 280px" />
       ) : (
-        <span className="pc-ph" aria-hidden="true">
+        <span className="abp-ph" aria-hidden="true">
           <svg viewBox="0 0 120 140" fill="currentColor">
             <circle cx="60" cy="50" r="24" />
             <path d="M14 140c0-28 20.6-46 46-46s46 18 46 46Z" />
@@ -93,18 +95,19 @@ function PersonCard({ p, i, lead, kicker }: { p: Person; i: number; lead?: boole
           <small>Photo to come</small>
         </span>
       )}
-      <span className="pc-cap">
+      <span className="abp-cap">
         <b>{p.name}</b>
         <small>{p.role}</small>
       </span>
-      <span className="pc-open">
-        <span className="pc-open-top">
+      <span className="abp-open">
+        <span className="abp-open-top">
           <b>{p.name}</b>
           <small>{p.role}</small>
         </span>
-        {p.note && <span className="pc-note">{p.note}</span>}
-        <span className="pc-foot">
-          <span className="pc-mono" aria-hidden="true">
+        {p.note && <span className="abp-note">{p.note}</span>}
+        {p.credit && <small className="abp-credit">{p.credit}</small>}
+        <span className="abp-foot">
+          <span className="abp-mono" aria-hidden="true">
             {initials(p.name)}
           </span>
           {kicker}
@@ -118,23 +121,23 @@ function PersonCard({ p, i, lead, kicker }: { p: Person; i: number; lead?: boole
 export function Team() {
   const { row, ends, go } = useRow();
   return (
-    <section className="lg-sec ab-team pc" id={S.team} aria-labelledby="ab-tm-t">
+    <section className="lg-sec ab-team abp" id={S.team} aria-labelledby="ab-tm-t">
       <div className="lg-wrap">
-        <div className="pc-head">
+        <div className="abp-head">
           <div>
             <Reveal as="p" className="abt-pill">
               <i aria-hidden="true" /> Book Buzz Foundation
             </Reveal>
-            <Reveal as="h2" id="ab-tm-t" className="pc-title" delay={0.05}>
+            <Reveal as="h2" id="ab-tm-t" className="abp-title" delay={0.05}>
               Meet the <em>Aké Team</em>
             </Reveal>
-            <Reveal as="p" className="pc-sub" delay={0.1}>
+            <Reveal as="p" className="abp-sub" delay={0.1}>
               A small team of women · {team.length} people, {trustees.length} trustees.
             </Reveal>
           </div>
           <RowArrows ends={ends} go={go} label="team member" />
         </div>
-        <ul ref={row} className="pc-row" aria-label="The Aké Team">
+        <ul ref={row} className="abp-row" aria-label="The Aké Team">
           {team.map((m, i) => (
             <PersonCard key={m.name} p={m} i={i} lead={i === 0} kicker="Aké Team" />
           ))}
@@ -163,23 +166,23 @@ export function Team() {
 export function LondonCollaborators() {
   const { row, ends, go } = useRow();
   return (
-    <section className="lg-sec ldn pc pc-ldn" id={LDN_COLLAB} aria-labelledby="abl-t">
+    <section className="lg-sec ldn abp abp-ldn" id={LDN_COLLAB} aria-labelledby="abl-t">
       <div className="lg-wrap">
-        <div className="pc-head">
+        <div className="abp-head">
           <div>
             <Reveal as="p" className="abt-pill">
               <i aria-hidden="true" /> Aké London · 3 July 2027
             </Reveal>
-            <Reveal as="h2" id="abl-t" className="pc-title" delay={0.05}>
+            <Reveal as="h2" id="abl-t" className="abp-title" delay={0.05}>
               Aké London <em>Collaborators</em>
             </Reveal>
-            <Reveal as="p" className="pc-sub" delay={0.1}>
+            <Reveal as="p" className="abp-sub" delay={0.1}>
               The people working closely with the Aké Team on Aké London.
             </Reveal>
           </div>
           <RowArrows ends={ends} go={go} label="collaborator" />
         </div>
-        <ul ref={row} className="pc-row" aria-label="Aké London Collaborators">
+        <ul ref={row} className="abp-row" aria-label="Aké London Collaborators">
           {londonCollaborators.map((p, i) => (
             <PersonCard key={p.name} p={p} i={i} lead={i === 0} kicker="Aké London" />
           ))}
@@ -190,15 +193,16 @@ export function LondonCollaborators() {
 }
 
 /* ---------- collaborators: Partners → Sponsors → Supporters ---------- */
-const COLS = 4;
 export function Collaborators({ city }: { city?: "London" }) {
   const list = city ? collaborators.filter((c) => c.city === city) : collaborators;
   const tiers = collaboratorTiers.map((t) => ({
     ...t,
     names: [...new Set(list.filter((c) => c.tier === t.tier).map((c) => c.name))],
   }));
-  // every tier fills the same number of rows, so the grid never changes height
-  const cells = Math.ceil((Math.max(...tiers.map((t) => t.names.length)) + 1) / COLS) * COLS;
+  // one row: as many columns as the largest tier needs (its logos and the "Become a …" tile),
+  // so every tier has the same grid and only the smaller ones have an empty tile or two
+  const cols = Math.min(6, Math.max(3, ...tiers.map((t) => t.names.length + 1)));
+  const cells = Math.ceil((Math.max(...tiers.map((t) => t.names.length)) + 1) / cols) * cols;
   const [on, setOn] = useState(0);
   const [seen, setSeen] = useState(false);
   const [inView, setInView] = useState(false);
@@ -286,7 +290,7 @@ export function Collaborators({ city }: { city?: "London" }) {
                       {t.names.length} {t.names.length === 1 ? word : t.title.toLowerCase()}
                     </span>
                   </div>
-                  <ul className="abc-grid">
+                  <ul className="abc-grid" style={{ "--cols": cols } as React.CSSProperties}>
                     {t.names.map((n, k) => {
                       const cities = list.filter((c) => c.name === n && c.tier === t.tier).map((c) => c.city);
                       return (
