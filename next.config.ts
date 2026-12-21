@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PROGRAMME_LIVE } from "./src/lib/site/flags";
 
 /*
   Old akefestival.org URLs → their new home in the approved structure, so
@@ -18,9 +19,9 @@ const legacy: [string, string][] = [
   ["/whats-on/:path*", "/lagos/whats-on"],
   ["/book-quiz", "/lagos/whats-on#book-quiz"],
   ["/ake-review/:path*", "/review"],
-  ["/media-gallery", "/media#gallery"],
-  ["/press", "/media#press"],
-  ["/press-pass", "/media#press"],
+  ["/media-gallery", "/media/gallery"],
+  ["/press", "/media/press"],
+  ["/press-pass", "/media/press"],
   ["/akefest-blog/:path*", "/news"],
   ["/about-the-festival/partners", "/about#partners"],
   ["/about-the-festival/contact", "/about#contact"],
@@ -51,6 +52,13 @@ const nextConfig: NextConfig = {
       // pages not built yet: temporary (307) until they exist
       { source: "/publications", destination: "/shop?cat=review", permanent: false },
       { source: "/checkout", destination: "/cart#checkout", permanent: false },
+      // Aké London: Eat the Book is now a box in About the day; London's gallery has no Aké Lagos year pages
+      // Aké London stands: the application form is on the Partners page
+      { source: "/london/apply/vendors", destination: "/london/partners#stands", permanent: false },
+      { source: "/london/eat-the-book", destination: "/london#about-the-day", permanent: true },
+      { source: "/london/media/gallery/:year", destination: "/london/media/gallery", permanent: false },
+      // the London programme is hidden until it is launched (PROGRAMME_LIVE in src/lib/site/flags.ts)
+      ...(PROGRAMME_LIVE ? [] : [{ source: "/london/programme", destination: "/london", permanent: false }]),
     ];
   },
   // covers are shown large and in 3D, so they get a higher quality than photos

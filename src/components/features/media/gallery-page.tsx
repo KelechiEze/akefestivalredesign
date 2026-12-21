@@ -6,10 +6,16 @@
   the year written large over it. Years with no photos online get a branded
   tile (the Aké rings) rather than someone else's picture. Each tile opens
   the year's page.
+
+  On Aké London pages it is "Aké London in pictures": the photos of the
+  London festival only, by category (londonGallery), and an empty, ready
+  gallery until there are photos.
 */
 import Image from "next/image";
+import { useState } from "react";
+import { usePathname } from "next/navigation";
 import Link from "@/components/shared/site-link";
-import { archive, routes, sec, youtubeChannel, type ArchiveYear } from "@/lib/site";
+import { archive, isLondon, londonGallery, routes, sec, youtubeChannel, type ArchiveYear } from "@/lib/site";
 import { Arrow, Reveal, SectionHead } from "@/components/shared/page-kit";
 import { PhotoCloud } from "./photo-cloud";
 
@@ -22,10 +28,19 @@ function cover(y: ArchiveYear): string | null {
 }
 
 export function GalleryPage() {
+  const ldn = isLondon(usePathname());
+  if (ldn) return <LondonGallery />;
   return (
     <div className="lg pg gp">
-      <section className="gp-cloud" aria-label="Aké in pictures">
-        <PhotoCloud title={["Aké in", "pictures"]} sub="Fourteen years of books, stages and the people in between. Click any photo." />
+      <section className="gp-cloud" aria-label="Aké Lagos in pictures">
+        <PhotoCloud
+          title={[
+            <>
+              Aké <span className="pic-city lagos">Lagos</span>
+            </>,
+            "in pictures",
+          ]}
+          sub="Fourteen years of books, stages and the people in between. Click any photo." />
         <a className="gp-down" href="#years" aria-label="Browse by year">
           <span>Browse by year</span>
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -79,6 +94,59 @@ export function GalleryPage() {
             </a>
             .
           </p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/* ---------- Aké London in pictures: by category, ready for the festival's photos ---------- */
+function LondonGallery() {
+  const [cat, setCat] = useState(0);
+  const c = londonGallery[cat];
+  return (
+    <div className="lg pg gp">
+      <section className="lg-sec lgal" aria-labelledby="lgal-t">
+        <div className="lg-wrap">
+          <SectionHead
+            id="lgal-t"
+            tone="blue"
+            eyebrow="Aké London · Saturday 3 July 2027"
+            title={
+              <>
+                Aké <span className="pic-city london">London</span> in pictures
+              </>
+            }
+            side="Photos from the day, by category."
+          />
+          <div className="md-kinds lgal-cats" role="group" aria-label="Categories">
+            {londonGallery.map((g, i) => (
+              <button key={g.category} type="button" aria-pressed={i === cat} onClick={() => setCat(i)}>
+                {g.category}
+              </button>
+            ))}
+          </div>
+          {c.photos.length ? (
+            <ul className="lgal-grid">
+              {c.photos.map((src, i) => (
+                <Reveal as="li" key={src} delay={(i % 4) * 0.05}>
+                  <Image src={src} alt={`${c.category}, Aké London`} fill sizes="(max-width: 700px) 46vw, (max-width: 1100px) 30vw, 300px" />
+                </Reveal>
+              ))}
+            </ul>
+          ) : (
+            <div className="lgal-empty">
+              <span className="lgal-empty-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="6" width="18" height="14" rx="2.5" />
+                  <circle cx="12" cy="13" r="3.6" />
+                  <path d="M8.5 6 10 3.8h4L15.5 6" />
+                </svg>
+              </span>
+              <b>{c.category}: photos coming soon</b>
+              <p>Photos from Aké London go up here after the festival on Saturday 3 July 2027.</p>
+            </div>
+          )}
         </div>
       </section>
     </div>

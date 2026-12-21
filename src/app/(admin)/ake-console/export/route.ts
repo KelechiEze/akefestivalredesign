@@ -4,6 +4,7 @@
   Checks the admin session itself and records every download in the audit log.
 */
 import { requireAdmin, audit } from "@/server/admin/auth";
+import { canView } from "@/lib/admin/access";
 import { customersFrom, FIELD_LABELS, FORM_LABELS, listOrders, listSubmissions, paymentState, submissionName } from "@/server/admin/data";
 import { toCsv } from "@/server/admin/csv";
 import { STATUS_LABEL, type Status } from "@/lib/admin/order-flow";
@@ -19,6 +20,9 @@ export async function GET(request: Request) {
   const status = url.searchParams.get("status") ?? "";
   const state = url.searchParams.get("state") ?? "";
   const form = url.searchParams.get("form") ?? "";
+  // each download belongs to an area: the admin needs at least view access to it
+  const area = type === "entries" ? "entries" : "orders";
+  if (!canView(admin.access, area)) return new Response("You don't have access to this download.", { status: 403 });
   let header: string[] = [];
   let rows: unknown[][] = [];
 

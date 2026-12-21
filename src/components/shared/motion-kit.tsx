@@ -28,7 +28,7 @@ export function EchoTitle({
   e1 = "#f38a32",
   e2 = "#ad1f1f",
 }: {
-  children: string;
+  children: React.ReactNode;
   id?: string;
   as?: "h1" | "h2";
   className?: string;

@@ -674,7 +674,7 @@ nav.main .col li a:focus-visible .arr {
 .actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   flex: none;
 }
 /* Watch live: outline pill, fills red */
@@ -1187,6 +1187,7 @@ li.london .mobsubs a:hover {
   }
   .actions {
     margin-left: auto;
+    gap: 10px;
   }
   .menubtn {
     display: block;

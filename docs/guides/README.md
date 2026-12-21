@@ -5,7 +5,7 @@ Plain-English guides for the website's backend. **Kelechi** = you,
 the festival team and site owner. Finished setup guides are deleted, so
 everything listed under "To do" is still to do.
 
-*Last updated: 20 December 2026.*
+*Last updated: 21 December 2026. Progress overview: [guide 18](18-project-progress.md).*
 
 ---
 
@@ -36,6 +36,9 @@ everything listed under "To do" is still to do.
 | 8 | Newsletter designs in Brevo (the owner's confirmation template unlocks the sign-up box) | Kelechi / owner | [7](07-newsletter-designs.md) |
 | 9 | Turn on 2-step verification on Google, Vercel, GitHub, Brevo, Paystack, Cloudflare | Kelechi | — |
 | 10 | **Admin dashboard:** add `ADMIN_PATH`, `ADMIN_SECRET`, `ADMIN_EMAILS` in Vercel and `.env.local`, then sign in once and tell Claude how it went | Kelechi | [17](17-admin-dashboard.md) |
+| 11 | Add the dashboard users once LS sends their emails (new **Users** page) | Kelechi | [19, section 1](19-meeting-follow-ups.md) |
+| 12 | Send LS the page-text spreadsheet and the list of things waiting on her | Kelechi | [19, sections 4–5](19-meeting-follow-ups.md) |
+| 13 | Ask Comms for sharper book covers, London photos and partner details | Kelechi | [19, sections 2, 3 and 6](19-meeting-follow-ups.md) |
 
 **On hold until you say so:** the production Firebase project (`ake-production`).
 Claude will walk you through it when you're ready.
@@ -58,7 +61,9 @@ list is in the [technical plan](../backend/README.md).
 | [14. Shop emails](14-shop-emails.md) | Every order email, and how to test them |
 | [15. How payments work](15-how-payments-work.md) | **Share with the team** |
 | [16. Payments: questions for Aké](16-payments-questions-for-ake.md) | **Send to the owner** |
+| [19. Meeting follow-ups](19-meeting-follow-ups.md) | Dashboard users, covers, photos, what LS and Comms owe |
 | [17. The admin dashboard](17-admin-dashboard.md) | You and the office (share the address in person, never in writing) |
+| [18. How far along the project is](18-project-progress.md) | **Share with the team**: progress by phase and next steps |
 
 ## Golden rules
 

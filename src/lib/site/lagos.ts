@@ -112,10 +112,11 @@ export const guests2026: Guest[] = [
 
 /** What's On: a festival photo for the strands that have one. */
 export const whatsOnPhotos: Partial<Record<IconName, string>> = {
-  book: G("DSC04384"),
-  panel: G("DSC04149"),
-  poem: G("IMG_8157"),
-  shop: G("IMG_9125"),
+  book: G("2026-bookchat-ours-where-you-go"),
+  panel: G("2026-panel-granta-2"),
+  film: G("2026-film"),
+  poem: G("2026-palm-wine-poetry"),
+  shop: G("2026-bookstore-browsing"),
   music: G("DSC04184"),
 };
 

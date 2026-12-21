@@ -468,7 +468,7 @@ export function RegisterBlock() {
 const ROLES = [
   { icon: "panel" as const, t: "Volunteer", d: "Help run three days of sessions, signings and shows.", cta: "Apply to volunteer", href: routes.lagosVolunteer },
   { icon: "shop" as const, t: "Vendors", d: "Food, books, crafts and fashion stands at the festival.", cta: "Apply for a stand", href: routes.lagosVendors },
-  { icon: "mic" as const, t: "Press pass", d: "Accreditation for journalists and content creators.", cta: "Apply for a pass", href: at(routes.media, sec.media.press) },
+  { icon: "mic" as const, t: "Press pass", d: "Accreditation for journalists and content creators.", cta: "Apply for a pass", href: routes.mediaPress },
 ];
 export function InvolvedBlock() {
   return (

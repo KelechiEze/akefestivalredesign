@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminBase } from "@/server/env";
 import { FIELD_LABELS, FORM_LABELS, getSubmission, submissionName } from "@/server/admin/data";
 import { setEntryStatus } from "@/server/actions/admin";
@@ -16,7 +16,7 @@ import { IconArrowLeft, IconMail } from "../../../_components/icons";
 import { when } from "../../../_components/format";
 
 async function Entry({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireAccess("entries");
   const base = adminBase();
   const { id } = await params;
   const e = await getSubmission(id);

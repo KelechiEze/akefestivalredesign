@@ -1,7 +1,7 @@
 /* Activity: one timeline of everything (orders, form entries, site events, admin actions), newest first. */
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminBase } from "@/server/env";
 import { listAudit, listOrders, listSubmissions, listSystemEvents, requestTime } from "@/server/admin/data";
 import { buildActivity, type ActivityKind } from "@/server/admin/activity";
@@ -23,7 +23,7 @@ const KIND_TONE: Record<ActivityKind, string> = { order: "green", entry: "blue",
 const KIND_LABEL: Record<ActivityKind, string> = { order: "Order", entry: "Entry", site: "Site", admin: "Admin" };
 
 async function Activity({ searchParams }: { searchParams: SP }) {
-  await requireAdmin();
+  await requireAccess("watch");
   const base = adminBase();
   const sp = await searchParams;
   const show = KINDS.find((k) => k.key === sp.show)?.key ?? "all";

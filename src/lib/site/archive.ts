@@ -57,10 +57,11 @@ export const archive: ArchiveYear[] = [
       { id: "OvVZQNy3X3c", kind: "music", title: "Savy Henry" },
     ],
     gallery: {
-      bookchat: ["https://i.ytimg.com/vi/TNK0x_i-VM8/maxres2.jpg", "https://i.ytimg.com/vi/3WpzRvlxwqc/maxres2.jpg"],
-      panel: ["https://i.ytimg.com/vi/eafVkA8pSIs/maxres2.jpg", "https://i.ytimg.com/vi/c5WHll53maw/maxres2.jpg"],
-      film: ["https://i.ytimg.com/vi/T4OXwUzG-00/maxres2.jpg", "https://i.ytimg.com/vi/T4OXwUzG-00/maxres3.jpg"],
-      poetry: ["https://i.ytimg.com/vi/wZaXDgpN1fA/maxres2.jpg", "https://i.ytimg.com/vi/wZaXDgpN1fA/maxres3.jpg"],
+      /* 2026: the festival's own photos (public/images/gallery/2026-*), a recording frame where there is only one */
+      bookchat: ["/images/gallery/2026-bookchat-death-of-the-author.jpg", "/images/gallery/2026-bookchat-caine-prize.jpg"],
+      panel: ["/images/gallery/2026-panel-granta-1.jpg", "/images/gallery/2026-panel-state-of-verse-1.jpg"],
+      film: ["/images/gallery/2026-film.jpg", "https://i.ytimg.com/vi/T4OXwUzG-00/maxres2.jpg"],
+      poetry: ["/images/gallery/2026-palm-wine-poetry.jpg", "/images/gallery/2026-hauwa-maina-prize.jpg"],
       music: ["https://i.ytimg.com/vi/OvVZQNy3X3c/maxres2.jpg", "https://i.ytimg.com/vi/OvVZQNy3X3c/maxres3.jpg"],
     },
   },
@@ -405,8 +406,20 @@ export const archiveYear = (year: string) => archive.find((a) => a.year === year
 /**
   Media › Gallery › a year › an event: the event's own photos, by its
   recording id (e.g. "TNK0x_i-VM8": ["/images/gallery/2026/death-of-the-author-1.jpg", …]).
-  Empty until Aké sends the photos: until then the event opens on
-  numbered placeholder frames (EVENT_PLACEHOLDERS of them).
+  Events Aké has not sent photos for yet open on numbered placeholder
+  frames (EVENT_PLACEHOLDERS of them).
 */
-export const eventPhotos: Record<string, string[]> = {};
+const E = (n: string) => `/images/gallery/2026-${n}.jpg`;
+export const eventPhotos: Record<string, string[]> = {
+  /* 2026, matched by the books in hand and the name cards on stage */
+  "TNK0x_i-VM8": [E("bookchat-death-of-the-author")],
+  "3WpzRvlxwqc": [E("bookchat-on-close-examination")],
+  "9yPCuqHNgjI": [E("bookchat-seeking-sexual-freedom")],
+  "-k8K0jh5vcQ": [E("bookchat-grace")],
+  aBetDfpejuQ: [E("bookchat-ours-where-you-go")],
+  eafVkA8pSIs: [E("panel-granta-1"), E("panel-granta-2")],
+  "61nXmYipMyo": [E("panel-state-of-verse-1"), E("panel-state-of-verse-2")],
+  "T4OXwUzG-00": [E("film")],
+  wZaXDgpN1fA: [E("palm-wine-poetry"), E("hauwa-maina-prize")],
+};
 export const EVENT_PLACEHOLDERS = 8;

@@ -2,8 +2,9 @@
   Admin sign-in (backend plan, Phase 4; security items 15 and 17–20).
 
   1. Email step   Turnstile, rate limits (per visitor and per email). Any
-                  email that isn't on ADMIN_EMAILS is refused with "Wrong
-                  email" and goes no further. An unlocked admin is emailed a
+                  email that isn't an owner (ADMIN_EMAILS) or an active team
+                  user (the Users page) is refused with "Wrong email" and
+                  goes no further. An unlocked admin is emailed a
                   code; on a browser already trusted for that admin,
                   sign-in happens straight away.
   2. Code step    6 random digits, valid 10 minutes, once, only in the browser
@@ -13,6 +14,8 @@
   3. Session      random token in a __Host- cookie (HttpOnly, Secure,
                   SameSite=Strict); Firestore keeps only its hash. 8 hours at
                   most, 30 minutes idle, same browser, email still allowed.
+                  Each page and action then checks the user's level for its
+                  area (requireAccess / allowedTo; src/lib/admin/access.ts).
   4. Device       after a code, the browser is trusted for 30 days (its own
                   cookie, hash stored); every admin is emailed about it.
   Codes and tokens are never stored, only keyed hashes (ADMIN_SECRET).
@@ -33,6 +36,8 @@ import { verifyTurnstile } from "../turnstile";
 import { checkRateLimit } from "../rate-limit";
 import { sendEmail } from "../brevo";
 import { adminCodeEmail, adminLockAlert, adminSignInAlert, type SignInContext } from "../email/admin-templates";
+import { accessFor } from "./users";
+import { canEdit, canView, type Access, type Area } from "@/lib/admin/access";
 
 const CODE_MINUTES = 10;
 const CODE_TTL_MS = CODE_MINUTES * 60_000;
@@ -205,7 +210,7 @@ async function isLocked(emailKey: string): Promise<boolean> {
   return typeof until === "number" && until > Date.now();
 }
 
-export type AdminSession = { id: string; email: string; createdAt: number; expiresAt: number };
+export type AdminSession = { id: string; email: string; createdAt: number; expiresAt: number; owner: boolean; access: Access };
 
 /** The signed-in admin for this request, or null. Checked on every admin page, action and route. */
 export const currentAdmin = cache(async (): Promise<AdminSession | null> => {
@@ -222,14 +227,15 @@ export const currentAdmin = cache(async (): Promise<AdminSession | null> => {
   const now = Date.now();
   const c = await requestContext();
   const stale = typeof d.expiresAt !== "number" || d.expiresAt < now || typeof d.lastSeenAt !== "number" || now - d.lastSeenAt > SESSION_IDLE_MS;
-  const allowed = typeof d.email === "string" && adminEmails().includes(d.email);
+  const who = typeof d.email === "string" ? await accessFor(d.email) : null;
+  const allowed = who !== null;
   if (stale || !allowed || d.uaKey !== c.uaKey) {
     await ref.delete().catch(() => {});
     if (allowed && d.uaKey !== c.uaKey) await audit(d.email, "Session refused: different browser", "", c);
     return null;
   }
   if (now - d.lastSeenAt > 60_000) await ref.update({ lastSeenAt: now }).catch(() => {});
-  return { id, email: d.email, createdAt: d.createdAt, expiresAt: d.expiresAt };
+  return { id, email: d.email, createdAt: d.createdAt, expiresAt: d.expiresAt, owner: who.owner, access: who.access };
 });
 
 /** For admin pages, actions and routes: the admin, or off to the sign-in page. */
@@ -238,6 +244,24 @@ export async function requireAdmin(): Promise<AdminSession> {
   if (!admin) redirect(`${adminBase()}/sign-in`);
   return admin;
 }
+
+/** For pages and routes of one area: the admin, or the "no access" page. */
+export async function requireAccess(area: Area, level: "view" | "edit" = "view"): Promise<AdminSession> {
+  const admin = await requireAdmin();
+  const ok = level === "edit" ? canEdit(admin.access, area) : canView(admin.access, area);
+  if (!ok) redirect(`${adminBase()}/no-access`);
+  return admin;
+}
+
+/** For Security and Users: owners only. */
+export async function requireOwner(): Promise<AdminSession> {
+  const admin = await requireAdmin();
+  if (!admin.owner) redirect(`${adminBase()}/no-access`);
+  return admin;
+}
+
+/** For Server Actions: may this admin change things in this area? */
+export const allowedTo = (admin: AdminSession, area: Area) => canEdit(admin.access, area);
 
 /* ---------- the two sign-in steps ---------- */
 
@@ -260,8 +284,8 @@ export async function startSignIn(rawEmail: string | null, turnstileToken: strin
 
   if (!(await checkRateLimit("admin-code", c.ip, 10))) return { ok: false, message: TOO_MANY };
 
-  // only the admin emails go any further (decided by Kelechi, 2026-12-20: say so plainly)
-  if (!adminEmails().includes(email)) {
+  // only owners and active team users go any further (decided by Kelechi, 2026-12-20: say so plainly)
+  if (!(await accessFor(email))) {
     await audit(email, "Sign-in refused: not an admin email", "", c);
     return { ok: false, message: "Wrong email. Please enter an admin email." };
   }
@@ -352,9 +376,9 @@ export async function verifyCode(rawCode: string | null): Promise<VerifyResult> 
     return { ok: false, message: "Too many wrong codes. Sign-in is locked for 30 minutes.", restart: true };
   }
 
-  // the allowlist is checked again at the last moment: an email taken off ADMIN_EMAILS can't finish signing in
+  // checked again at the last moment: an owner taken off ADMIN_EMAILS, or a team user paused or removed, can't finish signing in
   jar.delete(COOKIE.challenge);
-  if (!outcome.email || !adminEmails().includes(outcome.email)) {
+  if (!outcome.email || !(await accessFor(outcome.email))) {
     await audit(outcome.email ?? "unknown", "Sign-in refused: not on the admin list", "", c);
     return expired;
   }

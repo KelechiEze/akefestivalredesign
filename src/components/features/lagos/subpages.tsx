@@ -7,10 +7,13 @@
 
   LagosSubHead   a compact page head with a trail back to Aké Lagos, in place
                  of a full hero.
-  ApplyPage      Volunteering / Vendors: what it is, and (while Aké is not
-                 taking applications) a call to follow Aké's socials.
+  ApplyPage      Volunteering / Vendors: what it is, two photos from the
+                 festival (volunteers; the Marketplace), and (while Aké is
+                 not taking applications) a call to follow Aké's socials.
 */
+import Image from "next/image";
 import Link from "@/components/shared/site-link";
+import { Reveal } from "@/components/shared/page-kit";
 import { EchoTitle, Eyebrow } from "@/components/shared/motion-kit";
 import { StayTuned } from "@/components/shared/stay-tuned";
 import { applyPages, routes } from "@/lib/site";
@@ -83,6 +86,15 @@ export function ApplyPage({ kind }: { kind: "volunteering" | "vendors" }) {
   return (
     <>
       <LagosSubHead trail={[{ label: "Apply", href: routes.lagosApply }]} title={p.title} lead={p.lead} />
+      <section className="lg-sec ap-photos" aria-label={`${p.title} at Aké 2026`}>
+        <div className="lg-wrap my-pics">
+          {p.photos.map((ph, k) => (
+            <Reveal key={ph.src} delay={k * 0.08} className="my-pic">
+              <Image src={ph.src} alt={ph.alt} fill sizes="(max-width: 900px) 90vw, 45vw" />
+            </Reveal>
+          ))}
+        </div>
+      </section>
       <StayTuned kind={kind} city="Lagos" other={kind === "vendors" ? routes.lagosVolunteer : routes.lagosVendors} />
     </>
   );

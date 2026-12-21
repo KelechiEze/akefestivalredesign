@@ -4,7 +4,7 @@
 */
 import "server-only";
 import { z } from "zod";
-import { contactTopics, londonCategories } from "@/lib/site/pages";
+import { contactTopics, londonCategories, londonContactTopics } from "@/lib/site/pages";
 
 export const WAITLIST_INTEREST = ["London", "Lagos", "Both"] as const;
 
@@ -27,7 +27,7 @@ const email = z
 export const contactSchema = z.object({
   "c-name": line("name", 100),
   "c-email": email,
-  "c-topic": z.enum(contactTopics as [string, ...string[]], { error: "Please choose what your message is about." }),
+  "c-topic": z.enum([...new Set([...contactTopics, ...londonContactTopics])] as [string, ...string[]], { error: "Please choose what your message is about." }),
   "c-msg": z
     .string({ error: "Please write a message." })
     .trim()

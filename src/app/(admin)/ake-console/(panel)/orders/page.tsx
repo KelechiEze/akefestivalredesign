@@ -1,7 +1,7 @@
 /* Orders: every shop order, filterable by status and shop, searchable; click a row for the detail. */
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminBase } from "@/server/env";
 import { listOrders } from "@/server/admin/data";
 import { STATUS_LABEL, type Status } from "@/lib/admin/order-flow";
@@ -23,7 +23,7 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 
 async function Orders({ searchParams }: { searchParams: SP }) {
-  await requireAdmin();
+  await requireAccess("orders");
   const base = adminBase();
   const sp = await searchParams;
   const status = one(sp.status) || "all";

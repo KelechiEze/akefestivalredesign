@@ -10,11 +10,13 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { adminSignOut } from "@/server/actions/admin-auth";
+import { areaForPath, canView, type Access } from "@/lib/admin/access";
 import { IconBag, IconBox, IconCard, IconGear, IconGrid, IconInbox, IconLogout, IconMail, IconPulse, IconSend, IconShield, IconUsers } from "./icons";
 
 type Item = { href: string; label: string; icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; badge?: number };
 
-export function Sidebar({ base, badges }: { base: string; badges: { orders: number; entries: number; alerts: number } }) {
+/** Each user sees only the pages they may open (Security and Users: owners only). */
+export function Sidebar({ base, badges, owner, access }: { base: string; badges: { orders: number; entries: number; alerts: number }; owner: boolean; access: Access }) {
   const pathname = usePathname();
   // the browser shows the secret address; inside, the route is /ake-console/…
   const rel = pathname.startsWith(base) ? pathname.slice(base.length) || "/" : "/";
@@ -45,10 +47,19 @@ export function Sidebar({ base, badges }: { base: string; badges: { orders: numb
       items: [
         { href: "/activity", label: "Activity", icon: IconPulse, badge: badges.alerts },
         { href: "/security", label: "Security", icon: IconShield },
+        { href: "/users", label: "Users", icon: IconUsers },
         { href: "/system", label: "System", icon: IconGear },
       ],
     },
-  ];
+  ]
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((it) => {
+        const area = areaForPath(it.href);
+        return area === "owner" ? owner : area ? canView(access, area) : true;
+      }),
+    }))
+    .filter((g) => g.items.length > 0);
 
   // the pill moves the moment a link is clicked, not when the next page has loaded
   const [clicked, setClicked] = useState<{ href: string; from: string } | null>(null);

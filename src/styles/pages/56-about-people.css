@@ -1,0 +1,678 @@
+/*
+  About › Aké Team, Aké London Collaborators and Collaborators
+  (about-people.tsx). The page colour (--acc) drives every accent, so the
+  London sections and /london/about come out blue and white.
+*/
+
+/* ---------- the head: pill, title, line, and the arrows ---------- */
+.pc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-bottom: clamp(26px, 3.4vw, 44px);
+}
+.pc .abt-pill {
+  margin-bottom: 18px;
+}
+.pc-title {
+  margin: 0;
+  font-size: clamp(36px, 4.8vw, 72px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.pc-title em {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.03em;
+  color: var(--acc);
+}
+.pc-ldn .pc-title {
+  color: var(--blue);
+}
+.pc-sub {
+  margin: 12px 0 0;
+  font-size: 16px;
+  color: var(--muted);
+}
+.pc-arrows {
+  display: flex;
+  gap: 10px;
+}
+.pc-arrows button {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--acc);
+  color: #fff;
+  cursor: pointer;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.3s,
+    opacity 0.3s;
+}
+.pc-arrows button:hover:not(:disabled) {
+  background: var(--acc-dk);
+  transform: scale(1.08);
+}
+.pc-arrows button:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
+/* ---------- the row of cards: runs off the right edge, snaps card by card ---------- */
+.pc-row {
+  display: flex;
+  gap: 16px;
+  margin: 0 calc(-1 * var(--gutter)) 0 0;
+  padding: 4px var(--gutter) 8px 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.pc-row::-webkit-scrollbar {
+  display: none;
+}
+.pc-card {
+  position: relative;
+  flex: 0 0 clamp(230px, 21vw, 272px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #e9e5e3;
+  scroll-snap-align: start;
+  outline: none;
+  cursor: default;
+}
+.pc-card:focus-visible {
+  box-shadow: 0 0 0 3px var(--tint), 0 0 0 5px var(--acc);
+}
+.pc-img {
+  object-fit: cover;
+  object-position: 50% 22%;
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pc-card:hover .pc-img {
+  transform: scale(1.06);
+}
+.pc-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 48%, rgba(10, 6, 6, 0.78));
+  pointer-events: none;
+}
+/* the name and role, centred at the foot of a closed card */
+.pc-cap {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 18px;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  color: #fff;
+  transition:
+    opacity 0.35s,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pc-cap b {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.pc-cap small {
+  font-size: 12.5px;
+  opacity: 0.72;
+}
+
+/* the photo placeholder (London collaborators until photos are added) */
+.pc-ph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  background:
+    radial-gradient(80% 60% at 50% 30%, rgba(255, 255, 255, 0.55), transparent 70%),
+    linear-gradient(170deg, var(--tint) 0%, color-mix(in srgb, var(--acc) 26%, #fff) 100%);
+  color: color-mix(in srgb, var(--acc) 40%, #fff);
+}
+.pc-ph svg {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 74%;
+  transform: translateX(-50%);
+}
+.pc-ph small {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 5px 11px;
+  border: 1px dashed color-mix(in srgb, var(--acc) 45%, transparent);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--acc);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* the open card: a block of the page colour wipes up over the photo.
+   Open at rest: the first card. Open on hover or focus: that card, and the
+   first one closes. */
+.pc-open {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(255, 255, 255, 0.16), transparent 55%),
+    var(--acc);
+  color: #fff;
+  clip-path: inset(100% 0 0 0 round 22px);
+  transition: clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pc-open > * {
+  opacity: 0;
+  transform: translate(0, 16px);
+  transition:
+    opacity 0.3s,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pc-open-top {
+  display: grid;
+  gap: 6px;
+}
+.pc-open-top b {
+  font-size: clamp(19px, 1.7vw, 23px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.pc-open-top small {
+  font-size: 13px;
+  opacity: 0.78;
+}
+.pc-note {
+  font-size: 13.5px;
+  line-height: 1.55;
+  opacity: 0.82;
+}
+.pc-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pc-mono {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+:is(.pc-card.is-lead, .pc-card:hover, .pc-card:focus) .pc-open {
+  clip-path: inset(0 0 0 0 round 22px);
+}
+:is(.pc-card.is-lead, .pc-card:hover, .pc-card:focus) .pc-open > * {
+  opacity: 1;
+  transform: none;
+}
+:is(.pc-card.is-lead, .pc-card:hover, .pc-card:focus) .pc-open > :nth-child(1) {
+  transition-delay: 0.12s;
+}
+:is(.pc-card.is-lead, .pc-card:hover, .pc-card:focus) .pc-open > :nth-child(2) {
+  transition-delay: 0.2s;
+}
+:is(.pc-card.is-lead, .pc-card:hover, .pc-card:focus) .pc-open > :nth-child(3) {
+  transition-delay: 0.28s;
+}
+:is(.pc-card.is-lead, .pc-card:hover, .pc-card:focus) .pc-cap {
+  opacity: 0;
+  transform: translate(0, 12px);
+}
+.pc-row:is(:hover, :focus-within) .pc-card.is-lead:not(:hover, :focus) .pc-open {
+  clip-path: inset(100% 0 0 0 round 22px);
+}
+.pc-row:is(:hover, :focus-within) .pc-card.is-lead:not(:hover, :focus) .pc-open > * {
+  opacity: 0;
+  transform: translate(0, 16px);
+  transition-delay: 0s;
+}
+.pc-row:is(:hover, :focus-within) .pc-card.is-lead:not(:hover, :focus) .pc-cap {
+  opacity: 1;
+  transform: none;
+}
+
+/* the London collaborators sit just under the team: less space between */
+.pc-ldn {
+  padding-top: 0;
+}
+.ab-team.pc {
+  padding-bottom: clamp(56px, 6vw, 90px);
+}
+
+/* ---------- Collaborators: Partners → Sponsors → Supporters ---------- */
+.abc-count-all {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.abc-count-all b {
+  font-size: clamp(28px, 2.6vw, 38px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--acc);
+}
+
+/* the tabs: the active one fills from the left; when it is full the next tier slides in */
+.abc-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: clamp(22px, 2.6vw, 32px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.abc-tab {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  padding: 12px 22px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+}
+.abc-tab:hover {
+  color: var(--ink);
+}
+.abc-tab-n {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+.abc-bar {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.abc-bar i {
+  position: absolute;
+  inset: 0;
+  background: var(--tint);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.abc-tab[aria-selected="true"] {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+.abc-tab[aria-selected="true"] .abc-bar i {
+  transform: scaleX(1);
+}
+.abc.is-play .abc-tab[aria-selected="true"] .abc-bar i {
+  animation: abc-fill 3.6s linear both;
+}
+/* hold still while someone is looking at a tile */
+.abc.is-play:has(.abc-view:hover, .abc-cell:focus, .abc-join a:focus) .abc-tab[aria-selected="true"] .abc-bar i {
+  animation-play-state: paused;
+}
+@keyframes abc-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* the slides */
+.abc-view {
+  overflow: hidden;
+  margin: -10px -10px 0;
+  padding: 10px 0 30px;
+}
+.abc-track {
+  display: flex;
+  transition: transform 0.95s cubic-bezier(0.7, 0, 0.18, 1);
+}
+.abc-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding: 0 10px;
+  opacity: 0.25;
+  transition: opacity 0.7s;
+}
+.abc-slide.is-on {
+  opacity: 1;
+}
+.abc-sh {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px clamp(18px, 3vw, 40px);
+  margin-bottom: 18px;
+}
+.abc-sh h3 {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  font-size: clamp(34px, 4vw, 60px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.abc-sh h3 span {
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--acc);
+}
+.abc-sh p {
+  max-width: 44ch;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.abc-num {
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--tint);
+  color: var(--acc);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* the grid: hairline cells, like a client wall */
+.abc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--line);
+  box-shadow: 0 40px 70px -50px rgba(29, 21, 21, 0.35);
+}
+.abc-cell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(150px, 14vw, 196px);
+  overflow: hidden;
+  background: #fff;
+  outline: none;
+}
+/* the page colour rises from the foot of a tile on hover */
+.abc-cell:not(.abc-join, .abc-blank)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.16), transparent 55%),
+    var(--acc);
+  clip-path: circle(0% at 50% 110%);
+  transition: clip-path 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.abc-cell:is(:hover, :focus-visible)::before {
+  clip-path: circle(150% at 50% 110%);
+}
+.abc-logo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.abc-cell .pg-logo.pm-logo,
+.abc-cell .pg-logo.pm-logo:hover {
+  height: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0 clamp(14px, 1.6vw, 26px);
+  background: transparent;
+  box-shadow: none;
+}
+.abc-cell .pm-art,
+.abc-cell .pm-art img {
+  max-width: 100%;
+  object-fit: contain;
+}
+.abc-cell .pm-art img {
+  transition: filter 0.4s;
+}
+.abc-cell .pg-word span {
+  text-align: center;
+  transition: color 0.4s;
+}
+.abc-cell:is(:hover, :focus-visible) .abc-logo {
+  transform: translate(0, -20px) scale(0.86);
+}
+.abc-cell:is(:hover, :focus-visible) .pm-art img {
+  filter: brightness(0) invert(1);
+}
+.abc-cell:is(:hover, :focus-visible) .pg-word span {
+  color: #fff;
+}
+.abc-hov {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 16px;
+  display: grid;
+  gap: 3px;
+  text-align: center;
+  color: #fff;
+  opacity: 0;
+  transform: translate(0, 14px);
+  transition:
+    opacity 0.3s,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.abc-hov b {
+  font-size: 14px;
+}
+.abc-hov small {
+  font-size: 12px;
+  opacity: 0.82;
+}
+.abc-cell:is(:hover, :focus-visible) .abc-hov {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.1s;
+}
+.abc-tags {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  transition: opacity 0.3s;
+}
+.abc-tags i {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 700;
+}
+.abc-tags i.ldn {
+  border-color: var(--btint2);
+  color: var(--blue);
+}
+.abc-cell:is(:hover, :focus-visible) .abc-tags {
+  opacity: 0;
+}
+
+/* "Become a …": the same size as a logo tile, always in the page colour */
+.abc-join {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.2), transparent 55%),
+    var(--acc);
+}
+.abc-join a {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  padding: clamp(16px, 1.8vw, 24px);
+  color: #fff;
+  transition: background 0.4s;
+}
+.abc-join a:hover,
+.abc-join a:focus-visible {
+  background: var(--acc-dk);
+}
+.abc-plus {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.abc.is-play .abc-slide.is-on .abc-plus::after {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  animation: abc-ping 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes abc-ping {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+.abc-join a:hover .abc-plus {
+  transform: rotate(90deg);
+}
+.abc-join b {
+  font-size: clamp(18px, 1.7vw, 24px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.abc-join small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.abc-join small svg {
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.abc-join a:hover small svg {
+  transform: translate(4px, 0);
+}
+
+/* the tiles come in one after another as each tier slides in */
+.abc:not(.is-seen) :is(.abc-cell > *, .abc-sh > *) {
+  opacity: 0;
+}
+.abc.is-seen .abc-slide.is-on .abc-sh > * {
+  animation: abc-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.abc.is-seen .abc-slide.is-on .abc-sh > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.abc.is-seen .abc-slide.is-on .abc-sh > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.abc.is-seen .abc-slide.is-on .abc-cell > * {
+  animation: abc-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 0.25s);
+}
+@keyframes abc-up {
+  from {
+    opacity: 0;
+    transform: translate(0, 18px);
+  }
+}
+@keyframes abc-in {
+  from {
+    opacity: 0;
+    transform: translate(28px, 0) scale(0.94);
+  }
+}
+
+@media (max-width: 760px) {
+  .abc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .abc-sh {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .abc-num {
+    justify-self: start;
+  }
+  .pc-card {
+    flex-basis: 72vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .abc-track,
+  .pc-open {
+    transition: none;
+  }
+  .abc-cell > *,
+  .abc-sh > * {
+    animation: none !important;
+  }
+}

@@ -100,11 +100,19 @@ export const applyPages = {
     title: "Volunteering",
     lead: "Every year, we are delighted to work with volunteers. Volunteers are a valuable component of Ake Festival and we give them an intense, immersive but fun experience. We receive about 400 applications every year.",
     status: "Applications for volunteering at Ake Arts & Book Festival 2026 are now closed.",
+    photos: [
+      { src: "/images/gallery/2026-volunteer-certificate.jpg", alt: "A volunteer receives her certificate of participation at Aké 2026" },
+      { src: "/images/gallery/2026-hauwa-maina-prize.jpg", alt: "A volunteer wins the Hauwa Maina Prize for Poetic Storytelling at Aké 2026" },
+    ],
   },
   vendors: {
     title: "Vendors",
     lead: "Are you a vendor interested in showcasing your products and services at Ake Arts and Book Festival? Complete the vendor application form to express your interest and be part of this exciting festival.",
     status: "Applications for 2026 are now closed.",
+    photos: [
+      { src: "/images/gallery/2026-marketplace-1.jpg", alt: "A vendor shows her jars to visitors at the Aké 2026 Marketplace" },
+      { src: "/images/gallery/2026-marketplace-2.jpg", alt: "Shoppers at a Marketplace stand at Aké 2026" },
+    ],
   },
 };
 

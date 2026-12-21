@@ -37,7 +37,7 @@ import {
 } from "motion/react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { at, galleryPhotos, routes, sec } from "@/lib/site";
+import { galleryPhotos, routes } from "@/lib/site";
 import { useScrollLock } from "@/lib/use-scroll-lock";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -212,7 +212,9 @@ export function GalleryWall() {
       <div className="gw-center">
         <div className="gw-card">
           <p className="gz-eyebrow">
-            <span>Aké 2026 in pictures</span>
+            <span>
+              Aké <span className="pic-city lagos">Lagos</span> in pictures
+            </span>
           </p>
           <h2 id="gw-title" className="wn-title gz-title" style={{ "--e1": "#f38a32", "--e2": "#ad1f1f" } as React.CSSProperties}>
             <span className="lv-echo" aria-hidden="true">
@@ -233,7 +235,7 @@ export function GalleryWall() {
                 <path d="M1 1h4M1 1v4M13 1H9M13 1v4M1 13h4M1 13V9M13 13H9M13 13V9" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </button>
-            <Link className="gw-link" href={at(routes.media, sec.media.gallery)}>
+            <Link className="gw-link" href={routes.mediaGallery}>
               Full gallery
               <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
                 <path d="M1 7h11M8 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

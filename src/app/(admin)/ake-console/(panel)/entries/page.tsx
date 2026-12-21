@@ -1,7 +1,7 @@
 /* Form entries: every form sent on the site (contact, stands, waitlist, …), by form and by new / read / done. */
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminBase } from "@/server/env";
 import { FORM_LABELS, listSubmissions, submissionName, submissionSummary } from "@/server/admin/data";
 import { PageHead } from "../../_components/page-head";
@@ -17,7 +17,7 @@ const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "
 const FORM_TONE: Record<string, string> = { contact: "blue", vendors: "purple", waitlist: "teal", volunteering: "amber", partners: "ink" };
 
 async function Entries({ searchParams }: { searchParams: SP }) {
-  await requireAdmin();
+  await requireAccess("entries");
   const base = adminBase();
   const sp = await searchParams;
   const form = one(sp.form) || "all";

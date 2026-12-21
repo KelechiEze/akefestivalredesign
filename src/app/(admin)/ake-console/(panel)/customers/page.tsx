@@ -1,7 +1,7 @@
 /* Customers: everyone who has ordered, with their orders, what they've spent and when they last ordered. */
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminBase } from "@/server/env";
 import { customersFrom, listOrders } from "@/server/admin/data";
 import { PageHead } from "../../_components/page-head";
@@ -14,7 +14,7 @@ import { money, when } from "../../_components/format";
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
 async function Customers({ searchParams }: { searchParams: SP }) {
-  await requireAdmin();
+  await requireAccess("orders");
   const base = adminBase();
   const sp = await searchParams;
   const q = (typeof sp.q === "string" ? sp.q : "").trim().toLowerCase().slice(0, 100);

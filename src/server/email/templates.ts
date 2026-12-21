@@ -126,7 +126,7 @@ export type ContactDetails = { name: string; email: string; topic: string; messa
 
 /** London branding for London questions; Lagos for everything else. */
 export function contactCity(topic: string): City {
-  return topic === "Aké London" ? "london" : "lagos";
+  return topic === "Aké London" || topic.startsWith("London ") ? "london" : "lagos";
 }
 
 const contactParams = (c: ContactDetails) => ({ ...baseParams(c.name, c.email, c.submissionId, c.receivedAt), topic: c.topic, message: c.message });

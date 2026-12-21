@@ -19,18 +19,19 @@ export const routes = {
   review: "/review",
   media: "/media",
   mediaGallery: "/media/gallery",
+  mediaPress: "/media/press",
   news: "/news",
   about: "/about",
   london: "/london",
   londonTickets: "/london/tickets",
-  londonEat: "/london/eat-the-book",
   londonVenue: "/london/venue",
   londonPartners: "/london/partners",
   londonProgramme: "/london/programme",
   londonGuests: "/london/guests",
   londonApply: "/london/apply",
   londonVolunteer: "/london/apply/volunteering",
-  londonVendors: "/london/apply/vendors",
+  /** Aké London stands: the application is on the Partners page */
+  londonVendors: "/london/partners#stands",
   shop: "/shop",
   cart: "/cart",
   checkout: "/checkout",
@@ -61,7 +62,7 @@ export const sec = {
     contact: "contact",
     privacy: "privacy",
   },
-  london: { day: "whats-on", waitlist: "waitlist" },
+  london: { day: "about-the-day", waitlist: "waitlist" },
 } as const;
 
 /** `/lagos#theme` style link builder. */

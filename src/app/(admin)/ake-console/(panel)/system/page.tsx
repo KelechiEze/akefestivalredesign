@@ -5,7 +5,7 @@
   many records each collection holds.
 */
 import { Suspense } from "react";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminLockdown, paystackTestMode } from "@/server/env";
 import { db } from "@/server/firebase";
 import { listPaymentEvents, listSystemEvents, requestTime } from "@/server/admin/data";
@@ -34,7 +34,7 @@ const SETTINGS: { name: string; what: string; needed: boolean }[] = [
 const COLLECTIONS = ["orders", "submissions", "paymentEvents", "inventory", "systemEvents", "adminAudit"];
 
 async function System() {
-  await requireAdmin();
+  await requireAccess("watch");
   const [events, payEvents, account, counts] = await Promise.all([
     listSystemEvents(500),
     listPaymentEvents(5),

@@ -88,6 +88,112 @@ export const londonDay: [IconName, string, string][] = [
   ["mic", "Word and Song", "An evening of poetry and live music to close the day."],
 ];
 
+/**
+  Aké London › Tickets, exactly as Aké sent them (December 2026).
+  `addOn`: Eat the Book Experience, added to an Early Bird or Full Day ticket.
+*/
+export const TICKETS_TITLE = "Aké Festival London 2027: Tickets";
+export const TICKETS_LINE = "Saturday 3 July 2027, Gateway House, Woolwich";
+export type LondonTicket = { k: string; price: number; note?: string; items: string[]; addOn?: boolean; takesAddOn?: boolean; hl?: boolean };
+export const londonTickets: LondonTicket[] = [
+  {
+    k: "Early Bird Ticket",
+    price: 50,
+    note: "On sale until Sunday 31 January 2027",
+    items: ["Access to all 7 speaker sessions", "Access to Word and Song Night (session 8)", "Access to the Mammy Market", "No goodie bag"],
+    takesAddOn: true,
+  },
+  {
+    k: "Full Day Ticket",
+    price: 65,
+    note: "On sale now, while tickets last",
+    items: ["Access to all 7 speaker sessions", "Access to Word and Song Night (session 8)", "Access to the Mammy Market", "An Aké goodie bag"],
+    takesAddOn: true,
+    hl: true,
+  },
+  {
+    k: "Word and Song Ticket",
+    price: 30,
+    items: ["Access to Word and Song Night", "Access to the Mammy Market", "Eat the Book Experience cannot be added to this ticket"],
+  },
+  {
+    k: "Eat the Book Experience",
+    price: 20,
+    items: [
+      "Eat dishes from the pages of African books, cooked by African chefs",
+      "In the Mammy Market at Gateway House",
+      "Available from 12:00 to 15:00 on 3 July 2027",
+      "Can be added to the Early Bird or Full Day ticket",
+      "Limited places; any remaining places sold on the day",
+      "Wristband entry",
+    ],
+    addOn: true,
+  },
+];
+
+/**
+  Aké London › About the day: each part of the day in its own box. Ticket
+  details are as Aké sent them (December 2026); "tickets" names the tickets
+  that include it.
+*/
+export type LondonActivity = { icon: IconName; t: string; line: string; when?: string; points: string[]; tickets: string[]; price?: string };
+export const londonActivities: LondonActivity[] = [
+  {
+    icon: "panel",
+    t: "Speaker sessions",
+    line: "Seven sessions with writers from Africa and the diaspora.",
+    points: ["Access to all 7 speaker sessions", "Conversations with writers from Africa and the diaspora"],
+    tickets: ["Early Bird", "Full Day"],
+  },
+  {
+    icon: "plate",
+    t: "Eat the Book Experience",
+    line: "Dishes from the pages of African books, cooked by African chefs.",
+    when: "12:00 to 15:00",
+    price: "£20",
+    points: [
+      "Eat dishes from the pages of African books, cooked by African chefs",
+      "In the Mammy Market at Gateway House",
+      "Available from 12:00 to 15:00 on 3 July 2027",
+      "Can be added to the Early Bird or Full Day ticket",
+      "Limited places; any remaining places sold on the day",
+      "Wristband entry",
+    ],
+    tickets: ["Add-on to Early Bird", "Add-on to Full Day"],
+  },
+  {
+    icon: "shop",
+    t: "The Mammy Market",
+    line: "The market at Gateway House, open with every ticket.",
+    points: ["Access to the Mammy Market", "Stands for food, skincare, crafts and more", "Home of the Eat the Book Experience"],
+    tickets: ["Early Bird", "Full Day", "Word and Song"],
+  },
+  {
+    icon: "book",
+    t: "Ginjaa Bookshop",
+    line: "African titles that are hard to find in the UK, plus signings.",
+    points: ["African titles that are hard to find in the UK", "Book signings with the day's writers"],
+    tickets: ["Early Bird", "Full Day", "Word and Song"],
+  },
+  {
+    icon: "mic",
+    t: "Word and Song Night",
+    line: "Session 8: an evening of poetry and live music to close the day.",
+    points: ["Access to Word and Song Night (session 8)", "An evening of poetry and live music to close the day"],
+    tickets: ["Early Bird", "Full Day", "Word and Song"],
+  },
+];
+
+/**
+  Aké London › Programme: hidden until the programme is launched. Set
+  PROGRAMME_LIVE (flags.ts) to true, fill the rows (time, activity, details)
+  and put the PDF at PROGRAMME_PDF (public/files/) to show the page and its
+  links again.
+*/
+export { PROGRAMME_LIVE } from "./flags";
+export const PROGRAMME_PDF = "/files/ake-london-2027-programme.pdf";
+export const londonProgramme: { time: string; activity: string; details: string }[] = [];
+
 export const elizabethLine = [
   "Paddington",
   "Bond Street",
@@ -106,13 +212,13 @@ export const londonFaq: [string, string][] = [
   ["Is there an age limit?", "Age guidance will be set per session and shown on each session page."],
   ["Can I get a refund?", "Refund and transfer terms will be published here before tickets go on sale."],
   ["Is the venue accessible?", "We are confirming step-free access, seating and companion tickets with Gateway House."],
-  ["I am a journalist. How do I get a press pass?", "Use the press pass form on the Media page."],
+  ["I am a journalist. How do I get a press pass?", "Use the press pass form on the Press page."],
 ];
 
 export const goodToKnow: [string, string][] = [
   [
     "What the ticket includes",
-    "A day pass covers all book chats and panels and the Word and Song evening. Eat the Book is an add-on.",
+    "Early Bird and Full Day tickets cover all 7 speaker sessions, Word and Song Night (session 8) and the Mammy Market; Full Day adds an Aké goodie bag. The Word and Song ticket covers Word and Song Night and the Mammy Market. Eat the Book Experience is a £20 add-on to the Early Bird or Full Day ticket.",
   ],
   ["Refunds and transfers", "Terms to be set with the ticketing service before sales open."],
   ["Accessibility and companion tickets", "Details to be confirmed with the venue."],
@@ -124,7 +230,6 @@ export const partnerTiers: [string, string][] = [
   ["Partner", "Four places. Our closest partners for the day."],
   ["Sponsor", "Six places. Named on a session or space."],
   ["Supporter", "Twelve places. Logo and thanks on the day."],
-  ["Friends of", "For individuals and small businesses."],
 ];
 
 export const programmeTimes = ["10:00", "11:15", "12:30", "14:00", "15:30"];

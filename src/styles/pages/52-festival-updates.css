@@ -644,157 +644,10 @@
   border-radius: 50%;
   background: var(--acc);
 }
-.abt-ed {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
+.atm-board .lgs-other {
+  margin-left: auto;
 }
-.abt-title {
-  margin: 0 0 clamp(30px, 4vw, 56px);
-  font-size: clamp(56px, 11vw, 190px);
-  font-weight: 800;
-  line-height: 0.86;
-  letter-spacing: -0.06em;
-  color: var(--ink);
-}
-.abt-title em {
-  display: block;
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: -0.04em;
-  color: var(--acc);
-}
-/* the statement: each word goes from faint to full as it crosses the screen */
-.abt-statement {
-  max-width: 28ch;
-  margin: 0 0 clamp(50px, 7vw, 100px);
-  font-size: clamp(26px, 3.4vw, 54px);
-  font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -0.03em;
-  color: var(--ink);
-}
-@supports (animation-timeline: view()) {
-  .abt-w {
-    opacity: 0.16;
-    animation: abt-lit linear both;
-    animation-timeline: view();
-    animation-range: entry 60% cover 45%;
-  }
-}
-@keyframes abt-lit {
-  to {
-    opacity: 1;
-  }
-}
-.atm-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: clamp(14px, 1.6vw, 22px);
-}
-.atm-photo {
-  position: absolute;
-  inset: 0;
-}
-.atm-photo img {
-  object-fit: cover;
-  object-position: 50% 25%;
-  /* in full colour (owner's request, 2026-12-19); hover only zooms */
-  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.atm-lead:hover .atm-photo img,
-.atm-people li:hover .atm-photo img {
-  transform: scale(1.04);
-}
-/* the director: one tall card */
-.atm-lead {
-  position: relative;
-  min-height: clamp(460px, 48vw, 680px);
-  overflow: hidden;
-  border-radius: 28px;
-  background: #ddd;
-}
-.atm-lead::after,
-.atm-people li::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.72));
-  pointer-events: none;
-}
-.atm-lead-t {
-  position: absolute;
-  left: clamp(20px, 2.4vw, 32px);
-  right: clamp(20px, 2.4vw, 32px);
-  bottom: clamp(20px, 2.4vw, 32px);
-  z-index: 1;
-  display: grid;
-  gap: 8px;
-  color: #fff;
-}
-.atm-lead-t small {
-  width: fit-content;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--acc);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.atm-lead-t b {
-  font-size: clamp(32px, 4vw, 60px);
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-}
-.atm-lead-t span {
-  max-width: 36ch;
-  font-size: 15px;
-  line-height: 1.5;
-  opacity: 0.85;
-}
-/* the team: portrait cards, name and role slide up on hover */
-.atm-people {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(14px, 1.6vw, 22px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.atm-people li {
-  position: relative;
-  min-height: 0;
-  aspect-ratio: 4 / 4.6;
-  overflow: hidden;
-  border-radius: 24px;
-  background: #ddd;
-}
-.atm-card-t {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 16px;
-  z-index: 1;
-  display: grid;
-  gap: 4px;
-  color: #fff;
-  transform: translateY(8px);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.atm-people li:hover .atm-card-t {
-  transform: translateY(0);
-}
-.atm-card-t b {
-  font-size: clamp(17px, 1.6vw, 22px);
-  letter-spacing: -0.02em;
-}
-.atm-card-t small {
-  font-size: 13px;
-  opacity: 0.8;
-}
+
 /* the board */
 .atm-board {
   display: flex;
@@ -842,15 +695,6 @@
   font-size: 12px;
   font-weight: 800;
 }
-.atm-board .lgs-other {
-  margin-left: auto;
-}
-@media (max-width: 900px) {
-  .atm-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* ---------- Aké Lagos › Partners: the "become a partner" band ---------- */
 .lpn {
   padding-top: 0;

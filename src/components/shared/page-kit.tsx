@@ -25,7 +25,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { useApp } from "@/components/layout/providers";
 import { FieldError, useFormFeedback } from "@/components/ui/site-form";
 import { usePointerDrift } from "@/lib/use-pointer-drift";
-import { partnerLogo, partners } from "@/lib/site";
+import { partnerLogo, partners, photoCredit } from "@/lib/site";
 import { Arrow, EchoTitle, Eyebrow, HeroShutter, Reveal, Shutter, ease } from "@/components/shared/motion-kit";
 
 export { Arrow, EchoTitle, Eyebrow, Reveal, Shutter, ease };
@@ -126,6 +126,7 @@ export function PageHero({
   const go = ready || !!reduce;
   const d = reduce ? 0 : 0.4;
   const echo = echoFor(tone);
+  const credit = photoCredit(photo);
 
   return (
     <section
@@ -140,6 +141,11 @@ export function PageHero({
             <Image src={photo} alt="" fill priority sizes="100vw" quality={92} style={{ objectPosition: photoPos }} />
           </div>
         </div>
+      )}
+      {credit && (
+        <a className="pg-credit" href={credit.href} target="_blank" rel="noopener noreferrer">
+          Photo: {credit.credit}
+        </a>
       )}
       <div className="lg-hero-shade pg-shade" aria-hidden="true" />
       <div className="pg-hero-glow" aria-hidden="true" />
@@ -264,7 +270,7 @@ export function SectionHead({
   id: string;
   /** a small label above the title; leave out where the wireframe has none */
   eyebrow?: string;
-  title: string;
+  title: React.ReactNode;
   dark?: boolean;
   tone?: Tone;
   side?: React.ReactNode;

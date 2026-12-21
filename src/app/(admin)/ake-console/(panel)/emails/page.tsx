@@ -5,7 +5,7 @@
 */
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminBase } from "@/server/env";
 import { brevoEmailEvents, brevoEmailReport } from "@/server/admin/brevo-read";
 import { listSystemEvents } from "@/server/admin/data";
@@ -34,7 +34,7 @@ const EVENT: Record<string, { label: string; tone: string }> = {
 const PROBLEMS = new Set(["softBounces", "hardBounces", "invalid", "blocked", "spam", "error", "deferred"]);
 
 async function Emails({ searchParams }: { searchParams: SP }) {
-  await requireAdmin();
+  await requireAccess("audience");
   const base = adminBase();
   const sp = await searchParams;
   const filter = typeof sp.show === "string" ? sp.show : "all";

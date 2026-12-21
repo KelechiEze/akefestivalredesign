@@ -5,7 +5,8 @@
 
   Hero      navy. The audience in numbers on a glass card (counting up to
             500 to 800 readers), with the London partners beneath.
-  Packages  white. Four packages; each shows its places as dots that light up
+  Packages  white. Three packages (Partner, Sponsor, Supporter: London has
+            no "Friends of"); each shows its places as dots that light up
             in turn, and fills with blue from the bottom on hover.
   Stands    blue band, horizontal shutter. Twelve stands lighting up one by
             one, allocated in order of application, beside the application.
@@ -13,7 +14,7 @@
 import Link from "@/components/shared/site-link";
 import { animate, motion, useInView, useMotionValue, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
-import { at, londonCategories, londonPartnerNames, partnerTierPlaces, partnerTiers, routes, sec, STANDS } from "@/lib/site";
+import { at, londonCategories, londonPhotos, londonPartnerNames, partnerTierPlaces, partnerTiers, routes, sec, STANDS } from "@/lib/site";
 import { SiteForm } from "@/components/ui/site-form";
 import { sendStand } from "@/server/actions/forms";
 import { Arrow, Chips, Field, LogoTile, Marquee, PageHero, Reveal, SectionHead, Shutter, Submit, TiltCard, ease } from "@/components/shared/page-kit";
@@ -24,7 +25,7 @@ export function LondonPartnersPage() {
   return (
     <div className="lg pg blue">
       <PageHero
-        photo="/images/photos/DSC_2830.jpg"
+        photo={londonPhotos.gateway.src}
         photoPos="50% 35%"
         tone="blue"
         eyebrow="Aké London · partners"
@@ -84,7 +85,7 @@ function Packages() {
   return (
     <section className="lg-sec lp-pk" id="packages" aria-labelledby="lp-pk-t">
       <div className="lg-wrap">
-        <SectionHead id="lp-pk-t" tone="blue" eyebrow="Four ways in" title="Partnership packages" side="Every package is named on the day. Write to us to talk it through." />
+        <SectionHead id="lp-pk-t" tone="blue" eyebrow="Three ways in" title="Partnership packages" side="Every package is named on the day. Write to us to talk it through." />
         <div className="lp-grid">
           {partnerTiers.map(([t, d], i) => {
             const places = partnerTierPlaces[t];
@@ -92,7 +93,7 @@ function Packages() {
               <Reveal key={t} delay={i * 0.08}>
                 <Link className="lg-invcard lp-tier" href={CONTACT}>
                   <span className="lg-inv-n">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="lp-places" aria-label={places ? `${places} places` : "For individuals and small businesses"}>
+                  <span className="lp-places" aria-label={places ? `${places} places` : "Places open"}>
                     {places ? (
                       <motion.span
                         className="lp-dots"
@@ -105,9 +106,7 @@ function Packages() {
                           <motion.i key={k} variants={{ off: { scale: 0, opacity: 0 }, on: { scale: 1, opacity: 1, transition: { type: "spring", stiffness: 400, damping: 18 } } }} />
                         ))}
                       </motion.span>
-                    ) : (
-                      <span className="lp-friend">♥</span>
-                    )}
+                    ) : null}
                     <b>{places ?? "Open"}</b>
                   </span>
                   <h3>{t}</h3>

@@ -67,6 +67,13 @@ export function PressFront({ city }: { city?: NewsCity }) {
           </div>
         </div>
 
+        {!lead ? (
+          <div className="np-empty">
+            <b>Aké {city} news is on its way</b>
+            <p>Stories about the festival appear here as the line-up is announced. Subscribe to hear first.</p>
+          </div>
+        ) : (
+        <>
         {/* feature row */}
         <div className="np-feature">
           <Reveal className="np-f-text">
@@ -238,6 +245,8 @@ export function PressFront({ city }: { city?: NewsCity }) {
             </a>}
           </aside>
         </div>
+        </>
+        )}
       </div>
     </section>
   );

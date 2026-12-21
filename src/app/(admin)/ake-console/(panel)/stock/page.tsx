@@ -1,6 +1,6 @@
 /* Stock: every product, colour and size in Firestore `inventory`, with the number left; change it in place. */
 import { Suspense } from "react";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { listInventory } from "@/server/admin/data";
 import { setStock } from "@/server/actions/admin";
 import { productById } from "@/lib/shop/catalog";
@@ -11,7 +11,7 @@ import { Tone } from "../../_components/badge";
 import { when } from "../../_components/format";
 
 async function Stock() {
-  await requireAdmin();
+  await requireAccess("stock");
   const rows = await listInventory();
   const low = rows.filter((r) => r.stock > 0 && r.stock <= 5).length;
   const out = rows.filter((r) => r.stock === 0).length;

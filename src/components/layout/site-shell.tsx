@@ -213,6 +213,7 @@ function Header({ path }: { path: string }) {
 
         <div className="actions">
           <CartButton active={active === "shop"} />
+          <WhatsAppLink />
           {/* the other festival: London from everywhere else, Lagos from London */}
           {ldn ? (
             <Link className="navlag fx" href={routes.home}>
@@ -260,14 +261,17 @@ type DropInfo = { desc: string; img: string; icon: "photo" | "play" | "press" | 
 const DROP_INFO: Record<string, DropInfo> = {
   Gallery: { desc: "Photos from the festival", img: "/images/gallery/DSC05161.jpg", icon: "photo" },
   "Watch on demand": { desc: "Recorded sessions, free to watch", img: "/images/watch/seeking_sexual_freedom.webp", icon: "play" },
-  Press: { desc: "Releases, logos, photos and press passes", img: "/images/gallery/DSC04149.jpg", icon: "press" },
+  "Aké London in pictures": { desc: "Photos from Aké London, after the day", img: "/images/hero/london.png", icon: "photo" },
+  Press: { desc: "Press release, press pass and press FAQs", img: "/images/gallery/DSC04149.jpg", icon: "press" },
+  "Press FAQs": { desc: "Questions from the press", img: "/images/gallery/DSC04149.jpg", icon: "press" },
+  Tickets: { desc: "Early Bird £50 · Full Day £65 · Word and Song £30", img: "/images/hero/london.png", icon: "org" },
+  Collaborators: { desc: "Our partners, sponsors and supporters", img: "/images/gallery/DSC_2830.jpg", icon: "hands" },
   Team: { desc: "The people who make Aké happen", img: "/images/team/lola-shoneyin.jpg", icon: "hands" },
   "Book Buzz Foundation": { desc: "The non-profit that organises Aké", img: "/images/gallery/DSC04137.jpg", icon: "org" },
   Partners: { desc: "The organisations behind the festival", img: "/images/gallery/DSC_2830.jpg", icon: "hands" },
   Contact: { desc: "Write to the Aké team", img: "/images/gallery/IMG_9144.jpg", icon: "mail" },
   "About the day": { desc: "Saturday 3 July 2027, Gateway House", img: "/images/hero/london.png", icon: "org" },
   Programme: { desc: "The day, 09:00 to 21:00", img: "/images/gallery/DSC04384.jpg", icon: "org" },
-  "Eat the Book": { desc: "Dishes from African novels, at lunch", img: "/images/gallery/IMG_9125.jpg", icon: "hands" },
   FAQs: { desc: "Questions from the press", img: "/images/gallery/DSC04149.jpg", icon: "press" },
   News: { desc: "Stories from the festival", img: "/images/gallery/DSC04384.jpg", icon: "press" },
   "Social media": { desc: "The latest from @akefestival", img: "/images/gallery/IMG_8157.jpg", icon: "photo" },
@@ -276,7 +280,7 @@ const DROP_INFO: Record<string, DropInfo> = {
   Mugs: { desc: "Aké mugs", img: "/images/gallery/IMG_9196.jpg", icon: "hands" },
   "Water bottles": { desc: "Aké water bottles", img: "/images/gallery/DSC_3230.jpg", icon: "hands" },
   "About Aké Festival": { desc: "Who we are and what we do", img: "/images/gallery/DSC04137.jpg", icon: "org" },
-  "Contact us": { desc: "Write to the Aké team", img: "/images/gallery/IMG_9144.jpg", icon: "mail" },
+  "Contact us": { desc: "Write to the Aké London team", img: "/images/hero/london.png", icon: "mail" },
 };
 const FALLBACK: DropInfo = { desc: "", img: "/images/gallery/DSC_2969.jpg", icon: "photo" };
 
@@ -712,13 +716,12 @@ function rise(i: number) {
 }
 
 /*
-  Tickets (Aké London pages only): a little cartoon ticket, with no writing
-  on it, just outside the menu bar on the right (inside it on smaller screens). It bobs and gives a small wiggle now and
+  Tickets (Aké London pages only): a little cartoon ticket that reads "Get your ticket" in London blue, just outside the menu bar on the right (inside it on smaller screens). It bobs and gives a small wiggle now and
   then; on hover it straightens, grows and a light runs across it.
 */
 function TicketLink() {
   return (
-    <Link className="navticket" href={routes.londonTickets} aria-label="Get tickets for Aké London" title="Get tickets">
+    <Link className="navticket" href={routes.londonTickets} aria-label="Get your ticket for Aké London" title="Get your ticket">
       <svg viewBox="0 0 120 76" aria-hidden="true">
         <defs>
           <mask id="tk-cut">
@@ -736,9 +739,21 @@ function TicketLink() {
         </g>
         <path className="tk-perf" d="M86 9v58" />
         <rect className="tk-frame" x="7" y="7" width="72" height="62" rx="5" />
+        <text className="tk-t1" x="43" y="33" textAnchor="middle">GET YOUR</text>
+        <text className="tk-t2" x="43" y="52" textAnchor="middle" textLength="58" lengthAdjust="spacingAndGlyphs">TICKET</text>
         <path className="tk-star" d="m103 30 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />
       </svg>
     </Link>
+  );
+}
+
+/* WhatsApp: the green WhatsApp mark beside the cart, straight to Book Buzz Foundation's WhatsApp */
+const WHATSAPP = socials.find((s) => s.label === "WhatsApp")?.href ?? "https://wa.me/2348180389525";
+function WhatsAppLink() {
+  return (
+    <a className="navwa" href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" title="Chat on WhatsApp">
+      <SocialIcon name="WhatsApp" size={24} />
+    </a>
   );
 }
 

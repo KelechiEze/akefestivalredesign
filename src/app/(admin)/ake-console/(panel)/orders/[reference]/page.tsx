@@ -2,7 +2,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminBase } from "@/server/env";
 import { getAdminOrder, paymentState } from "@/server/admin/data";
 import { received } from "@/server/orders";
@@ -17,7 +17,7 @@ import { IconArrowLeft, IconRefresh } from "../../../_components/icons";
 import { money, when } from "../../../_components/format";
 
 async function OrderDetail({ params }: { params: Promise<{ reference: string }> }) {
-  await requireAdmin();
+  await requireAccess("orders");
   const base = adminBase();
   const { reference } = await params;
   const o = await getAdminOrder(decodeURIComponent(reference).toUpperCase());

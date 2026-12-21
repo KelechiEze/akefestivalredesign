@@ -31,23 +31,6 @@ const frame = (id: string, n = 2) => `https://i.ytimg.com/vi/${id}/maxres${n}.jp
 
 const stories: PressStory[] = [
   {
-    slug: "lola-shoneyin-fellow-royal-society-of-literature",
-    city: "London",
-    headline: "Lola Shoneyin elected a Fellow of the Royal Society of Literature",
-    dek: "Aké's founder and festival director joins the UK's society of writers, at a ceremony in London.",
-    date: "2026-07-20",
-    topic: "Honours",
-    outlets: [{ name: "Brittle Paper", url: "https://brittlepaper.com/2026/07/lola-shoneyin-elected-fellow-of-the-royal-society-of-literature/", author: "Blessing Uwisike" }],
-    image: "/images/guests/lola-shoneyin.jpg",
-    imageAlt: "Lola Shoneyin",
-    body: [
-      "Lola Shoneyin, poet, novelist, publisher and the founder and director of Book Buzz Foundation, which runs the Aké Arts and Book Festival, has been elected a Fellow of the Royal Society of Literature. The society was founded in 1820 and has about 800 Fellows.",
-      "Shoneyin is best known for her novel The Secret Lives of Baba Segi's Wives (2010) and three volumes of poetry. She was named on Hay Festival's Africa39 list, and she also founded Ouida Books and its Lagos bookshop.",
-      "At her induction at The Fable in London, she signed the society's Roll Book with a dip pen that once belonged to George Eliot. The honour comes as Aké prepares its first day in London, on Saturday 3 July 2027.",
-    ],
-    tags: ["Lola Shoneyin", "Royal Society of Literature", "London"],
-  },
-  {
     slug: "gloria-chinyere-okwu-cancer-memoir",
     headline: "How living with cancer inspired me to write my memoir – Gloria Chinyere Okwu",
     dek: "The writer and cancer advocate on turning years of violence and illness into On Close Examination.",

@@ -3,7 +3,7 @@
   locked sign-ins, the sign-in log, and "Sign out everywhere".
 */
 import { Suspense } from "react";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireOwner } from "@/server/admin/auth";
 import { adminEmails, adminLockdown } from "@/server/env";
 import { listAudit, listSecurity, requestTime } from "@/server/admin/data";
 import { endSession, forgetDevice, signOutAll } from "@/server/actions/admin";
@@ -14,14 +14,14 @@ import { Tone } from "../../_components/badge";
 import { ago, when } from "../../_components/format";
 
 async function Security() {
-  const admin = await requireAdmin();
+  const admin = await requireOwner();
   const [{ sessions, devices, locks }, audit] = await Promise.all([listSecurity(), listAudit(300)]);
   const signIns = audit.filter((a) => /sign|code|locked|session|browser/i.test(a.action)).slice(0, 60);
   const now = requestTime();
 
   return (
     <>
-      <PageHead title="Security" sub={`Admins: ${adminEmails().join(", ")}`} />
+      <PageHead title="Security" sub={`Owners: ${adminEmails().join(", ")} · team users are on the Users page`} />
       {adminLockdown() && <p className="ad-note red ad-rv" style={{ marginBottom: 22 }}>ADMIN_LOCKDOWN is on: nobody can sign in.</p>}
       {locks.length > 0 && (
         <p className="ad-note red ad-rv" style={{ marginBottom: 22 }}>
@@ -132,7 +132,7 @@ async function Security() {
         <section className="ad-panel ad-rv" style={{ "--i": 3 } as React.CSSProperties}>
           <h2 className="ad-h2">Sign out everywhere</h2>
           <p className="ad-ph-sub" style={{ marginBottom: 14 }}>
-            Ends every session and forgets every trusted browser, for both admins, including this one. Use it if a laptop or phone is lost, or if a sign-in alert
+            Ends every session and forgets every trusted browser, for every owner and team user, including this one. Use it if a laptop or phone is lost, or if a sign-in alert
             wasn&rsquo;t one of you. Each admin then signs in again with an emailed code.
           </p>
           <ActionForm action={signOutAll} confirm="Sign everyone out, including you?">

@@ -13,7 +13,7 @@ import { AutoRefresh } from "../_components/auto-refresh";
 import { PageSkeleton } from "../_components/skeleton";
 
 async function Frame({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const base = adminBase();
   const [orders, entries, events] = await Promise.all([
     listOrders().catch(() => []),
@@ -28,7 +28,7 @@ async function Frame({ children }: { children: React.ReactNode }) {
   };
   return (
     <div className="ad-frame">
-      <Sidebar base={base} badges={badges} />
+      <Sidebar base={base} badges={badges} owner={admin.owner} access={admin.access} />
       <div className="ad-main">{children}</div>
       <AutoRefresh />
     </div>

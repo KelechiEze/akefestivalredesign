@@ -49,6 +49,26 @@ export const sessions: Session[] = [
 /** Home gallery: every 2026 photo, with a caption. `big` is a larger copy, for full-screen use. */
 export type GalleryPhoto = { id: string; src: string; big?: string; cap: string };
 export const galleryPhotos: GalleryPhoto[] = [
+  /* Aké Lagos 2026, from the festival's own photo folders (Drive, 21 Dec 2026): 1600px copies */
+  { id: "2026-bookchat-death-of-the-author", src: G("2026-bookchat-death-of-the-author"), cap: "Death of the Author and The Fist of Memory, after the book chat" },
+  { id: "2026-bookstore-browsing", src: G("2026-bookstore-browsing"), cap: "A busy afternoon in the bookstore" },
+  { id: "2026-panel-granta-2", src: G("2026-panel-granta-2"), cap: "Granta's Nigeria issue, launched at Aké" },
+  { id: "2026-palm-wine-poetry", src: G("2026-palm-wine-poetry"), cap: "A reading at Palm Wine and Poetry" },
+  { id: "2026-marketplace-1", src: G("2026-marketplace-1"), cap: "Tasting at a Marketplace stand" },
+  { id: "2026-bookchat-grace", src: G("2026-bookchat-grace"), cap: "Grace and The Most Unremarkable Things, after the book chat" },
+  { id: "2026-hauwa-maina-prize", src: G("2026-hauwa-maina-prize"), cap: "The Hauwa Maina Prize for Poetic Storytelling" },
+  { id: "2026-bookstore-shelves", src: G("2026-bookstore-shelves"), cap: "Over 10,000 books on the shelves" },
+  { id: "2026-bookchat-on-close-examination", src: G("2026-bookchat-on-close-examination"), cap: "On Close Examination, after the book chat" },
+  { id: "2026-panel-state-of-verse-2", src: G("2026-panel-state-of-verse-2"), cap: "Panellists after The State of Verse" },
+  { id: "2026-volunteer-certificate", src: G("2026-volunteer-certificate"), cap: "A volunteer receives her certificate" },
+  { id: "2026-bookchat-ours-where-you-go", src: G("2026-bookchat-ours-where-you-go"), cap: "Ours and Where You Go, I Will Go" },
+  { id: "2026-film", src: G("2026-film"), cap: "Guests at the film screening" },
+  { id: "2026-bookstore-sanya", src: G("2026-bookstore-sanya"), cap: "Picking out Sanya in the bookstore" },
+  { id: "2026-bookchat-seeking-sexual-freedom", src: G("2026-bookchat-seeking-sexual-freedom"), cap: "Seeking Sexual Freedom, after the book chat" },
+  { id: "2026-marketplace-2", src: G("2026-marketplace-2"), cap: "Shoppers at the Marketplace" },
+  { id: "2026-panel-granta-1", src: G("2026-panel-granta-1"), cap: "The Granta panel, Nigerian Literature Now" },
+  { id: "2026-bookchat-caine-prize", src: G("2026-bookchat-caine-prize"), cap: "Twenty Years of the Caine Prize and Quixotic Fissures" },
+  { id: "2026-panel-state-of-verse-1", src: G("2026-panel-state-of-verse-1"), cap: "On stage for The State of Verse" },
   { id: "DSC05161", src: G("DSC05161"), big: "/images/photos/DSC05161.jpg", cap: "Joy in the foyer" },
   { id: "DSC04184", src: G("DSC04184"), big: "/images/photos/DSC04184.jpg", cap: "The band at the evening concert" },
   { id: "DSC_3162", src: G("DSC_3162"), big: "/images/photos/DSC_3162.jpg", cap: "A masquerade takes the stage" },

@@ -6,7 +6,7 @@
 */
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminBase } from "@/server/env";
 import { dailySeries, requestTime } from "@/server/admin/data";
 import { brevoListContacts, brevoLists, SITE_LISTS } from "@/server/admin/brevo-read";
@@ -20,7 +20,7 @@ import { when } from "../../_components/format";
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
 async function Newsletter({ searchParams }: { searchParams: SP }) {
-  await requireAdmin();
+  await requireAccess("audience");
   const base = adminBase();
   const sp = await searchParams;
   const listId = Number(typeof sp.list === "string" ? sp.list : SITE_LISTS[0].id);

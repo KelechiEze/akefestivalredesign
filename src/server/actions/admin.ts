@@ -14,7 +14,9 @@ import { z } from "zod";
 import { db } from "../firebase";
 import { brevoTemplateId, staffEmails } from "../env";
 import { sendEmail } from "../brevo";
-import { audit, requireAdmin, revokeDevice, revokeSession, signOutEverywhere } from "../admin/auth";
+import { allowedTo, audit, requireAdmin, revokeDevice, revokeSession, signOutEverywhere, type AdminSession } from "../admin/auth";
+import { AREA_KEYS, cleanAccess, LEVELS, presetLabel, PRESETS, type Area } from "@/lib/admin/access";
+import { endAllFor, getTeamUser, isOwner, removeTeamUser, saveTeamUser } from "../admin/users";
 import { closePendingOrder, getOrder, markPaid, REFERENCE_RE, type Order } from "../orders";
 import { verify } from "../paystack";
 import { sendCustomerOrderEmail, sendOrderEmails } from "../order-emails";
@@ -30,6 +32,16 @@ const str = (fd: FormData, k: string) => {
 const done = (message: string): ActionState => ({ ok: true, message, at: Date.now() });
 const fail = (message: string): ActionState => ({ ok: false, message, at: Date.now() });
 const refresh = () => revalidatePath("/ake-console", "layout");
+const VIEW_ONLY = "You can look at this, but not change it. Ask an owner for edit access.";
+/** the admin, if they may change things in this area (null: refuse with VIEW_ONLY) */
+async function editor(area: Area): Promise<AdminSession | null> {
+  const admin = await requireAdmin();
+  return allowedTo(admin, area) ? admin : null;
+}
+async function owner(): Promise<AdminSession | null> {
+  const admin = await requireAdmin();
+  return admin.owner ? admin : null;
+}
 
 /* ---------- orders ---------- */
 
@@ -40,7 +52,8 @@ const statusSchema = z.object({
 });
 
 export async function setOrderStatus(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requireAdmin();
+  const admin = await editor("orders");
+  if (!admin) return fail(VIEW_ONLY);
   const p = statusSchema.safeParse({ reference: str(fd, "reference"), status: str(fd, "status"), note: str(fd, "note") ?? "" });
   if (!p.success) return fail("That change couldn't be read. Please refresh and try again.");
   const { reference, status, note } = p.data;
@@ -83,7 +96,8 @@ export async function setOrderStatus(_prev: ActionState, fd: FormData): Promise<
 const noteSchema = z.object({ reference: z.string().regex(REFERENCE_RE), note: z.string().trim().max(1000) });
 
 export async function saveOrderNote(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requireAdmin();
+  const admin = await editor("orders");
+  if (!admin) return fail(VIEW_ONLY);
   const p = noteSchema.safeParse({ reference: str(fd, "reference"), note: str(fd, "note") ?? "" });
   if (!p.success) return fail("Please keep the note under 1,000 characters.");
   const ref = db().collection("orders").doc(p.data.reference);
@@ -96,7 +110,8 @@ export async function saveOrderNote(_prev: ActionState, fd: FormData): Promise<A
 
 /** Asks Paystack how an order's payment went and brings the order up to date (same steps as the webhook). */
 export async function checkWithPaystack(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requireAdmin();
+  const admin = await editor("orders");
+  if (!admin) return fail(VIEW_ONLY);
   const reference = str(fd, "reference") ?? "";
   if (!REFERENCE_RE.test(reference)) return fail("That isn't an order number.");
   const order = await getOrder(reference);
@@ -131,7 +146,8 @@ export async function checkWithPaystack(_prev: ActionState, fd: FormData): Promi
 const entrySchema = z.object({ id: z.string().regex(/^[A-Za-z0-9]{10,40}$/), status: z.enum(["new", "read", "done"]) });
 
 export async function setEntryStatus(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requireAdmin();
+  const admin = await editor("entries");
+  if (!admin) return fail(VIEW_ONLY);
   const p = entrySchema.safeParse({ id: str(fd, "id"), status: str(fd, "status") });
   if (!p.success) return fail("That change couldn't be read.");
   const ref = db().collection("submissions").doc(p.data.id);
@@ -150,7 +166,8 @@ const stockSchema = z.object({
 });
 
 export async function setStock(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requireAdmin();
+  const admin = await editor("stock");
+  if (!admin) return fail(VIEW_ONLY);
   const p = stockSchema.safeParse({ id: str(fd, "id"), stock: str(fd, "stock") });
   if (!p.success) return fail("Stock must be a whole number from 0 to 100,000.");
   const ref = db().collection("inventory").doc(p.data.id);
@@ -165,7 +182,8 @@ export async function setStock(_prev: ActionState, fd: FormData): Promise<Action
 /* ---------- security ---------- */
 
 export async function endSession(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requireAdmin();
+  const admin = await owner();
+  if (!admin) return fail("Only an owner can do that.");
   const id = str(fd, "id") ?? "";
   if (id === admin.id) return fail("That's this session: use Log out instead.");
   await revokeSession(admin.email, id);
@@ -174,15 +192,74 @@ export async function endSession(_prev: ActionState, fd: FormData): Promise<Acti
 }
 
 export async function forgetDevice(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requireAdmin();
+  const admin = await owner();
+  if (!admin) return fail("Only an owner can do that.");
   await revokeDevice(admin.email, str(fd, "id") ?? "");
   refresh();
   return done("That browser will need a code next time.");
 }
 
 export async function signOutAll(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const admin = await requireAdmin();
+  const admin = await owner();
+  if (!admin) return fail("Only an owner can do that.");
   if (str(fd, "confirm") !== "yes") return fail("Tick the box to confirm.");
   await signOutEverywhere(admin.email);
   return done("Everyone has been signed out, including you.");
+}
+
+/* ---------- users (owners only) ---------- */
+
+const userSchema = z.object({
+  email: z.email().max(254).transform((e) => e.trim().toLowerCase()),
+  name: z.string().trim().min(1).max(80).regex(/^[^\p{Cc}<>]*$/u),
+});
+
+/** the access levels sent by the Users page form (a-<area>), or a preset's */
+function accessFromForm(fd: FormData) {
+  const preset = PRESETS.find((p) => p.key === str(fd, "preset"));
+  if (preset) return preset.access;
+  return cleanAccess(Object.fromEntries(AREA_KEYS.map((k) => [k, str(fd, `a-${k}`)])));
+}
+
+export async function addUser(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await owner();
+  if (!admin) return fail("Only an owner can add users.");
+  const p = userSchema.safeParse({ email: str(fd, "email") ?? "", name: str(fd, "name") ?? "" });
+  if (!p.success) return fail("Please enter a name and a valid email address.");
+  if (isOwner(p.data.email)) return fail("That email is already an owner.");
+  if (await getTeamUser(p.data.email)) return fail("That person is already a user: change their access in the table.");
+  const access = accessFromForm(fd);
+  await saveTeamUser(admin.email, { ...p.data, access }, true);
+  await audit(admin.email, `Added user ${p.data.email} (${presetLabel(access)})`);
+  refresh();
+  return done(`${p.data.name} can now sign in with ${p.data.email}.`);
+}
+
+export async function updateUser(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await owner();
+  if (!admin) return fail("Only an owner can change access.");
+  const p = userSchema.safeParse({ email: str(fd, "email") ?? "", name: str(fd, "name") ?? "" });
+  if (!p.success) return fail("That change couldn't be read. Please refresh and try again.");
+  const before = await getTeamUser(p.data.email);
+  if (!before) return fail("That user doesn't exist any more.");
+  const access = cleanAccess(Object.fromEntries(AREA_KEYS.map((k) => [k, str(fd, `a-${k}`)])));
+  const active = str(fd, "active") === "yes";
+  await saveTeamUser(admin.email, { ...p.data, access, active }, false);
+  // less access, or paused: they sign in again so nothing stale stays open
+  const reduced = !active || AREA_KEYS.some((k) => LEVELS.indexOf(access[k]) < LEVELS.indexOf(before.access[k]));
+  if (reduced) await endAllFor(p.data.email);
+  await audit(admin.email, `Changed access for ${p.data.email}: ${active ? presetLabel(access) : "paused"}`);
+  refresh();
+  return done(`Saved.${reduced ? " They have been signed out and will sign in again with a code." : ""}`);
+}
+
+export async function deleteUser(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await owner();
+  if (!admin) return fail("Only an owner can remove users.");
+  const email = (str(fd, "email") ?? "").trim().toLowerCase();
+  if (!(await getTeamUser(email))) return fail("That user doesn't exist any more.");
+  await removeTeamUser(email);
+  await audit(admin.email, `Removed user ${email}`);
+  refresh();
+  return done(`${email} can no longer sign in, and has been signed out.`);
 }

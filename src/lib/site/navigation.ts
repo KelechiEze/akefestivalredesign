@@ -1,5 +1,9 @@
 /* The header menu, London sub-menu and footer columns. */
 import { at, isLondon, londonHref, routes, sec, sharedPath } from "./routes";
+import { PROGRAMME_LIVE } from "./flags";
+
+/** the London programme stays hidden until it is launched */
+const programme = (l: MenuLink[]) => (PROGRAMME_LIVE ? l : []);
 
 /* ------------------------------------------------------------------ */
 /* Menu — as approved in the wireframe                                 */
@@ -37,15 +41,16 @@ export const menu: MenuItem[] = [
     ],
     london: [
       { label: "Aké London", href: routes.london, heading: true },
-      { label: "Programme", href: routes.londonProgramme },
+      { label: "About the day", href: at(routes.london, sec.london.day) },
+      { label: "Tickets", href: routes.londonTickets },
+      ...programme([{ label: "Programme", href: routes.londonProgramme }]),
       { label: "Guests", href: routes.londonGuests },
-      { label: "What's On", href: at(routes.london, sec.london.day) },
       { label: "Apply", href: routes.londonApply },
       { label: "Volunteering", href: routes.londonVolunteer, sub: true },
       { label: "Vendors", href: routes.londonVendors, sub: true },
       { label: "Partners", href: routes.londonPartners },
       { label: "Media", href: londonHref(routes.media) },
-      { label: "Press Pass", href: londonHref(at(routes.media, sec.media.press)), sub: true },
+      { label: "Press Pass", href: londonHref(routes.mediaPress), sub: true },
       { label: "News", href: londonHref(routes.news) },
       { label: "Merch", href: londonHref(routes.merch) },
     ],
@@ -57,9 +62,9 @@ export const menu: MenuItem[] = [
     label: "Media",
     href: routes.media,
     links: [
+      { label: "Watch on demand", href: routes.media },
       { label: "Gallery", href: routes.mediaGallery },
-      { label: "Watch on demand", href: at(routes.media, sec.media.onDemand) },
-      { label: "Press", href: at(routes.media, sec.media.press) },
+      { label: "Press", href: routes.mediaPress },
     ],
   },
   /* every story, Lagos and London (each festival's own news is under Festivals) */
@@ -73,7 +78,7 @@ export const menu: MenuItem[] = [
     links: [
       { label: "Book Buzz Foundation", href: at(routes.about, sec.about.bbf) },
       { label: "Team", href: at(routes.about, sec.about.team), sub: true },
-      { label: "Partners", href: at(routes.about, sec.about.partners) },
+      { label: "Collaborators", href: at(routes.about, sec.about.partners) },
       { label: "Contact", href: at(routes.about, sec.about.contact) },
     ],
   },
@@ -93,8 +98,8 @@ export function activeMenuKey(path: string) {
 /**
   London pages: their own menu (Lagos pages keep `menu`). It opens with the
   same Festivals mega-menu, where London pages show the London column on the
-  left and Lagos on the right. Programme and Eat the Book sit under About the
-  day; tickets are the ticket button. Links to shared pages (Media, News,
+  left and Lagos on the right. Tickets (and the Programme, once launched)
+  sit under About the day; tickets are the ticket button. Links to shared pages (Media, News,
   Shop, About) go to their /london copies, so you stay in London. Venue is
   a Lagos item only.
 */
@@ -109,8 +114,8 @@ export const londonMenu: MenuItem[] = ([
     href: routes.london,
     links: [
       { label: "About the day", href: routes.london },
-      { label: "Programme", href: routes.londonProgramme },
-      { label: "Eat the Book", href: routes.londonEat },
+      { label: "Tickets", href: routes.londonTickets },
+      ...programme([{ label: "Programme", href: routes.londonProgramme }]),
     ],
   },
   {
@@ -119,9 +124,10 @@ export const londonMenu: MenuItem[] = ([
     label: "Media",
     href: routes.media,
     links: [
-      { label: "Gallery", href: routes.mediaGallery },
-      { label: "Press", href: at(routes.media, sec.media.press) },
-      { label: "FAQs", href: `${routes.media}#press-faq`, sub: true },
+      { label: "Watch on demand", href: routes.media },
+      { label: "Aké London in pictures", href: routes.mediaGallery },
+      { label: "Press", href: routes.mediaPress },
+      { label: "Press FAQs", href: `${routes.mediaPress}#press-faq`, sub: true },
     ],
   },
   {
@@ -144,6 +150,7 @@ export const londonMenu: MenuItem[] = ([
       { label: "About Aké Festival", href: routes.about },
       { label: "Team", href: at(routes.about, sec.about.team), sub: true },
       { label: "Partners", href: routes.londonPartners },
+      { label: "Collaborators", href: at(routes.about, sec.about.partners) },
       { label: "Contact us", href: at(routes.about, sec.about.contact) },
     ],
   },
@@ -162,7 +169,7 @@ export function activeLondonKey(path: string) {
     if (shared.startsWith(routes.about)) return "ldn-about";
     return "ldn-shop"; // merch, shop, cart
   }
-  if (path === routes.london || path === routes.londonTickets || path === routes.londonEat || path === routes.londonProgramme) return "ldn-day";
+  if (path === routes.london || path === routes.londonTickets || path === routes.londonProgramme) return "ldn-day";
   if (path === routes.londonPartners) return "ldn-about";
   return "";
 }
@@ -170,8 +177,7 @@ export function activeLondonKey(path: string) {
 export const londonSubnav = [
   { label: "About the day", href: routes.london },
   { label: "Tickets", href: routes.londonTickets },
-  { label: "Eat the Book", href: routes.londonEat },
-  { label: "Programme", href: routes.londonProgramme },
+  ...programme([{ label: "Programme", href: routes.londonProgramme }]),
   { label: "Guests", href: routes.londonGuests },
   { label: "Partners", href: routes.londonPartners },
 ];
@@ -216,8 +222,8 @@ export const footerColumns: { title: string; links: MenuLink[] }[] = [
     links: [
       { label: "About Us", href: routes.about },
       { label: "Contact", href: at(routes.about, sec.about.contact) },
-      { label: "Partners", href: at(routes.about, sec.about.partners) },
-      { label: "Press", href: at(routes.media, sec.media.press) },
+      { label: "Collaborators", href: at(routes.about, sec.about.partners) },
+      { label: "Press", href: routes.mediaPress },
       { label: "Privacy policy", href: at(routes.about, sec.about.privacy) },
     ],
   },

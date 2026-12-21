@@ -6,7 +6,7 @@
 */
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminBase, paystackTestMode } from "@/server/env";
 import { listOrders, listPaymentEvents, listSystemEvents, paymentState } from "@/server/admin/data";
 import type { Status } from "@/lib/admin/order-flow";
@@ -22,7 +22,7 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 const STATES = ["successful", "pending", "failed", "abandoned", "refunded"] as const;
 
 async function Payments({ searchParams }: { searchParams: SP }) {
-  await requireAdmin();
+  await requireAccess("orders");
   const base = adminBase();
   const sp = await searchParams;
   const state = typeof sp.state === "string" && (STATES as readonly string[]).includes(sp.state) ? sp.state : "all";

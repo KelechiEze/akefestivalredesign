@@ -51,7 +51,7 @@ function speed(t: number) {
   return DRIFT + (SPIN - DRIFT) * e * e;
 }
 
-export function PhotoCloud({ title, sub }: { title: [string, string]; sub: string }) {
+export function PhotoCloud({ title, sub }: { title: [React.ReactNode, React.ReactNode]; sub: string }) {
   const stage = useRef<HTMLDivElement>(null);
   const els = useRef<(HTMLButtonElement | null)[]>([]);
   const ptr = useRef({ x: 0, y: 0 });

@@ -3,61 +3,63 @@
 /*
   Aké London · Tickets.
 
-  Hero        navy, compact: the day and the place, doors and close.
-  Banner      the orange early-bird line, running as a ticker.
-  Stubs       the four options as ticket stubs, torn along a perforation.
-              Each lifts on hover; choosing one (or the Eat the Book add-on)
-              marks it and slides it into the checkout. Groups enquire.
+  Hero        navy, compact: the day and the place, the prices.
+  Banner      the orange Early Bird line, running as a ticker.
+  Stubs       Early Bird, Full Day, Word and Song and the Eat the Book
+              Experience add-on (exactly as Aké sent them), as ticket stubs
+              torn along a perforation. Choosing one marks it and slides it
+              into the basket; the add-on goes with Early Bird or Full Day only.
   Checkout    navy, horizontal shutter. The basket shows what you chose; the
               ticketing service's checkout will sit here. Good to know beside it.
 */
-import Link from "@/components/shared/site-link";
 import { AnimatePresence, motion } from "motion/react";
 import { useRef, useState } from "react";
-import { at, goodToKnow, routes, sec } from "@/lib/site";
-import { Accordion, Arrow, PageHero, Reveal, SectionHead, ease } from "@/components/shared/page-kit";
+import { goodToKnow, londonPhotos, londonTickets, TICKETS_LINE, TICKETS_TITLE, type LondonTicket } from "@/lib/site";
+import { Accordion, PageHero, Reveal, SectionHead, ease } from "@/components/shared/page-kit";
 
-type Pick = "Day pass" | "Evening only";
-const STUBS = [
-  { k: "Day pass" as const, price: "£[price]", items: ["All book chats and panels", "Word and Song evening", "Early bird: £[price]"], hl: true },
-  { k: "Add-on: Eat the Book" as const, price: "+ £[price]", items: ["Lunch from three chefs, with readings", "Add to a day pass", "Limited places"] },
-  { k: "Evening only" as const, price: "£[price]", items: ["Word and Song: poetry and live music", "Closes the day"] },
-  { k: "Groups and book clubs" as const, price: "Ask us", items: ["Book clubs, schools", "Groups of 10 or more"] },
-];
+const gbp = (n: number) => `£${n}`;
+const TICKETS = londonTickets.filter((t) => !t.addOn);
+const ADD_ON = londonTickets.find((t) => t.addOn)!;
+const EARLY = londonTickets[0];
 
 export function TicketsPage() {
-  const [ticket, setTicket] = useState<Pick | null>(null);
+  const [ticket, setTicket] = useState<string | null>(null);
   const [addOn, setAddOn] = useState(false);
-  const pickTicket = (k: Pick) => setTicket((t) => (t === k ? null : k));
-  const chosen = [ticket, addOn ? "Eat the Book add-on" : null].filter(Boolean) as string[];
+  const chosenTicket = TICKETS.find((t) => t.k === ticket) ?? null;
+  // Eat the Book goes with an Early Bird or Full Day ticket only
+  const addOnOk = !chosenTicket || !!chosenTicket.takesAddOn;
+  const pickTicket = (k: string) => {
+    const next = ticket === k ? null : k;
+    setTicket(next);
+    if (next && !TICKETS.find((t) => t.k === next)?.takesAddOn) setAddOn(false);
+  };
+  const chosen = [chosenTicket, addOn && addOnOk ? ADD_ON : null].filter(Boolean) as LondonTicket[];
 
   return (
     <div className="lg pg blue">
       <PageHero
-        photo="/images/gallery/IMG_9164.jpg"
-        photoPos="50% 40%"
+        photo={londonPhotos.gatewayEntrance.src}
+        photoPos="50% 50%"
         tone="blue"
         compact
-        eyebrow="Aké London · 3 July 2027"
+        eyebrow={TICKETS_TITLE}
         title="Tickets"
-        line={
-          <>
-            <span>Saturday 3 July 2027 ·</span> <em>Gateway House, Woolwich</em>
-          </>
-        }
+        line={<span>{TICKETS_LINE}</span>}
         facts={[
-          { dt: "Doors", dd: "09:00" },
-          { dt: "Last event", dd: "21:00" },
+          { dt: "Early Bird", dd: gbp(EARLY.price) },
+          { dt: "Full Day", dd: gbp(londonTickets[1].price) },
           { dt: "Paid in", dd: "Pounds sterling" },
         ]}
       />
 
       <div className="tk-banner" role="note">
-        <span className="sr-only">Early bird price until a date to be set · Line-up announced soon</span>
+        <span className="sr-only">
+          Early Bird Ticket {gbp(EARLY.price)} · {EARLY.note}
+        </span>
         <div aria-hidden="true">
           {Array.from({ length: 4 }, (_, k) => (
             <span key={k}>
-              Early bird price until a date to be set <i>✦</i> Line-up announced soon <i>✦</i>
+              Early Bird Ticket {gbp(EARLY.price)} <i>✦</i> {EARLY.note} <i>✦</i>
             </span>
           ))}
         </div>
@@ -65,41 +67,37 @@ export function TicketsPage() {
 
       <section className="lg-sec tk-stubs" aria-labelledby="tk-t">
         <div className="lg-wrap">
-          <SectionHead id="tk-t" tone="blue" eyebrow="Choose your day" title="Your ticket" side="A day pass covers the whole day; add Eat the Book for lunch, or come for the evening only." />
+          <SectionHead id="tk-t" tone="blue" eyebrow={TICKETS_LINE} title="Your ticket" side="Choose a ticket, then add the Eat the Book Experience to an Early Bird or Full Day ticket." />
           <div className="tk-grid">
-            {STUBS.map((s, i) => {
-              const isTicket = s.k === "Day pass" || s.k === "Evening only";
-              const isAdd = s.k === "Add-on: Eat the Book";
-              const on = (isTicket && ticket === s.k) || (isAdd && addOn);
+            {londonTickets.map((s, i) => {
+              const isAdd = !!s.addOn;
+              const on = isAdd ? addOn && addOnOk : ticket === s.k;
+              const blocked = isAdd && !addOnOk;
               return (
                 <Reveal key={s.k} delay={i * 0.08}>
                   <article className={`tk-stub${s.hl ? " hl" : ""}${on ? " on" : ""}`}>
                     <div className="tk-top">
-                      {s.hl && <span className="tk-flag">The whole day</span>}
+                      {s.hl && <span className="tk-flag">An Aké goodie bag</span>}
                       <h3>{s.k}</h3>
-                      <p className="tk-price">{s.price}</p>
+                      <p className="tk-price">{isAdd ? `+ ${gbp(s.price)}` : gbp(s.price)}</p>
+                      {s.note && <p className="tk-when">{s.note}</p>}
                     </div>
                     <span className="tk-perf" aria-hidden="true" />
                     <div className="tk-bottom">
+                      {!isAdd && <p className="tk-inc">What&rsquo;s included?</p>}
                       <ul>
                         {s.items.map((it) => (
                           <li key={it}>{it}</li>
                         ))}
                       </ul>
-                      {isTicket && (
-                        <button type="button" className="tk-btn fx" aria-pressed={on} onClick={() => pickTicket(s.k as Pick)}>
-                          {on ? "Selected" : "Select"} <Tick on={on} />
-                        </button>
-                      )}
-                      {isAdd && (
-                        <button type="button" className="tk-btn ghost fx" aria-pressed={on} onClick={() => setAddOn((a) => !a)}>
+                      {isAdd ? (
+                        <button type="button" className="tk-btn ghost fx" aria-pressed={on} disabled={blocked} title={blocked ? "Eat the Book Experience cannot be added to the Word and Song Ticket" : undefined} onClick={() => setAddOn((a) => !a)}>
                           {on ? "Added" : "Add"} <Tick on={on} />
                         </button>
-                      )}
-                      {!isTicket && !isAdd && (
-                        <Link className="tk-btn ghost fx" href={at(routes.about, sec.about.contact)}>
-                          Enquire <Arrow />
-                        </Link>
+                      ) : (
+                        <button type="button" className="tk-btn fx" aria-pressed={on} onClick={() => pickTicket(s.k)}>
+                          {on ? "Selected" : "Select"} <Tick on={on} />
+                        </button>
                       )}
                     </div>
                   </article>
@@ -127,7 +125,8 @@ function Tick({ on }: { on: boolean }) {
   );
 }
 
-function Checkout({ chosen }: { chosen: string[] }) {
+function Checkout({ chosen }: { chosen: LondonTicket[] }) {
+  const total = chosen.reduce((n, t) => n + t.price, 0);
   const ref = useRef<HTMLElement>(null);
   return (
     <section ref={ref} className="lg-sec pg-light tk-check" id="checkout" aria-labelledby="tk-c-t">
@@ -141,7 +140,7 @@ function Checkout({ chosen }: { chosen: string[] }) {
                 {chosen.length ? (
                   chosen.map((c) => (
                     <motion.p
-                      key={c}
+                      key={c.k}
                       layout
                       className="tk-line"
                       initial={{ opacity: 0, x: -30 }}
@@ -149,8 +148,8 @@ function Checkout({ chosen }: { chosen: string[] }) {
                       exit={{ opacity: 0, x: 30 }}
                       transition={{ duration: 0.5, ease }}
                     >
-                      <span>{c}</span>
-                      <b>£[price]</b>
+                      <span>{c.k}</span>
+                      <b>{gbp(c.price)}</b>
                     </motion.p>
                   ))
                 ) : (
@@ -160,7 +159,12 @@ function Checkout({ chosen }: { chosen: string[] }) {
                 )}
               </AnimatePresence>
             </div>
-            {chosen.length > 0 && <p className="tk-would">Selected: {chosen.join(" + ")}. The checkout would open here.</p>}
+            {chosen.length > 0 && (
+              <p className="tk-line tk-total">
+                <span>Total</span>
+                <b>{gbp(total)}</b>
+              </p>
+            )}
             <p className="tk-note">
               The ticketing service&apos;s checkout sits here, in pounds sterling: ticket type, Eat the Book add-on, quantity and payment. Provider not
               chosen yet (Eventbrite, Ticket Tailor and TicketSource to compare on fees).

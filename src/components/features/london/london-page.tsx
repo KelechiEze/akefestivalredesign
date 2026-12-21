@@ -6,36 +6,29 @@
   Hero         after the londonfirstsections.jpg reference: one big rounded
                card under the floating header. The London photo fills its
                top, a white wave sweeps across it, two white cards float on
-               the wave (the festival tag, the days to go), and in the white
-               below sit the title, the date line, the buttons and three
-               quick facts.
-  Then after the Studio-A reference:
-  The day      a huge headline beside a tall photo and an angled photo slice,
-               a "trusted by" style partner strip, then the day drawn from
-               09:00 to 21:00.
-  What's On    the four parts of the day: one big feature panel (a blue tint
-               block cut into a photo with an arrow notch) and the numbered
-               list beside it; hovering or tapping a part brings it forward.
+               the wave (the early bird price, the days to go), and in the
+               white below sit the title, the date line, the buttons and
+               three quick facts.
+  The day      a huge headline beside a tall photo and an angled photo slice.
+  About the day every part of the day in its own box, in a row; clicking a
+               box opens what it is, what it includes and which tickets
+               include it (Eat the Book lives here, not on a page of its own).
   Waitlist     blue band, the sign-up on a frosted card.
-  Getting there a big headline beside a photo in a slowly morphing blob,
-               then the Elizabeth line drawn as you scroll.
-  Take part    stands and partnership banners. Questions.
+  Questions    the London FAQ, and a link to the London contact.
 */
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
-import { at, calendarHref, LONDON_DATE, londonDay, londonDayPhotos, londonDayPlan, londonFaq, londonPartnerNames, photos, routes, sec } from "@/lib/site";
+import Link from "@/components/shared/site-link";
+import { at, calendarHref, LONDON_DATE, londonActivities, londonFaq, londonPhotos, routes, sec } from "@/lib/site";
 import { Icon } from "@/components/ui/icons";
 import { SiteForm } from "@/components/ui/site-form";
 import { sendWaitlist } from "@/server/actions/forms";
 import { SectionDock } from "@/components/shared/section-dock";
-import { Accordion, Arrow, Chips, DaysToGo, Field, LogoTile, Marquee, PillBtn, Reveal, SectionHead, Shutter, Submit } from "@/components/shared/page-kit";
-import { LineJourney } from "./elizabeth-line";
+import { Accordion, Arrow, Chips, DaysToGo, Field, Marquee, PillBtn, Reveal, SectionHead, Shutter, Submit } from "@/components/shared/page-kit";
 
 const S = sec.london;
 const DAY = "the-day";
-const GETTING = "getting-there";
-const INVOLVED = "take-part";
 const FAQ = "faq";
 
 export function LondonPage() {
@@ -43,18 +36,14 @@ export function LondonPage() {
     <div className="lg pg blue">
       <Hero />
       <TheDay />
-      <WhatsOn />
+      <AboutTheDay />
       <Waitlist />
-      <Getting />
-      <TakePart />
       <Questions />
       <SectionDock
         items={[
           { id: DAY, label: "The day" },
-          { id: S.day, label: "What’s On" },
+          { id: S.day, label: "About the day" },
           { id: S.waitlist, label: "Waitlist" },
-          { id: GETTING, label: "Getting there" },
-          { id: INVOLVED, label: "Take part" },
           { id: FAQ, label: "Questions" },
         ]}
       />
@@ -98,8 +87,8 @@ function Hero() {
             </svg>
           </span>
           <span>
-            <b>New · Aké London</b>
-            <small>Early bird price until a date to be set</small>
+            <b>Early Bird · £50</b>
+            <small>On sale until Sunday 31 January 2027</small>
           </span>
           <i className="lh-plus" aria-hidden="true">
             +
@@ -129,9 +118,9 @@ function Hero() {
               <em>Gateway House, Woolwich · Elizabeth line</em>
             </motion.p>
             <motion.div className="lh-ctas" {...rise(0.65)}>
-              <a className="lh-btn" href={routes.londonTickets}>
-                Early bird tickets
-              </a>
+              <Link className="lh-btn" href={routes.londonTickets}>
+                Buy tickets
+              </Link>
               <a className="lh-btn ghost" href={`#${S.waitlist}`}>
                 Join the waitlist
               </a>
@@ -161,11 +150,6 @@ function Hero() {
 }
 
 /* ---------- the day ---------- */
-const H0 = 9;
-const H1 = 21;
-const pct = (h: number) => `${((h - H0) / (H1 - H0)) * 100}%`;
-/** which lane each part of the day sits in, so overlapping parts don't collide */
-const ROWS = [0, 1, 2, 1, 1];
 
 function TheDay() {
   const reduce = useReducedMotion();
@@ -191,11 +175,11 @@ function TheDay() {
               close the night.
             </motion.p>
             <motion.div className="sa-ctas" variants={up} custom={0.22}>
-              <a className="sa-btn" href={routes.londonTickets}>
-                Early bird tickets <Arrow />
-              </a>
+              <Link className="sa-btn" href={routes.londonTickets}>
+                Buy tickets <Arrow />
+              </Link>
               <a className="sa-link" href={`#${S.day}`}>
-                What&rsquo;s On <Arrow />
+                About the day <Arrow />
               </a>
             </motion.div>
           </motion.div>
@@ -207,8 +191,11 @@ function TheDay() {
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 1.2, ease }}
           >
-            <Image src={photos.lagosForLondon} alt="Aké Festival, Lagos" fill sizes="(max-width: 900px) 90vw, 36vw" />
-            <figcaption className="lg-art-tag ld-photo-tag">Aké Festival, Lagos</figcaption>
+            <Image src={londonPhotos.gateway.src} alt={londonPhotos.gateway.alt} fill sizes="(max-width: 900px) 90vw, 36vw" />
+            <figcaption className="lg-art-tag ld-photo-tag">Gateway House, Woolwich</figcaption>
+            <a className="pg-credit" href={londonPhotos.gateway.href} target="_blank" rel="noopener noreferrer">
+              Photo: {londonPhotos.gateway.credit}
+            </a>
           </motion.figure>
 
           <div className="sa-side">
@@ -220,12 +207,15 @@ function TheDay() {
               viewport={{ once: true, amount: 0.3 }}
               transition={{ delay: 0.25, duration: 1, ease }}
             >
-              <Image src={londonDayPhotos.mic ?? photos.lagosForLondon} alt="" fill sizes="220px" />
+              <Image src={londonPhotos.elizabethLine.src} alt="" fill sizes="220px" />
             </motion.span>
             <motion.p className="sa-note" variants={up} custom={0.3} {...inView}>
               Organised by Book Buzz Foundation.
             </motion.p>
-            <a className="sa-scroll" href={`#${S.day}`} aria-label="What's On">
+            <a className="sa-credit" href={londonPhotos.elizabethLine.href} target="_blank" rel="noopener noreferrer">
+              Woolwich station photo: {londonPhotos.elizabethLine.credit}
+            </a>
+            <a className="sa-scroll" href={`#${S.day}`} aria-label="About the day">
               <span>Scroll</span>
               <svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true">
                 <path d="M6 1v15M1 11l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -234,131 +224,87 @@ function TheDay() {
           </div>
         </div>
 
-        {/* "trusted by" strip: the London partners */}
-        <motion.div className="sa-partners" {...inView} variants={up} custom={0}>
-          <p className="sa-partners-k">
-            With thanks
-            <b>London partners</b>
-          </p>
-          <div className="sa-partners-row">
-            {londonPartnerNames.map((n) => (
-              <LogoTile key={n} name={n} />
-            ))}
-          </div>
-          <a className="sa-link" href={routes.londonPartners}>
-            Become a partner <Arrow />
-          </a>
-        </motion.div>
-
-        <DayClock />
       </div>
     </section>
   );
 }
 
-/** The day drawn from 09:00 to 21:00 (About the day and the Programme page). */
-export function DayClock() {
-  return (
-    <div className="ld-clock" aria-label="The day, from 09:00 to 21:00">
-      <div className="ld-hours" aria-hidden="true">
-        {Array.from({ length: H1 - H0 + 1 }, (_, i) => (
-          <span key={i} style={{ left: pct(H0 + i) }}>
-            {String(H0 + i).padStart(2, "0")}:00
-          </span>
-        ))}
-      </div>
-      {/* the list watches the viewport (a fully clipped lane would never count as "in view") */}
-      <motion.ul initial="off" whileInView="on" viewport={{ once: true, amount: 0.5 }} variants={{ on: { transition: { staggerChildren: 0.12, delayChildren: 0.15 } } }}>
-        {londonDayPlan.map((p, i) => (
-          <motion.li
-            key={`${p.t}-${i}`}
-            style={{ left: pct(p.from), width: `calc(${pct(p.to)} - ${pct(p.from)})`, "--row": ROWS[i] } as React.CSSProperties}
-            className={`r${i}`}
-            variants={{
-              off: { clipPath: "inset(0 100% 0 0 round 5px)", opacity: 0.4 },
-              on: { clipPath: "inset(0 0% 0 0 round 5px)", opacity: 1, transition: { duration: 1, ease: [0.76, 0, 0.24, 1] } },
-            }}
-          >
-            <span className="ld-clock-ic">
-              <Icon name={p.icon} />
-            </span>
-            <span className="ld-clock-t">
-              <b>{p.t}</b>
-              <small>{p.d}</small>
-            </span>
-          </motion.li>
-        ))}
-      </motion.ul>
-    </div>
-  );
-}
-
-/* ---------- what's on: after the "01 / Brand Identity" block ---------- */
-export function WhatsOn() {
-  const [on, setOn] = useState(0);
+/* ---------- about the day: one box per part of the day ---------- */
+export function AboutTheDay() {
+  const [on, setOn] = useState<number | null>(0);
   const reduce = useReducedMotion();
-  const [icon, title, body] = londonDay[on];
-  const photo = londonDayPhotos[icon];
-  const href = icon === "plate" ? routes.londonEat : routes.londonProgramme;
+  const a = on === null ? null : londonActivities[on];
   return (
-    <section className="lg-sec pg-light ld-on sa-on" id={S.day} aria-labelledby="ld-on-t">
+    <section className="lg-sec pg-light atd" id={S.day} aria-labelledby="atd-t">
       <div className="lg-wrap">
-        <SectionHead id="ld-on-t" tone="blue" title="What's On: what the day includes" />
-        <div className="sa-feature">
-          <Reveal className="sa-panel-wrap">
-            <div className="sa-panel">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={title}
-                  className="sa-panel-text"
-                  initial={reduce ? false : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.4, ease }}
-                >
-                  <span className="sa-panel-n">{String(on + 1).padStart(2, "0")} /</span>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                  <a className="sa-link" href={href}>
-                    {icon === "plate" ? "Eat the Book" : "The programme"} <Arrow />
-                  </a>
-                </motion.div>
-              </AnimatePresence>
-              <div className="sa-panel-img">
-                <AnimatePresence initial={false}>
-                  <motion.span
-                    key={title}
-                    className="sa-panel-photo"
-                    initial={reduce ? false : { opacity: 0, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.7, ease }}
-                  >
-                    {photo ? (
-                      <Image src={photo} alt="" fill sizes="(max-width: 900px) 90vw, 40vw" />
-                    ) : (
-                      <span className="sa-panel-ic">
-                        <Icon name={icon} />
-                      </span>
-                    )}
-                  </motion.span>
-                </AnimatePresence>
-              </div>
-            </div>
-          </Reveal>
-          <ol className="sa-list">
-            {londonDay.map(([ic, t], i) => (
-              <Reveal as="li" key={t} delay={0.08 * i}>
-                <button type="button" className={i === on ? "on" : undefined} onMouseEnter={() => setOn(i)} onFocus={() => setOn(i)} onClick={() => setOn(i)} aria-pressed={i === on}>
-                  <span className="sa-list-n">{String(i + 1).padStart(2, "0")} /</span>
-                  <span className="sa-list-t">{t}</span>
-                  <span className="sa-list-ic" aria-hidden="true">
-                    <Icon name={ic} />
+        <SectionHead id="atd-t" tone="blue" eyebrow="What’s On · Saturday 3 July 2027" title="About the day" side="Tap a box to see what it is and which tickets include it." />
+        <ul className="atd-row">
+          {londonActivities.map((x, i) => (
+            <Reveal as="li" key={x.t} delay={0.06 * i}>
+              <button
+                type="button"
+                className={`atd-box${i === on ? " on" : ""}`}
+                onClick={() => setOn(i === on ? null : i)}
+                aria-expanded={i === on}
+                aria-controls="atd-info"
+              >
+                <span className="atd-n">{String(i + 1).padStart(2, "0")}</span>
+                <span className="atd-ic" aria-hidden="true">
+                  <Icon name={x.icon} />
+                </span>
+                <b>{x.t}</b>
+                <small>{x.line}</small>
+                <span className="atd-more" aria-hidden="true">
+                  {i === on ? "Close" : "What is it?"}
+                  <i>+</i>
+                </span>
+              </button>
+            </Reveal>
+          ))}
+        </ul>
+        <div id="atd-info" className="atd-info-wrap" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            {a && (
+              <motion.article
+                key={a.t}
+                className="atd-info"
+                initial={reduce ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.35, ease }}
+              >
+                <div className="atd-info-photo" aria-hidden="true">
+                  {/* no Aké Lagos photos on London pages: the part of the day's icon, on blue */}
+                  <span className="atd-info-ic">
+                    <Icon name={a.icon} />
                   </span>
-                </button>
-              </Reveal>
-            ))}
-          </ol>
+                  <span className="atd-info-name">{a.t}</span>
+                </div>
+                <div className="atd-info-body">
+                  <p className="atd-info-k">
+                    {String((on ?? 0) + 1).padStart(2, "0")} / {String(londonActivities.length).padStart(2, "0")}
+                    {a.when && <span>{a.when}</span>}
+                    {a.price && <span>{a.price}</span>}
+                  </p>
+                  <h3>{a.t}</h3>
+                  <ul className="atd-points">
+                    {a.points.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                  <p className="atd-tix">
+                    <em>Included with</em>
+                    {a.tickets.map((t) => (
+                      <span key={t}>{t}</span>
+                    ))}
+                  </p>
+                  <Link className="sa-btn" href={routes.londonTickets}>
+                    Buy tickets <Arrow />
+                  </Link>
+                </div>
+              </motion.article>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </section>
@@ -396,88 +342,13 @@ export function Waitlist() {
   );
 }
 
-/* ---------- getting there ---------- */
-function Getting() {
-  const reduce = useReducedMotion();
-  return (
-    <section className="lg-sec ld-getting sa-get" id={GETTING} aria-labelledby="ld-get-t">
-      <div className="lg-wrap">
-        <div className="sa-get-top">
-          <div>
-            <Reveal as="p" className="sa-eye">
-              Woolwich · south-east London
-            </Reveal>
-            <Reveal delay={0.06}>
-              <h2 id="ld-get-t" className="sa-title">
-                Getting there
-              </h2>
-            </Reveal>
-            <Reveal as="p" className="sa-lede" delay={0.12}>
-              Gateway House is in Woolwich, south-east London. Woolwich station is on the Elizabeth line, so central London is a direct ride away.
-            </Reveal>
-          </div>
-          <motion.div
-            className="sa-blob"
-            initial={reduce ? false : { opacity: 0, scale: 0.85 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 1.2, ease }}
-          >
-            <Image src="/images/photos/DSC04137.jpg" alt="Gateway House, Woolwich" fill sizes="(max-width: 900px) 90vw, 50vw" />
-          </motion.div>
-        </div>
-        <LineJourney />
-      </div>
-    </section>
-  );
-}
-
-/* ---------- take part ---------- */
-function TakePart() {
-  const cards = [
-    { icon: "shop" as const, t: "Stands and vendors", d: "Twelve paid stands for food, skincare, crafts and more.", cta: "Apply for a stand", href: routes.londonPartners, photo: "/images/gallery/IMG_9128.jpg" },
-    { icon: "panel" as const, t: "Partner with us", d: "Partner, Sponsor, Supporter and Friends of packages.", cta: "Partnership enquiries", href: routes.londonPartners, photo: "/images/gallery/DSC04149.jpg" },
-  ];
-  return (
-    <section className="lg-sec ld-take" id={INVOLVED} aria-labelledby="ld-take-t">
-      <div className="lg-wrap">
-        <SectionHead id="ld-take-t" tone="blue" eyebrow="Take part" title="Stands and partners" />
-        <div className="ld-banners">
-          {cards.map((c, i) => (
-            <Reveal key={c.t} delay={i * 0.1}>
-              <a className="ld-banner" href={c.href}>
-                <span className="ld-banner-img" aria-hidden="true">
-                  <Image src={c.photo} alt="" fill sizes="(max-width: 900px) 92vw, 46vw" />
-                </span>
-                <span className="ld-banner-n" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="ld-banner-body">
-                  <span className="ld-banner-ic" aria-hidden="true">
-                    <Icon name={c.icon} />
-                  </span>
-                  <h3>{c.t}</h3>
-                  <p>{c.d}</p>
-                  <span className="ld-banner-cta">
-                    {c.cta} <Arrow />
-                  </span>
-                </span>
-              </a>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ---------- questions ---------- */
 function Questions() {
   return (
     <section className="lg-sec ld-faq" id={FAQ} aria-labelledby="ld-faq-t">
       <div className="lg-wrap ld-faq-grid">
         <SectionHead id="ld-faq-t" tone="blue" eyebrow="Good to know" title="Questions" side="Still wondering? Write to us." >
-          <PillBtn c={{ label: "Contact", href: at(routes.about, sec.about.contact), kind: "dark" }} />
+          <PillBtn c={{ label: "Contact Aké London", href: at(routes.about, sec.about.contact), kind: "dark" }} />
         </SectionHead>
         <Accordion items={londonFaq.map(([q, a]) => ({ q, a }))} />
       </div>

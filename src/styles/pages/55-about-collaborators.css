@@ -1,0 +1,29 @@
+/* Aké London's contact: blue on every page it is on */
+.lg .lg-sec.lg-dark.pg-colour.ab-contact-ldn {
+  background:
+    radial-gradient(70% 90% at 85% 0%, #3552e6 0%, transparent 60%),
+    linear-gradient(160deg, #0a229d 0%, #081a7a 55%, #061566 100%);
+}
+.ab-contact-ldn .ab-card a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.abc-logos .pg-logo.pm-logo {
+  padding: 0 clamp(14px, 1.6vw, 26px);
+  border-radius: 14px;
+}
+.abc-logos .pm-art,
+.abc-logos .pm-art img {
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* the privacy policy: seven numbered cards of real text */
+.ab-points {
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+}
+.ab-points li small {
+  font-size: 14.5px;
+  line-height: 1.6;
+}

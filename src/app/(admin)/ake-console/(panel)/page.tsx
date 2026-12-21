@@ -7,7 +7,7 @@
 */
 import { Suspense } from "react";
 import Link from "next/link";
-import { requireAdmin } from "@/server/admin/auth";
+import { requireAccess } from "@/server/admin/auth";
 import { adminBase, paystackTestMode } from "@/server/env";
 import { dailySeries, FORM_LABELS, listAudit, listOrders, listSubmissions, listSystemEvents, PAID_STATUSES, paymentState, submissionName, requestTime } from "@/server/admin/data";
 import { buildActivity } from "@/server/admin/activity";
@@ -28,7 +28,7 @@ const PERIODS = [
 ];
 
 async function Overview() {
-  await requireAdmin();
+  await requireAccess("overview");
   const base = adminBase();
   const [orders, entries, events, audit] = await Promise.all([listOrders(), listSubmissions(), listSystemEvents(300), listAudit(100)]);
   const now = requestTime();
