@@ -97,7 +97,7 @@ function Viewer({ events, at, setAt, label, year }: { events: Recording[]; at: n
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div key={`${ev.id}-${pic}`} className="ev-frame" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.35, ease }}>
                   {photos[pic] ? (
-                    <Image src={photos[pic]} alt={`${ev.title}, photo ${pic + 1}`} fill sizes="(max-width: 900px) 94vw, 70vw" />
+                    <Image src={photos[pic]} alt={`${ev.title}, photo ${pic + 1}`} fill sizes="(max-width: 1400px) 92vw, 1280px" />
                   ) : (
                     <Placeholder n={pic + 1} title={ev.title} />
                   )}

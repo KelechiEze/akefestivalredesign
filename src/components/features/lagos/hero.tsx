@@ -41,7 +41,7 @@ export function LagosHero() {
     >
       <div className="lg-hero-photo px-hero">
         <div className="lg-hero-drift">
-          <Image src="/images/hero/festivals.png" alt="" fill priority sizes="100vw" quality={92} style={{ objectPosition: "60% 35%" }} />
+          <Image src="/images/hero/lagos-festival.jpg" alt="" fill priority sizes="100vw" quality={90} style={{ objectPosition: "50% 30%" }} />
         </div>
       </div>
       <div className="lg-hero-shade" aria-hidden="true" />
@@ -49,11 +49,6 @@ export function LagosHero() {
       {!reduce && <HeroShutter go={go} />}
 
       <div className="lg-hero-body px-fade">
-        <Rise go={go} delay={d}>
-          <p className="lg-eyebrow inv">
-            <span>14th edition · Native Intelligence</span>
-          </p>
-        </Rise>
         <Rise go={go} delay={d + 0.1}>
           <EchoTitle as="h1" id="lg-title" className="lg" e1="#f38a32" e2="#ffc79a">
             Aké Arts &amp; Book Festival, Lagos

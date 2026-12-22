@@ -259,17 +259,17 @@ function Header({ path }: { path: string }) {
 */
 type DropInfo = { desc: string; img: string; icon: "photo" | "play" | "press" | "org" | "hands" | "mail" };
 const DROP_INFO: Record<string, DropInfo> = {
-  Gallery: { desc: "Photos from the festival", img: "/images/gallery/DSC05161.jpg", icon: "photo" },
-  "Watch on demand": { desc: "Recorded sessions, free to watch", img: "/images/watch/seeking_sexual_freedom.webp", icon: "play" },
+  Gallery: { desc: "Photos from the festival", img: "/images/gallery/2026-bookchat-grace.jpg", icon: "photo" },
+  "Watch on demand": { desc: "Recorded sessions, free to watch", img: "/images/watch/2026/seeking-sexual-freedom-touched.jpg", icon: "play" },
   "Aké London in pictures": { desc: "Photos from Aké London, after the day", img: "/images/hero/london.png", icon: "photo" },
-  Press: { desc: "Press release, press pass and press FAQs", img: "/images/gallery/DSC04149.jpg", icon: "press" },
+  Press: { desc: "Press release, press pass and press FAQs", img: "/images/gallery/2026-panel-granta-1.jpg", icon: "press" },
   "Press FAQs": { desc: "Questions from the press", img: "/images/gallery/DSC04149.jpg", icon: "press" },
   Tickets: { desc: "Early Bird £50 · Full Day £65 · Word and Song £30", img: "/images/hero/london.png", icon: "org" },
-  Collaborators: { desc: "Our partners, sponsors and supporters", img: "/images/gallery/DSC_2830.jpg", icon: "hands" },
-  Team: { desc: "The people who make Aké happen", img: "/images/team/lola-shoneyin.jpg", icon: "hands" },
-  "Book Buzz Foundation": { desc: "The non-profit that organises Aké", img: "/images/gallery/DSC04137.jpg", icon: "org" },
-  Partners: { desc: "The organisations behind the festival", img: "/images/gallery/DSC_2830.jpg", icon: "hands" },
-  Contact: { desc: "Write to the Aké team", img: "/images/gallery/IMG_9144.jpg", icon: "mail" },
+  Collaborators: { desc: "Our partners, sponsors and supporters", img: "/images/gallery/collaborators-logos.jpg", icon: "hands" },
+  Team: { desc: "The people who make Aké happen", img: "/images/team/lola-shoneyin-portrait.jpg", icon: "hands" },
+  "Book Buzz Foundation": { desc: "The non-profit that organises Aké", img: "/images/gallery/2026-panel-state-of-verse-2.jpg", icon: "org" },
+  Partners: { desc: "The organisations behind the festival", img: "/images/gallery/2026-panel-granta-2.jpg", icon: "hands" },
+  Contact: { desc: "Write to the Aké team", img: "/images/gallery/2026-bookchat-on-close-examination.jpg", icon: "mail" },
   "About the day": { desc: "Saturday 3 July 2027, Gateway House", img: "/images/hero/london.png", icon: "org" },
   Programme: { desc: "The day, 09:00 to 21:00", img: "/images/gallery/DSC04384.jpg", icon: "org" },
   FAQs: { desc: "Questions from the press", img: "/images/gallery/DSC04149.jpg", icon: "press" },
@@ -279,10 +279,10 @@ const DROP_INFO: Record<string, DropInfo> = {
   "Key holders": { desc: "Aké key holders", img: "/images/gallery/IMG_9195.jpg", icon: "hands" },
   Mugs: { desc: "Aké mugs", img: "/images/gallery/IMG_9196.jpg", icon: "hands" },
   "Water bottles": { desc: "Aké water bottles", img: "/images/gallery/DSC_3230.jpg", icon: "hands" },
-  "About Aké Festival": { desc: "Who we are and what we do", img: "/images/gallery/DSC04137.jpg", icon: "org" },
+  "About Aké Festival": { desc: "Who we are and what we do", img: "/images/gallery/2026-bookchat-ours-where-you-go.jpg", icon: "org" },
   "Contact us": { desc: "Write to the Aké London team", img: "/images/hero/london.png", icon: "mail" },
 };
-const FALLBACK: DropInfo = { desc: "", img: "/images/gallery/DSC_2969.jpg", icon: "photo" };
+const FALLBACK: DropInfo = { desc: "", img: "/images/gallery/2026-bookstore-browsing.jpg", icon: "photo" };
 
 function DropIcon({ name }: { name: DropInfo["icon"] }) {
   const p = {
@@ -350,7 +350,7 @@ type City = "lagos" | "london";
 const CITY: Record<City, { note: string; img: string; strip: string; cta: { label: string; href: string } }> = {
   lagos: {
     note: "Every November · Lagos, Nigeria",
-    img: "/images/hero/lagos.png",
+    img: "/images/hero/lagos-festival.jpg",
     strip: "14th edition · 19–21 November 2026 · Native Intelligence",
     cta: { label: "Past festivals", href: `${routes.lagos}#past-festivals` },
   },
@@ -716,32 +716,40 @@ function rise(i: number) {
 }
 
 /*
-  Tickets (Aké London pages only): a little cartoon ticket that reads "Get your ticket" in London blue, just outside the menu bar on the right (inside it on smaller screens). It bobs and gives a small wiggle now and
+  Tickets (Aké London pages only): a solid London-blue ticket (stamp-scalloped ends, round notches over a dotted tear line) that reads "Get your ticket" in white, just outside the menu bar on the right (inside it on smaller screens). It bobs and gives a small wiggle now and
   then; on hover it straightens, grows and a light runs across it.
 */
+/* the scallops down each end, and the dots of the tear line */
+const TK_EDGE = Array.from({ length: 12 }, (_, k) => 2.5 + k * 5);
+const TK_PERF = Array.from({ length: 11 }, (_, k) => 12 + k * 3.6);
 function TicketLink() {
   return (
     <Link className="navticket" href={routes.londonTickets} aria-label="Get your ticket for Aké London" title="Get your ticket">
-      <svg viewBox="0 0 120 76" aria-hidden="true">
+      <svg viewBox="0 0 140 60" aria-hidden="true">
         <defs>
+          {/* the ticket's outline: stamp-scalloped ends, a round notch top and bottom over the tear line */}
           <mask id="tk-cut">
-            <rect width="120" height="76" rx="9" fill="#fff" />
-            <circle cx="0" cy="38" r="9" fill="#000" />
-            <circle cx="120" cy="38" r="9" fill="#000" />
-            <circle cx="86" cy="0" r="6" fill="#000" />
-            <circle cx="86" cy="76" r="6" fill="#000" />
+            <rect width="140" height="60" fill="#fff" />
+            {TK_EDGE.map((y) => (
+              <g key={y}>
+                <circle cx="0" cy={y} r="2" fill="#000" />
+                <circle cx="140" cy={y} r="2" fill="#000" />
+              </g>
+            ))}
+            <circle cx="102" cy="0" r="7.5" fill="#000" />
+            <circle cx="102" cy="60" r="7.5" fill="#000" />
+            {TK_PERF.map((y) => (
+              <circle key={y} cx="102" cy={y} r="1.15" fill="#000" />
+            ))}
           </mask>
         </defs>
         <g mask="url(#tk-cut)">
-          <rect className="tk-body" width="120" height="76" rx="9" />
-          <rect className="tk-stub" x="86" width="34" height="76" />
-          <rect className="tk-shine" x="-40" y="-10" width="26" height="96" transform="rotate(18 0 0)" />
+          <rect className="tk-body" width="140" height="60" />
+          <rect className="tk-shine" x="-40" y="-10" width="26" height="80" transform="rotate(18 0 0)" />
         </g>
-        <path className="tk-perf" d="M86 9v58" />
-        <rect className="tk-frame" x="7" y="7" width="72" height="62" rx="5" />
-        <text className="tk-t1" x="43" y="33" textAnchor="middle">GET YOUR</text>
-        <text className="tk-t2" x="43" y="52" textAnchor="middle" textLength="58" lengthAdjust="spacingAndGlyphs">TICKET</text>
-        <path className="tk-star" d="m103 30 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />
+        <path className="tk-star" d="m121 22.4 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />
+        <text className="tk-t1" x="51" y="26" textAnchor="middle">GET YOUR</text>
+        <text className="tk-t2" x="51" y="45" textAnchor="middle" textLength="64" lengthAdjust="spacingAndGlyphs">TICKET</text>
       </svg>
     </Link>
   );

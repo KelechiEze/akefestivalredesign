@@ -344,7 +344,7 @@ export function Accordion({
 /* ------------------------------------------------------------------ */
 /** A partner tile: the real logo (black, its colour wiping up on hover) or the name set as a wordmark. */
 export function LogoTile({ name }: { name: string }) {
-  const p = partners.find((x) => x.name === name || x.name.startsWith(name.split(" ")[0]));
+  const p = partners.find((x) => x.name === name) ?? partners.find((x) => x.name.startsWith(name.split(" ")[0]) && name.split(" ")[0] !== "The");
   if (p) {
     const w = Math.round(p.h * p.r);
     return (

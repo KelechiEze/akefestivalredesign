@@ -367,13 +367,13 @@ export function WhatsOnBlock() {
       <div className="lg-wrap">
         <div className="lg-head">
           <div>
-            <Eyebrow>Eight ways in</Eyebrow>
+            <Eyebrow>Seven ways in</Eyebrow>
             <EchoTitle id="lg-on-t">
               {"What's On"}
             </EchoTitle>
           </div>
           <div className="lg-headside">
-            <p>Eight ways into the festival. Each opens the matching sessions in the programme.</p>
+            <p>Seven ways into the festival. Each opens the matching sessions in the programme.</p>
           </div>
         </div>
         <div

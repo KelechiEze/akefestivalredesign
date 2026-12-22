@@ -42,8 +42,8 @@ export function AboutPage({ city }: { city?: City }) {
         id={S.bbf}
         eyebrow="Book Buzz Foundation"
         title="About Us"
-        photo={ldn ? londonPhotos.gateway.src : "/images/photos/DSC05161.jpg"}
-        photoPos={ldn ? "50% 45%" : "50% 35%"}
+        photo={ldn ? londonPhotos.gateway.src : "/images/gallery/2026-panel-state-of-verse-2.jpg"}
+        photoPos={ldn ? "50% 45%" : "50% 30%"}
         text={
           <p>
             The Aké Arts &amp; Book Festival is organised by Book Buzz Foundation, a Nigerian non-profit that has run Aké for fourteen years. In 2027 the

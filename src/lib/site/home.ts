@@ -43,9 +43,9 @@ export const heroSides: [HeroSide, HeroSide] = [
       h: 829,
     },
     photos: [
-      { src: `${S}/lagos-1.webp`, alt: "A packed hall for a panel" },
-      { src: `${S}/lagos-2.webp`, alt: "A masquerade takes the stage" },
-      { src: `${S}/lagos-3.webp`, alt: "The band at the evening concert" },
+      { src: `${S}/lagos-2026-1.webp`, alt: "A busy afternoon in the festival bookstore" },
+      { src: `${S}/lagos-2026-2.webp`, alt: "A reading at Palm Wine and Poetry" },
+      { src: `${S}/lagos-2026-3.webp`, alt: "Panellists after The State of Verse" },
     ],
   },
   {

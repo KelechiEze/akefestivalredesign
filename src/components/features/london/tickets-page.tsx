@@ -5,8 +5,8 @@
 
   Hero        navy, compact: the day and the place, the prices.
   Banner      the orange Early Bird line, running as a ticker.
-  Stubs       Early Bird, Full Day, Word and Song and the Eat the Book
-              Experience add-on (exactly as Aké sent them), as ticket stubs
+  Stubs       the Eat the Book Experience add-on, Word and Song, Early Bird
+              and Full Day, cheapest first (wording exactly as Aké sent it), as ticket stubs
               torn along a perforation. Choosing one marks it and slides it
               into the basket; the add-on goes with Early Bird or Full Day only.
   Checkout    navy, horizontal shutter. The basket shows what you chose; the
@@ -21,6 +21,8 @@ const gbp = (n: number) => `£${n}`;
 const TICKETS = londonTickets.filter((t) => !t.addOn);
 const ADD_ON = londonTickets.find((t) => t.addOn)!;
 const EARLY = londonTickets[0];
+/* the cards, cheapest first: Eat the Book £20, Word and Song £30, Early Bird £50, Full Day £65 */
+const BY_PRICE = [...londonTickets].sort((a, b) => a.price - b.price);
 
 export function TicketsPage() {
   const [ticket, setTicket] = useState<string | null>(null);
@@ -69,7 +71,7 @@ export function TicketsPage() {
         <div className="lg-wrap">
           <SectionHead id="tk-t" tone="blue" eyebrow={TICKETS_LINE} title="Your ticket" side="Choose a ticket, then add the Eat the Book Experience to an Early Bird or Full Day ticket." />
           <div className="tk-grid">
-            {londonTickets.map((s, i) => {
+            {BY_PRICE.map((s, i) => {
               const isAdd = !!s.addOn;
               const on = isAdd ? addOn && addOnOk : ticket === s.k;
               const blocked = isAdd && !addOnOk;

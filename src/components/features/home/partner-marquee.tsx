@@ -56,9 +56,6 @@ export function PartnerMarquee() {
   return (
     <section className="pm" aria-labelledby="pm-title">
       <div className="pm-head">
-        <p className="gz-eyebrow">
-          <span>Our partners</span>
-        </p>
         <h2 id="pm-title" className="pm-title">
           The partners who keep <em>Aké</em> on the page
         </h2>

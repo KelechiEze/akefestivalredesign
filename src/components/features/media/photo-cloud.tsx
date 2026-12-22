@@ -23,9 +23,17 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 const PHOTOS = [
-  "DSC04090", "DSC04137", "DSC04145", "DSC04149", "DSC04184", "DSC04191", "DSC04384", "DSC05161", "DSC_2830", "DSC_2969",
-  "DSC_3162", "DSC_3197", "DSC_3198", "DSC_3206", "DSC_3212", "DSC_3228", "DSC_3230", "IMG_8109", "IMG_8157", "IMG_8164-2",
-  "IMG_8290", "IMG_8507", "IMG_9125", "IMG_9128", "IMG_9143", "IMG_9144", "IMG_9164", "IMG_9195", "IMG_9196",
+  /* Aké 2026 first */
+  "2026-bookchat-death-of-the-author", "2026-bookstore-browsing", "2026-panel-granta-2", "2026-palm-wine-poetry", "2026-marketplace-1",
+  "2026-bookchat-grace", "2026-hauwa-maina-prize", "2026-bookstore-shelves", "2026-bookchat-on-close-examination", "2026-panel-state-of-verse-2",
+  "2026-volunteer-certificate", "2026-bookchat-ours-where-you-go", "2026-film", "2026-bookstore-sanya", "2026-bookchat-seeking-sexual-freedom",
+  "2026-marketplace-2", "2026-panel-granta-1", "2026-bookchat-caine-prize", "2026-panel-state-of-verse-1",
+  /* Aké 2016–2024, the festival's own photos */
+  "2016-bookchat-3", "2024-panel-2", "2019-concert-2", "2023-bookchat-1", "2016-conversation-1",
+  "2023-poetry-2", "2019-bookstore-2", "2024-bookchat-2", "2017-panel-1", "2023-bookchat-3",
+  "2022-music-1", "2023-bookchat-2", "2019-eat-the-book-2", "2024-bookchat-3", "2016-school-2",
+  "2019-panel-2", "2023-bookstore-1", "2018-bookchat-1", "2024-bookchat-4", "2022-bookchat-2",
+  "2023-volunteers-3", "2019-school-1",
 ].map((n) => `/images/gallery/${n}.jpg`);
 
 const N = 18;
@@ -187,8 +195,9 @@ export function PhotoCloud({ title, sub }: { title: [React.ReactNode, React.Reac
 function Zoom({ src, from }: { src: string; from: DOMRect }) {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
-  const w = Math.min(vw * 0.82, 1100);
-  const h = Math.min(vh * 0.78, w * 0.66);
+  // a generous box; the photo sits whole inside it (object-fit: contain), so no head is cropped
+  const w = Math.min(vw * 0.9, 1400);
+  const h = vh * 0.84;
   const to = { left: (vw - w) / 2, top: (vh - h) / 2, width: w, height: h };
   const at = { left: from.left, top: from.top, width: from.width, height: from.height };
   return (

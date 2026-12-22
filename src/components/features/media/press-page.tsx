@@ -58,7 +58,7 @@ function Press() {
               </>
             ) : (
               <>
-                <Image src={photos.press} alt="A panel on stage at Aké 2026" fill sizes="(max-width: 900px) 90vw, 40vw" />
+                <Image src={photos.press} alt="A reading at Palm Wine and Poetry, Aké 2026" fill sizes="(max-width: 900px) 90vw, 40vw" />
                 <span className="lg-art-tag md-presstag">Press photo · Aké 2026</span>
               </>
             )}

@@ -108,9 +108,6 @@ export function Watch({ list = sessions, bare = false, auto }: { list?: Session[
       {!bare && (
       <div className="wn-head">
         <div>
-          <p className="wn-eyebrow">
-            <span>Aké on demand</span>
-          </p>
           <Echo id="wn-watch">Watch on demand</Echo>
         </div>
         <div className="wn-headside">
@@ -333,9 +330,6 @@ function News() {
     <div className="wn-block wn-newsblock">
       <div className="wn-head">
         <div>
-          <p className="wn-eyebrow">
-            <span>From the festival</span>
-          </p>
           <Echo id="wn-news">Latest news</Echo>
         </div>
         <div className="wn-headside">

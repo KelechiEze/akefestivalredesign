@@ -49,9 +49,6 @@ export function ThemeScroll() {
         {/* intro + artwork */}
         <div className="ni-top">
           <div className="ni-intro">
-            <motion.p className="ni-eyebrow" variants={rise} custom={0} {...anim}>
-              <span>{t.edition}</span>
-            </motion.p>
             <h2 id="ni-title" className="ni-title">
               <motion.span className="ni-kicker" variants={rise} custom={0.06} {...anim}>
                 {t.eyebrow}

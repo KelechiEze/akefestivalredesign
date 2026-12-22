@@ -27,7 +27,7 @@ export function LagosPartnersPage() {
     <div className="lg pg">
       <PageHero
         compact
-        photo="/images/gallery/DSC_2830.jpg"
+        photo="/images/gallery/2026-panel-granta-2.jpg"
         photoPos="50% 35%"
         eyebrow="Aké Lagos · partners"
         title="Partners"

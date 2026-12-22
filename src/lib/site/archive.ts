@@ -1,20 +1,42 @@
 /*
   The festival archive: every Aké Lagos year, its recordings on the Aké
-  YouTube channel (youtube.com/@AkefestivalOrg) and two photos per event type.
+  YouTube channel (youtube.com/@AkefestivalOrg) and its photos per event type.
 
   The photos are still frames from the recordings themselves (YouTube's
   in-video frames), so each shows the session as it happened. Years with no
   recordings online are listed with none. Generated from the channel's
   playlists on 14 December 2026; add new years at the top.
+
+  2016–2025 use the festival's own photos where Aké has sent them
+  (public/images/gallery/<year>-<type>-<n>.jpg, sent 22 December 2026);
+  the other types keep their recording frames. 2020 and 2021 were virtual, so they have no photos.
 */
-export type ArchiveKind = "bookchat" | "panel" | "film" | "poetry" | "music" | "interview";
-/** event types, as named in the What's On menu (Bookstore, Book quiz and Bedtime story have no recordings) */
+export type ArchiveKind =
+  | "bookchat"
+  | "panel"
+  | "conversation"
+  | "film"
+  | "poetry"
+  | "music"
+  | "bookstore"
+  | "market"
+  | "eatbook"
+  | "school"
+  | "volunteers"
+  | "interview";
+/** event types, as named in the What's On menu; Conversations to School visits have photos but no recordings */
 export const archiveKinds: { key: ArchiveKind; label: string }[] = [
   { key: "bookchat", label: "Bookchats" },
   { key: "panel", label: "Panel discussions" },
+  { key: "conversation", label: "Conversations" },
   { key: "film", label: "Film" },
   { key: "poetry", label: "Poetry" },
   { key: "music", label: "Music" },
+  { key: "bookstore", label: "Bookstore" },
+  { key: "market", label: "Marketplace" },
+  { key: "eatbook", label: "Eat the Book" },
+  { key: "school", label: "School visits" },
+  { key: "volunteers", label: "Volunteers" },
   { key: "interview", label: "Interviews" },
 ];
 export type Recording = { id: string; kind: ArchiveKind; title: string };
@@ -22,12 +44,47 @@ export type ArchiveYear = {
   year: string;
   theme?: string;
   playlist?: string;
+  /** the year's card on Media › Gallery (else its first photo) */
+  cover?: string;
   recordings: Recording[];
-  gallery: Partial<Record<ArchiveKind, [string, string]>>;
+  /** each type's photos: the first two show on the year page, all of them open in the viewer */
+  gallery: Partial<Record<ArchiveKind, string[]>>;
 };
+/** the festival's own photos of one event type: /images/gallery/2019-panel-1.jpg … -n.jpg */
+const G = (year: string, name: string, n: number) => Array.from({ length: n }, (_, i) => `/images/gallery/${year}-${name}-${i + 1}.jpg`);
 const pl = (id: string) => `https://www.youtube.com/playlist?list=${id}`;
 export const ytWatch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 export const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+/**
+  The festival's own programme card for a recording (public/images/watch/2026),
+  shown as its thumbnail in Watch on demand. Recordings without one use
+  YouTube's thumbnail. "There is Goodness Waiting at Home & The Lies We Tell"
+  (VPTAx6mYTL0) has no card yet.
+*/
+const W = (n: string) => `/images/watch/2026/${n}.jpg`;
+export const recordingCards: Record<string, string> = {
+  "7cSGUN_rzWk": W("whyteface-it-comes-in-waves"),
+  qZRvfYSBnHI: W("future-of-creative-work-ai"),
+  CAC4shrUliU: W("building-beyond-you-communities"),
+  aBetDfpejuQ: W("ours-where-you-go"),
+  hkWOIArPwGw: W("memory-myth-machine"),
+  "T4OXwUzG-00": W("how-to-build-a-library"),
+  IGUj0kMiIGc: W("asantewaa-sanya"),
+  "61nXmYipMyo": W("state-of-verse"),
+  LuU1XfSE47I: W("mother-land-distant-stars"),
+  tgT0E_T62bM: W("built-to-last"),
+  z5vTN6bmg5s: W("heir-of-the-shadow-season-of-the-serpent"),
+  OvVZQNy3X3c: W("savy-henry"),
+  c5WHll53maw: W("heroes-of-our-own"),
+  "-k8K0jh5vcQ": W("unremarkable-things-grace"),
+  eafVkA8pSIs: W("granta-nigerian-literature-now"),
+  "9yPCuqHNgjI": W("seeking-sexual-freedom-touched"),
+  "3WpzRvlxwqc": W("on-close-examination"),
+  "TNK0x_i-VM8": W("death-of-the-author-fist-of-memory"),
+  wZaXDgpN1fA: W("palm-wine-and-poetry"),
+};
+/** a recording's thumbnail: its programme card if Aké made one, else YouTube's */
+export const recThumb = (id: string) => recordingCards[id] ?? ytThumb(id);
 
 export const archive: ArchiveYear[] = [
   {
@@ -67,6 +124,7 @@ export const archive: ArchiveYear[] = [
   },
   {
     year: "2025",
+    cover: "/images/gallery/2025-bookchat-1.jpg",
     theme: "Reclaiming Truth",
     playlist: pl("PLTaabSM9NNi89dg--mFzD7v4rrSA-xojH"),
     recordings: [
@@ -90,7 +148,7 @@ export const archive: ArchiveYear[] = [
       { id: "WZZO7fMA4bY", kind: "interview", title: "Bernardine Evaristo" },
     ],
     gallery: {
-      bookchat: ["https://i.ytimg.com/vi/q9eoLsWXcdg/maxres2.jpg", "https://i.ytimg.com/vi/PVjXJ9duBvY/maxres2.jpg"],
+      bookchat: ["/images/gallery/2025-bookchat-1.jpg", "https://i.ytimg.com/vi/q9eoLsWXcdg/maxres2.jpg"],
       panel: ["https://i.ytimg.com/vi/zWv7OURzFEA/maxres2.jpg", "https://i.ytimg.com/vi/1uT5S6ryJpo/maxres2.jpg"],
       film: ["https://i.ytimg.com/vi/D--L-zIa08M/maxres2.jpg", "https://i.ytimg.com/vi/D--L-zIa08M/maxres3.jpg"],
       poetry: ["https://i.ytimg.com/vi/BkcV8UjJJ3Y/maxres2.jpg", "https://i.ytimg.com/vi/BkcV8UjJJ3Y/maxres3.jpg"],
@@ -99,6 +157,7 @@ export const archive: ArchiveYear[] = [
   },
   {
     year: "2024",
+    cover: "/images/gallery/2024-bookchat-2.jpg",
     playlist: pl("PLTaabSM9NNi8uERAGPIO5c4tOZQu6zslO"),
     recordings: [
       { id: "Z2C-sfWkaB8", kind: "bookchat", title: "The Rest of You & An Angel’s Demise" },
@@ -123,8 +182,8 @@ export const archive: ArchiveYear[] = [
       { id: "YVCuOS_9CLs", kind: "music", title: "Comedy and Music" },
     ],
     gallery: {
-      bookchat: ["https://i.ytimg.com/vi/Z2C-sfWkaB8/maxres2.jpg", "https://i.ytimg.com/vi/qxa5VCSdZqI/maxres2.jpg"],
-      panel: ["https://i.ytimg.com/vi/96-vVrgBPBg/maxres2.jpg", "https://i.ytimg.com/vi/JfRgyE8jgWE/maxres2.jpg"],
+      bookchat: G("2024", "bookchat", 4),
+      panel: G("2024", "panel", 3),
       film: ["https://i.ytimg.com/vi/Izcq25hdF4U/maxres2.jpg", "https://i.ytimg.com/vi/Izcq25hdF4U/maxres3.jpg"],
       poetry: ["https://i.ytimg.com/vi/5JaFVN3Zw2M/maxres2.jpg", "https://i.ytimg.com/vi/5JaFVN3Zw2M/maxres3.jpg"],
       music: ["https://i.ytimg.com/vi/YVCuOS_9CLs/maxres2.jpg", "https://i.ytimg.com/vi/YVCuOS_9CLs/maxres3.jpg"],
@@ -132,6 +191,7 @@ export const archive: ArchiveYear[] = [
   },
   {
     year: "2023",
+    cover: "/images/gallery/2023-bookchat-1.jpg",
     playlist: pl("PLTaabSM9NNi_dJDmBJedXFw0XO1Khwnwf"),
     recordings: [
       { id: "_5ZlTthc7s0", kind: "bookchat", title: "Beata Mairesse Umubyeyi, Hemley Boum, Edwige Dro" },
@@ -157,14 +217,18 @@ export const archive: ArchiveYear[] = [
       { id: "c2NGeUVQo3k", kind: "music", title: "BANTU Plays the Classics" },
     ],
     gallery: {
-      bookchat: ["https://i.ytimg.com/vi/_5ZlTthc7s0/maxres2.jpg", "https://i.ytimg.com/vi/vfOolT-zVJU/maxres2.jpg"],
+      bookchat: G("2023", "bookchat", 3),
       panel: ["https://i.ytimg.com/vi/jX0Uv2rONvg/maxres2.jpg", "https://i.ytimg.com/vi/PjQlvrPycIo/maxres2.jpg"],
       film: ["https://i.ytimg.com/vi/5XrjomNAsTo/maxres2.jpg", "https://i.ytimg.com/vi/5XrjomNAsTo/maxres3.jpg"],
       music: ["https://i.ytimg.com/vi/c2NGeUVQo3k/maxres2.jpg", "https://i.ytimg.com/vi/c2NGeUVQo3k/maxres3.jpg"],
+      poetry: G("2023", "poetry", 2),
+      bookstore: G("2023", "bookstore", 2),
+      volunteers: G("2023", "volunteers", 4),
     },
   },
   {
     year: "2022",
+    cover: "/images/gallery/2022-music-1.jpg",
     theme: "Homecoming",
     playlist: pl("PLTaabSM9NNi-A4D64xISuG8vxbGr-0Pu_"),
     recordings: [
@@ -197,11 +261,12 @@ export const archive: ArchiveYear[] = [
       { id: "78p4wpuzaOQ", kind: "interview", title: "LIFE AND TIMES SERIES | Kinna Likimani, Veronique Tadjo" },
     ],
     gallery: {
-      bookchat: ["https://i.ytimg.com/vi/V_JNcBI9kew/maxres2.jpg", "https://i.ytimg.com/vi/v-3aIqhXQhk/maxres2.jpg"],
-      panel: ["https://i.ytimg.com/vi/nJ5913w-IeI/maxres2.jpg", "https://i.ytimg.com/vi/hMSEHFClu8k/maxres2.jpg"],
+      bookchat: G("2022", "bookchat", 2),
+      interview: G("2022", "interview", 1),
+      panel: G("2022", "panel", 1),
       film: ["https://i.ytimg.com/vi/E1ll1QVCAe0/maxres2.jpg", "https://i.ytimg.com/vi/E1ll1QVCAe0/maxres3.jpg"],
-      poetry: ["https://i.ytimg.com/vi/8F7ly_gBpws/maxres2.jpg", "https://i.ytimg.com/vi/8F7ly_gBpws/maxres3.jpg"],
-      music: ["https://i.ytimg.com/vi/Rr69jbkkAwk/maxres2.jpg", "https://i.ytimg.com/vi/Rr69jbkkAwk/maxres3.jpg"],
+      poetry: G("2022", "poetry", 2),
+      music: G("2022", "music", 2),
     },
   },
   {
@@ -292,6 +357,7 @@ export const archive: ArchiveYear[] = [
   },
   {
     year: "2019",
+    cover: "/images/gallery/2019-bookstore-2.jpg",
     playlist: pl("PLTaabSM9NNi9BLR_4ErIKuJpZtARdWz0E"),
     recordings: [
       { id: "hh07w_kDrTM", kind: "bookchat", title: "Jumoke Verissimo" },
@@ -325,14 +391,19 @@ export const archive: ArchiveYear[] = [
       { id: "gwk1T-ALYrs", kind: "interview", title: "Life and Times Series (Tsitsi Dangarembga)" },
     ],
     gallery: {
-      bookchat: ["https://i.ytimg.com/vi/hh07w_kDrTM/maxres2.jpg", "https://i.ytimg.com/vi/pvDqfX2mPpI/maxres2.jpg"],
-      panel: ["https://i.ytimg.com/vi/FUxedHfUc7s/maxres2.jpg", "https://i.ytimg.com/vi/XJpz0ueLVQI/maxres2.jpg"],
-      poetry: ["https://i.ytimg.com/vi/5fziJxK-LT8/maxres2.jpg", "https://i.ytimg.com/vi/5fziJxK-LT8/maxres3.jpg"],
-      music: ["https://i.ytimg.com/vi/5RE-Fxr_0Qs/maxres2.jpg", "https://i.ytimg.com/vi/5RE-Fxr_0Qs/maxres3.jpg"],
+      bookchat: G("2019", "bookchat", 2),
+      panel: G("2019", "panel", 2),
+      poetry: G("2019", "poetry", 2),
+      music: G("2019", "concert", 2),
+      bookstore: G("2019", "bookstore", 2),
+      market: G("2019", "marketplace", 1),
+      eatbook: G("2019", "eat-the-book", 2),
+      school: G("2019", "school", 2),
     },
   },
   {
     year: "2018",
+    cover: "/images/gallery/2018-bookchat-1.jpg",
     playlist: pl("PLTaabSM9NNi_BsdalDzuW2SZRn1iuURd3"),
     recordings: [
       { id: "A3J4bP3MLuI", kind: "interview", title: "Ade Bantu" },
@@ -340,10 +411,14 @@ export const archive: ArchiveYear[] = [
       { id: "_w7yY1uZFGY", kind: "interview", title: "Bisi Adjapon" },
       { id: "bZLcNinHrjQ", kind: "interview", title: "Bobo Omotayo" },
     ],
-    gallery: {},
+    gallery: {
+      bookchat: G("2018", "bookchat", 3),
+      panel: G("2018", "panel", 1),
+    },
   },
   {
     year: "2017",
+    cover: "/images/gallery/2017-panel-1.jpg",
     playlist: pl("PLTaabSM9NNi8Ql7hDVoQdpgwVCP4adhLk"),
     recordings: [
       { id: "4T9r008tNWo", kind: "interview", title: "Zukiswa Wanner" },
@@ -373,16 +448,25 @@ export const archive: ArchiveYear[] = [
       { id: "SMUzoSht8Xo", kind: "interview", title: "Amara Okolo" },
       { id: "Iv8KZLekvwM", kind: "interview", title: "Adebola Williams" },
     ],
-    gallery: {},
+    gallery: {
+      bookchat: G("2017", "bookchat", 1),
+      panel: G("2017", "panel", 1),
+      music: G("2017", "music", 2),
+    },
   },
   {
     year: "2016",
+    cover: "/images/gallery/2016-conversation-1.jpg",
     recordings: [
       { id: "JlQ8ayE0BME", kind: "bookchat", title: "Panashe Chigumadzi and Chinelo Okparanta" },
       { id: "XinqXo9r3lo", kind: "bookchat", title: "Teju Cole and Helon Habila" },
     ],
     gallery: {
-      bookchat: ["https://i.ytimg.com/vi/JlQ8ayE0BME/sd2.jpg", "https://i.ytimg.com/vi/XinqXo9r3lo/sd2.jpg"],
+      bookchat: G("2016", "bookchat", 4),
+      conversation: G("2016", "conversation", 3),
+      music: G("2016", "music", 1),
+      bookstore: G("2016", "bookstore", 1),
+      school: G("2016", "school", 2),
     },
   },
   {
@@ -422,4 +506,11 @@ export const eventPhotos: Record<string, string[]> = {
   "T4OXwUzG-00": [E("film")],
   wZaXDgpN1fA: [E("palm-wine-poetry"), E("hauwa-maina-prize")],
 };
+/** an event type's own photos (not recording frames), opened as "All photos" on the year page */
+export const allPhotosId = (year: string, kind: ArchiveKind) => `${year}-${kind}-all`;
+for (const a of archive)
+  for (const [kind, pics] of Object.entries(a.gallery)) {
+    const own = pics.filter((src) => src.startsWith("/images/"));
+    if (own.length) eventPhotos[allPhotosId(a.year, kind as ArchiveKind)] = own;
+  }
 export const EVENT_PLACEHOLDERS = 8;

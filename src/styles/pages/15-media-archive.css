@@ -413,6 +413,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(10px, 1.2vw, 16px);
 }
+.my-pics.one {
+  grid-template-columns: 1fr;
+}
 .my-pic {
   position: relative;
   aspect-ratio: 16 / 10;
@@ -564,10 +567,9 @@
 .pc-zoom {
   position: fixed;
   overflow: hidden;
-  background: var(--rtint);
 }
 .pc-zoom img {
-  object-fit: cover;
+  object-fit: contain;
 }
 @media (max-width: 700px) {
   .pc {

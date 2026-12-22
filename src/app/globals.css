@@ -5012,6 +5012,16 @@ a.video:hover .play {
 }
 
 /* headings */
+/* the pill labels above headings are retired site-wide (Dec 2026): never shown */
+.lg-eyebrow,
+.ft-eyebrow,
+.wn-eyebrow,
+.gz-eyebrow,
+.fb-eyebrow,
+.ni-eyebrow,
+.abt-pill {
+  display: none !important;
+}
 .lg-eyebrow {
   margin: 0 0 18px;
 }

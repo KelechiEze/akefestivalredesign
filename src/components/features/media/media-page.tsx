@@ -12,7 +12,7 @@
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { archive, archiveKinds, guestInterviews, sec, youtubeChannel, ytThumb, ytWatch, type ArchiveKind } from "@/lib/site";
+import { archive, archiveKinds, guestInterviews, sec, recThumb, youtubeChannel, ytWatch, type ArchiveKind } from "@/lib/site";
 import { Arrow, PillBtn, SectionHead, ease } from "@/components/shared/page-kit";
 import { InterviewGrid } from "./interviews";
 
@@ -131,7 +131,7 @@ function OnDemand() {
                     <motion.li key={r.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: Math.min(i, 8) * 0.04 }}>
                       <a className="md-rec" href={ytWatch(r.id)} target="_blank" rel="noopener noreferrer">
                         <span className="md-rec-img">
-                          <Image src={ytThumb(r.id)} alt="" fill sizes="(max-width: 760px) 90vw, 30vw" />
+                          <Image src={recThumb(r.id)} alt="" fill sizes="(max-width: 760px) 90vw, 30vw" />
                           <span className="md-rec-play" aria-hidden="true">
                             <svg viewBox="0 0 24 24" width="18" height="18">
                               <path d="M8 5.5v13l11-6.5Z" fill="currentColor" />

@@ -76,7 +76,7 @@ const stories: PressStory[] = [
     date: "2026-11-30",
     topic: "Book chats",
     outlets: [{ name: "TheArtHub", url: "https://thearthubng.com/sexual-freedom-granta-on-nigerian-writing-memoir-on-violence-and-cancer-as-ake-festival-2026-ends/", author: "Lordson Noel" }],
-    image: frame("eafVkA8pSIs"),
+    image: "/images/gallery/2026-panel-granta-1.jpg",
     imageAlt: "The Granta panel on Nigerian literature at Aké 2026",
     body: [
       "TheArtHub was in a full room for the festival's last day, Saturday 21 November. Nana Darkoa Sekyiamah and Shae Primus kept returning to freedom: for Sekyiamah, the right to choose, which needs knowing first; for Primus, unlearning the shame she grew up with in church. Both read from their books and drew questions from all over the hall.",
@@ -93,8 +93,8 @@ const stories: PressStory[] = [
     date: "2026-11-30",
     topic: "Conversations",
     outlets: [{ name: "TheNEWS", url: "https://thenewsnigeria.com.ng/2026/11/30/how-women-can-use-intimacy-and-feminine-energy-to-manifest-whatever-they-want-shae-primus/", author: "Nehru Odeh" }],
-    image: frame("9yPCuqHNgjI"),
-    imageAlt: "Shae Primus and Nana Darkoa Sekyiamah in a book chat at Aké 2026",
+    image: "/images/gallery/2026-bookchat-seeking-sexual-freedom.jpg",
+    imageAlt: "Seeking Sexual Freedom, after the book chat at Aké 2026",
     body: [
       "American author, speaker and relationship expert Shae Primus read from her memoir Touched: Stories of Pleasure, Power and Awakening at a book chat on Saturday 21 November, alongside Nana Darkoa Sekyiamah and her book Seeking Sexual Freedom, with Halima Mason moderating.",
       "Primus spoke without censorship about womanhood, sexuality and healing, describing intimacy as a spiritual experience and a source of power that women have been taught to ignore. She argued that native beliefs were demonised and replaced, and that women lose a great deal of who they are as a result.",
@@ -216,8 +216,8 @@ const stories: PressStory[] = [
     date: "2026-11-21",
     topic: "Festival",
     outlets: [{ name: "Punch", url: "https://punchng.com/celebrated-african-writers-converge-in-lagos-for-ake-festival/", author: "Punch reporters" }],
-    image: frame("TNK0x_i-VM8"),
-    imageAlt: "Nnedi Okorafor and Wole Talabi in a book chat at Aké 2026",
+    image: "/images/gallery/2026-bookchat-death-of-the-author.jpg",
+    imageAlt: "Death of the Author and The Fist of Memory, after the book chat at Aké 2026",
     body: [
       "Nnedi Okorafor, Chika Unigwe, Wole Talabi and A. Igoni Barrett were among the writers in Lagos for the 14th Aké Arts and Book Festival, which asked what indigenous African knowledge means in an increasingly technology-driven world.",
     ],

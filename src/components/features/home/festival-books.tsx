@@ -142,9 +142,6 @@ export function FestivalBooks() {
     <section className="fb" aria-labelledby="fb-title">
       <div className="fb-head">
         <div>
-          <p className="fb-eyebrow">
-            <span>Festival books</span>
-          </p>
           <h2 id="fb-title" className="fb-title">
             Books from Aké Lagos 2027
           </h2>

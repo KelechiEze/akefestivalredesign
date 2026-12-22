@@ -58,8 +58,8 @@ export type Guest = {
   credit?: string;
 };
 /* Guest photos: from akefestival.org's guests page, except Savy Henry (a frame
-   from Aké's recording of his 2026 concert) and Lola Shoneyin (Wikimedia
-   Commons, CC BY-SA 4.0). */
+   from Aké's recording of his 2026 concert) and Lola Shoneyin (the portrait
+   Aké sent, also used on the Team section). */
 const P = (n: string) => `/images/guests/${n}.jpg`;
 export const guests2026: Guest[] = [
   {
@@ -101,8 +101,7 @@ export const guests2026: Guest[] = [
     name: "Lola Shoneyin",
     role: "Host",
     session: "savy-henry",
-    photo: P("lola-shoneyin"),
-    credit: "Photo: Harald Krichel, CC BY-SA 4.0, via Wikimedia Commons",
+    photo: "/images/team/lola-shoneyin-portrait.jpg",
     bio: "Nigerian poet and novelist, author of The Secret Lives of Baba Segi's Wives, and the founder and director of the Aké Arts and Book Festival.",
   },
   { name: "Halima Mason", role: "Host", session: "seeking-touched", photo: P("halima-mason") },
@@ -117,12 +116,12 @@ export const whatsOnPhotos: Partial<Record<IconName, string>> = {
   film: G("2026-film"),
   poem: G("2026-palm-wine-poetry"),
   shop: G("2026-bookstore-browsing"),
-  music: G("DSC04184"),
+  music: G("2019-concert-2"),
 };
 
 /** Past festivals, newest first. */
 export const pastFestivals = [
   { year: "2026", title: "Native Intelligence", note: "", img: "/images/theme/2026-theme.png", contain: true },
-  { year: "2025", title: "Reclaiming Truth", note: "", img: G("DSC04149") },
-  { year: "2013–2024", title: "Archive of themes, guests and recordings.", note: "", img: G("DSC_2969") },
+  { year: "2025", title: "Reclaiming Truth", note: "", img: G("2025-bookchat-1") },
+  { year: "2013–2024", title: "Archive of themes, guests and recordings.", note: "", img: G("2023-bookchat-1") },
 ];

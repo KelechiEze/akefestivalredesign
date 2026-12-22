@@ -118,12 +118,10 @@ export function Reveal({
 }
 
 /** A small pill label above a heading. */
-export function Eyebrow({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
-  return (
-    <p className={`lg-eyebrow${dark ? " inv" : ""}`}>
-      <span>{children}</span>
-    </p>
-  );
+/* The small pill label above a heading ("With thanks", "Why Aké"…) is retired
+   site-wide (Dec 2026): it renders nothing. Callers keep their text, unused. */
+export function Eyebrow(_props: { children: React.ReactNode; dark?: boolean }) {
+  return null;
 }
 
 export function Arrow({ out, up, back }: { out?: boolean; up?: boolean; back?: boolean }) {

@@ -60,7 +60,7 @@ export function WhatsOnPage() {
       {/* reading bar: grows with the scroll (CSS scroll timeline) */}
       <span className="wo-progress" aria-hidden="true" />
 
-      <LagosSubHead title="What's On" lead="Eight ways into the festival.">
+      <LagosSubHead title="What's On" lead="Seven ways into the festival.">
         <ul className="lgs-chips" aria-label="On this page">
           {strands.map((s, i) => (
             <motion.li key={s.slug} custom={i} variants={chip} initial="hidden" animate="show">

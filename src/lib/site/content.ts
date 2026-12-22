@@ -77,7 +77,6 @@ export const whatsOn: [IconName, string, string][] = [
   ["poem", "Poetry", "Readings and performance from established and new poets."],
   ["shop", "Bookstore", "The festival bookshop, with signings after sessions."],
   ["music", "Music", "Live concerts to close the festival days."],
-  ["quiz", "Book quiz", "A team quiz for readers who think they know their books."],
   ["moon", "Bedtime story", "Stories read aloud for children and the young at heart."],
 ];
 

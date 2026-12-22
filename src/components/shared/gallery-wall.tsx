@@ -211,11 +211,6 @@ export function GalleryWall() {
 
       <div className="gw-center">
         <div className="gw-card">
-          <p className="gz-eyebrow">
-            <span>
-              Aké <span className="pic-city lagos">Lagos</span> in pictures
-            </span>
-          </p>
           <h2 id="gw-title" className="wn-title gz-title" style={{ "--e1": "#f38a32", "--e2": "#ad1f1f" } as React.CSSProperties}>
             <span className="lv-echo" aria-hidden="true">
               Gallery

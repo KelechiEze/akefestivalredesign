@@ -125,9 +125,6 @@ export function Team() {
       <div className="lg-wrap">
         <div className="abp-head">
           <div>
-            <Reveal as="p" className="abt-pill">
-              <i aria-hidden="true" /> Book Buzz Foundation
-            </Reveal>
             <Reveal as="h2" id="ab-tm-t" className="abp-title" delay={0.05}>
               Meet the <em>Aké Team</em>
             </Reveal>
@@ -170,9 +167,6 @@ export function LondonCollaborators() {
       <div className="lg-wrap">
         <div className="abp-head">
           <div>
-            <Reveal as="p" className="abt-pill">
-              <i aria-hidden="true" /> Aké London · 3 July 2027
-            </Reveal>
             <Reveal as="h2" id="abl-t" className="abp-title" delay={0.05}>
               Aké London <em>Collaborators</em>
             </Reveal>
@@ -201,7 +195,7 @@ export function Collaborators({ city }: { city?: "London" }) {
   }));
   // one row: as many columns as the largest tier needs (its logos and the "Become a …" tile),
   // so every tier has the same grid and only the smaller ones have an empty tile or two
-  const cols = Math.min(6, Math.max(3, ...tiers.map((t) => t.names.length + 1)));
+  const cols = Math.min(7, Math.max(3, ...tiers.map((t) => t.names.length + 1)));
   const cells = Math.ceil((Math.max(...tiers.map((t) => t.names.length)) + 1) / cols) * cols;
   const [on, setOn] = useState(0);
   const [seen, setSeen] = useState(false);
@@ -235,14 +229,9 @@ export function Collaborators({ city }: { city?: "London" }) {
       <div className="lg-wrap">
         <SectionHead
           id="ab-p-t"
-          eyebrow="With thanks"
           title="Collaborators"
           side={city ? "The partners, sponsors and supporters of Aké London." : "The partners, sponsors and supporters behind Aké Lagos and Aké London."}
-        >
-          <span className="abc-count-all">
-            <b>{String(on + 1).padStart(2, "0")}</b> / {String(tiers.length).padStart(2, "0")}
-          </span>
-        </SectionHead>
+        />
 
         <div className="abc-tabs" role="tablist" aria-label="Collaborator tiers">
           {tiers.map((t, i) => (
@@ -256,7 +245,6 @@ export function Collaborators({ city }: { city?: "London" }) {
               className="abc-tab"
               onClick={() => setOn(i)}
             >
-              <span className="abc-tab-n">{String(i + 1).padStart(2, "0")}</span>
               {t.title}
               <span className="abc-bar" aria-hidden="true">
                 <i key={i === on ? `on-${on}` : "off"} onAnimationEnd={i === on ? next : undefined} />
@@ -281,10 +269,7 @@ export function Collaborators({ city }: { city?: "London" }) {
                   className={`abc-slide${i === on ? " is-on" : ""}`}
                 >
                   <div className="abc-sh">
-                    <h3>
-                      <span>{String(i + 1).padStart(2, "0")}</span>
-                      {t.title}
-                    </h3>
+                    <h3>{t.title}</h3>
                     <p>{t.d}</p>
                     <span className="abc-num">
                       {t.names.length} {t.names.length === 1 ? word : t.title.toLowerCase()}

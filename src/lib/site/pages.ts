@@ -15,7 +15,7 @@ export const mediaSessions: Session[] = [
     title: "Opening ceremony",
     people: "The opening of Aké Lagos 2026, Native Intelligence",
     when: "Aké Lagos 2026 · on our YouTube channel",
-    thumb: "/images/photos/DSC04137.jpg",
+    thumb: "/images/watch/2026/welcome-ceremony.jpg",
   },
   ...sessions,
 ];
@@ -110,14 +110,14 @@ export const londonContactTopics = ["Aké London", "London tickets", "London par
 /**
   About › Team: Book Buzz Foundation's team, as listed on its "Meet the Team"
   page (bookbuzzfoundation.org/about-bookbuzz-foundation/bbf-team/), with
-  their photos from there, and the Board of Trustees as akefestival.org lists it.
+  their photos from there (Lola Shoneyin's is the portrait Aké sent in December
+  2026), and the Board of Trustees as akefestival.org lists it.
 */
 export const team = [
-  { name: "Lola Shoneyin", role: "Director, Book Buzz Foundation", note: "Founder and festival director of the Aké Arts & Book Festival.", photo: "/images/team/lola-shoneyin.jpg" },
+  { name: "Lola Shoneyin", role: "Director, Book Buzz Foundation", note: "Founder and festival director of the Aké Arts & Book Festival.", photo: "/images/team/lola-shoneyin-portrait.jpg" },
   { name: "Tobechukwu Anyachebelu", role: "Administrative Manager", photo: "/images/team/tobechukwu-anyachebelu.jpg" },
   { name: "Ayomide Oshunluyi", role: "Logistics Manager", photo: "/images/team/ayomide-oshunluyi.jpg" },
   { name: "Oyeshola Oloyede", role: "Digital Communications Manager", photo: "/images/team/oyeshola-oloyede.jpg" },
-  { name: "Nancy Sabo", role: "Personal Assistant to the Director", photo: "/images/team/nancy-sabo.jpg" },
 ];
 export const trustees = ["Lola Shoneyin", "Mojisola Adeniran", "Soji Adelaja"];
 
@@ -144,13 +144,16 @@ export const collaboratorTiers: { tier: CollaboratorTier; title: string; d: stri
   { tier: "Supporter", title: "Supporters", d: "The organisations that help make the festival happen." },
 ];
 export const collaborators: { name: string; tier: CollaboratorTier; city: "Lagos" | "London" }[] = [
-  { name: "Sterling Bank", tier: "Partner", city: "Lagos" },
-  { name: "Open Society Foundations", tier: "Partner", city: "Lagos" },
   { name: "Lagos State Government", tier: "Partner", city: "Lagos" },
-  { name: "MTN", tier: "Sponsor", city: "Lagos" },
-  { name: "Ecobank", tier: "Sponsor", city: "Lagos" },
-  { name: "British Council", tier: "Supporter", city: "Lagos" },
-  { name: "U.S. Mission Nigeria", tier: "Supporter", city: "Lagos" },
+  { name: "Open Society Foundations", tier: "Partner", city: "Lagos" },
+  { name: "Sterling Bank", tier: "Partner", city: "Lagos" },
+  { name: "Annoying Logo", tier: "Sponsor", city: "Lagos" },
+  { name: "African Speculative Fiction Society", tier: "Sponsor", city: "Lagos" },
+  { name: "British Council", tier: "Sponsor", city: "Lagos" },
+  { name: "The Caine Prize", tier: "Sponsor", city: "Lagos" },
+  { name: "Sycamore", tier: "Sponsor", city: "Lagos" },
+  { name: "U.S. Mission Nigeria", tier: "Sponsor", city: "Lagos" },
+  { name: "VouchrPay", tier: "Supporter", city: "Lagos" },
   { name: "Sterling Bank", tier: "Partner", city: "London" },
   { name: "Gateway House", tier: "Partner", city: "London" },
   { name: "Ginjaa Bookshop", tier: "Supporter", city: "London" },

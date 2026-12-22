@@ -21,6 +21,7 @@ import { PhotoCloud } from "./photo-cloud";
 
 /** the year's picture: its first event photo, or a frame from its first recording */
 function cover(y: ArchiveYear): string | null {
+  if (y.cover) return y.cover;
   const g = Object.values(y.gallery)[0];
   if (g) return g[0];
   const r = y.recordings[0];

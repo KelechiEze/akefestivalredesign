@@ -18,9 +18,6 @@ export function Footer() {
 
       <div className="ft-top">
         <div className="ft-invite">
-          <p className="ft-eyebrow">
-            <span>Newsletter</span>
-          </p>
           <h3 className="ft-big">
             Stay close to <em>the story.</em>
           </h3>

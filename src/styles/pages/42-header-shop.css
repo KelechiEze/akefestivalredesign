@@ -106,13 +106,13 @@ nav.main .drop.mega {
 @media (min-width: 961px) {
   /* room beside the bar for the ticket: 30px clear of the bar, then the ticket */
   .bar {
-    padding-right: calc(max(2vw, 12px) + 128px);
+    padding-right: calc(max(2vw, 12px) + 144px);
   }
   .navticket {
     position: absolute;
     left: calc(100% + 30px);
     top: 50%;
-    margin-top: -30px;
+    margin-top: -22px;
   }
 }
 .navticket {
@@ -120,15 +120,14 @@ nav.main .drop.mega {
   --tk: var(--blue);
   flex: none;
   display: block;
-  width: 92px;
-  height: 60px;
+  width: 106px;
+  height: 45px;
   transform: rotate(-9deg);
   animation: tkbob 3.2s ease-in-out infinite;
   transition: filter 0.3s;
 }
 .navticket svg {
   display: block;
-  border-radius: 10px;
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -142,39 +141,21 @@ nav.main .drop.mega {
   transform: rotate(9deg) scale(1.1);
 }
 .tk-body {
-  fill: #fff;
-  stroke: rgba(29, 21, 21, 0.14);
-  stroke-width: 2;
-}
-.tk-stub {
   fill: var(--tk);
-}
-.tk-perf {
-  stroke: var(--tk);
-  stroke-width: 2;
-  stroke-dasharray: 3 4;
-  opacity: 0.7;
-}
-.tk-frame {
-  fill: none;
-  stroke: var(--tk);
-  opacity: 0.45;
-  stroke-width: 1.5;
-  stroke-dasharray: 2 3;
 }
 .tk-t1,
 .tk-t2 {
-  fill: var(--tk);
+  fill: #fff;
   font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 900;
 }
 .tk-t1 {
   font-size: 10px;
   letter-spacing: 0.12em;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 .tk-t2 {
-  font-size: 17px;
+  font-size: 18px;
   letter-spacing: 0.02em;
 }
 .tk-star {
@@ -227,8 +208,15 @@ nav.main .drop.mega {
 }
 @media (max-width: 960px) {
   .navticket {
-    width: 60px;
-    height: 40px;
+    width: 72px;
+    height: 31px;
+  }
+}
+/* small phones: a slightly smaller ticket */
+@media (max-width: 480px) {
+  .navticket {
+    width: 64px;
+    height: 27px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

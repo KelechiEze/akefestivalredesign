@@ -148,7 +148,6 @@ export const strands: Strand[] = [
   strand("music", "Music", [
     "Live concerts close the festival days: a night of artistic brilliance that journeys through sound, rhythm, and emotion. Let the melodies move you, the music lift you, and the artistry remind us why we gather.",
   ]),
-  strand("book-quiz", "Book quiz", ["A team quiz for readers who think they know their books."]),
   strand("bedtime-story", "Bedtime story", [
     "We invite you to unwind, relax, and lose yourself in the soothing embrace of captivating bedtime stories. In this enchanting corner, international story tellers give Ake guests and attendees special bedtime stories from their part of the world.",
   ]),
