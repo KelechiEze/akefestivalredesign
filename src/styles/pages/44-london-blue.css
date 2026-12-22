@@ -2,9 +2,31 @@
    London pages: blue and white only. Every orange highlight becomes a
    bright mid-blue (readable on white and on navy); peach becomes pale blue.
    ===================================================================== */
-.ldn {
+.ldn,
+.ldn-root body > :not(.site):not(.pl) {
   --orange: #3b57e8;
   --hi: #3b57e8;
+  --orange-rgb: 59, 87, 232;
+  --peach: #c9d3ff;
+  --peach-2: #dfe5ff;
+  --coral-rgb: 127, 147, 240;
+}
+/*
+  Everything London borrows from Lagos turns blue: the page, footer, cart and
+  any pop-up (pop-ups sit outside .site, so the html carries .ldn-root on
+  London pages). The header keeps its red "Lagos" button and the Lagos side
+  of the Festivals switchboard, which point to Aké Lagos.
+*/
+.ldn > :not(header),
+.ldn-root body > :not(.site):not(.pl) {
+  --red: var(--blue);
+  --brown: var(--navy);
+  --rtint: var(--btint);
+  --rtint2: var(--btint2);
+  --red-rgb: 10, 34, 157;
+  --brown-rgb: 6, 21, 102;
+  --red-glow: #3b57e8;
+  --red-deep: #0b1d86;
 }
 .ldn [stroke="#F38A32"],
 .ldn [stroke="#f38a32"] {

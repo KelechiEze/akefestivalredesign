@@ -6,8 +6,8 @@
 /* the coloured section: a dark band turned brand colour */
 .lg-sec.lg-dark.pg-colour {
   background:
-    radial-gradient(70% 90% at 85% 0%, #c93a24 0%, transparent 60%),
-    linear-gradient(160deg, var(--red) 0%, #7d1513 55%, var(--brown) 100%);
+    radial-gradient(70% 90% at 85% 0%, var(--red-glow) 0%, transparent 60%),
+    linear-gradient(160deg, var(--red) 0%, var(--red-deep) 55%, var(--brown) 100%);
 }
 .lg.blue .lg-sec.lg-dark.pg-colour {
   background:
@@ -39,7 +39,7 @@
   border-top-color: var(--line);
 }
 .pg-light .lg-marquee span {
-  color: rgba(173, 31, 31, 0.08);
+  color: rgba(var(--red-rgb), 0.08);
 }
 .lg.blue .pg-light .lg-marquee span {
   color: rgba(10, 34, 157, 0.08);
@@ -48,7 +48,7 @@
 /* programme: day tabs and rows in ink */
 .pg-light .lg-days {
   background: var(--rtint);
-  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(var(--red-rgb), 0.1);
 }
 .pg-light .lg-days button {
   color: var(--muted);
@@ -103,7 +103,7 @@
 /* what's on cards: tinted paper that floods with the photo on hover */
 .pg-light .lg-oncard {
   background: var(--rtint);
-  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(var(--red-rgb), 0.08);
   color: var(--ink);
   transition:
     color 0.4s,
@@ -135,7 +135,7 @@
   color: rgba(255, 255, 255, 0.86);
 }
 .pg-light .lg-ongrid::before {
-  background: radial-gradient(320px circle at calc(var(--sx) + 40px) calc(var(--sy) + 40px), rgba(243, 138, 50, 0.16), transparent 70%);
+  background: radial-gradient(320px circle at calc(var(--sx) + 40px) calc(var(--sy) + 40px), rgba(var(--orange-rgb), 0.16), transparent 70%);
 }
 @media (hover: none) {
   .pg-light .lg-on-b {
@@ -174,7 +174,7 @@
 /* press kit on white */
 .pg-light .md-kit li {
   background: var(--rtint);
-  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(var(--red-rgb), 0.08);
 }
 .pg-light .md-kit li:hover {
   background: var(--rtint2);
@@ -223,7 +223,7 @@
   color: var(--ink);
 }
 .pg-light .ft-chips label:hover span {
-  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(var(--red-rgb), 0.45);
 }
 .pg-light .ft-chips input:checked + span {
   background: var(--red);
@@ -255,7 +255,7 @@
 }
 .pg-light .rv-receipt {
   background: var(--rtint);
-  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(var(--red-rgb), 0.1);
 }
 .pg-light .rv-receipt li {
   color: var(--ink);
@@ -287,7 +287,7 @@
   color: var(--red);
 }
 .pg-light .rv-tot {
-  border-top-color: rgba(173, 31, 31, 0.25);
+  border-top-color: rgba(var(--red-rgb), 0.25);
 }
 .pg-light .rv-tot span:last-child {
   color: var(--muted);
@@ -302,7 +302,7 @@
   color: var(--ink);
 }
 .pg-light .wn-item:hover {
-  background: rgba(173, 31, 31, 0.05);
+  background: rgba(var(--red-rgb), 0.05);
 }
 .pg-light .wn-itembg {
   background: #fff;
@@ -322,10 +322,10 @@
 }
 .pg-light .md-archive {
   background: var(--rtint);
-  box-shadow: inset 0 0 0 1px rgba(173, 31, 31, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(var(--red-rgb), 0.08);
 }
 .pg-light .md-archive-year {
-  -webkit-text-stroke: 1.5px rgba(173, 31, 31, 0.4);
+  -webkit-text-stroke: 1.5px rgba(var(--red-rgb), 0.4);
 }
 .pg-light .md-archive-k {
   color: var(--red);

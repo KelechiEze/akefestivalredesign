@@ -31,9 +31,9 @@ import { Arrow, EchoTitle, Eyebrow, HeroShutter, Reveal, Shutter, ease } from "@
 export { Arrow, EchoTitle, Eyebrow, Reveal, Shutter, ease };
 
 export type Tone = "red" | "blue";
-/** Echo colours: the hero's warm pair on red pages, a cool pair on London pages. */
+/** Echo colours: the hero's warm pair on red pages, a cool pair on London pages (theme variables, so London turns the warm pair blue too). */
 export const echoFor = (tone: Tone, dark = true) =>
-  tone === "blue" ? { e1: "#8FB8FF", e2: "#F38A32" } : dark ? { e1: "#f38a32", e2: "#ffc79a" } : { e1: "#f38a32", e2: "#ad1f1f" };
+  tone === "blue" ? { e1: "#8FB8FF", e2: "#c9d3ff" } : dark ? { e1: "var(--orange)", e2: "var(--peach-2)" } : { e1: "var(--orange)", e2: "var(--red)" };
 
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */

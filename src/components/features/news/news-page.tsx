@@ -57,7 +57,7 @@ function Newsletter() {
       <div className="lg-wrap nw-letter-grid">
         <div>
           <Eyebrow dark>Newsletter</Eyebrow>
-          <EchoTitle id="nw-letter-t" className="lg" e1="#f38a32" e2="#ffc79a">
+          <EchoTitle id="nw-letter-t" className="lg" e1="var(--orange)" e2="var(--peach-2)">
             The news, by email
           </EchoTitle>
           <p className="nw-letter-text">The stories on this page, sent to you as they are published. Choose Lagos, London or both.</p>

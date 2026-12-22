@@ -45,7 +45,7 @@
   width: 230px;
   height: 96px;
   transform: translate(-10px, -4px) rotate(14deg);
-  border-color: rgba(243, 138, 50, 0.45);
+  border-color: rgba(var(--orange-rgb), 0.45);
 }
 .fs-art {
   position: relative;

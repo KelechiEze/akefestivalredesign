@@ -21,7 +21,7 @@
   overflow: hidden;
   border-radius: 5px;
   background:
-    radial-gradient(70% 70% at 50% 45%, rgba(243, 138, 50, 0.16), transparent 70%),
+    radial-gradient(70% 70% at 50% 45%, rgba(var(--orange-rgb), 0.16), transparent 70%),
     linear-gradient(160deg, #1f0c0a, #0b0505);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 0 0 10px rgba(255, 255, 255, 0.03);
   color: #fff;
@@ -129,7 +129,7 @@
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(24px, 2.4vw, 34px);
   font-style: italic;
-  color: #ffc79a;
+  color: var(--peach-2);
 }
 .md-archive p:not(.md-archive-k) {
   margin: 0 0 24px;
@@ -236,7 +236,7 @@
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  background: rgba(243, 138, 50, 0.92);
+  background: rgba(var(--orange-rgb), 0.92);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;

@@ -25,8 +25,8 @@ export function EchoTitle({
   id,
   as: Tag = "h2",
   className,
-  e1 = "#f38a32",
-  e2 = "#ad1f1f",
+  e1 = "var(--orange)",
+  e2 = "var(--red)",
 }: {
   children: React.ReactNode;
   id?: string;

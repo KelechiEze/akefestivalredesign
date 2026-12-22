@@ -44,6 +44,10 @@ export function SiteShell({ children, footer }: { children: React.ReactNode; foo
   // a London copy of a shared page (/london/media…): its Lagos reds turn London blue (About keeps its own two-city colours)
   const shared = sharedPath(path);
   const ldnShared = shared !== path && !shared.startsWith(routes.about);
+  // pop-ups render outside .site: the html carries London's colours for them too
+  useEffect(() => {
+    document.documentElement.classList.toggle("ldn-root", ldn);
+  }, [ldn]);
   return (
     <div className={`site${ldn ? " ldn" : ""}${ldnShared ? " ldn-shared" : ""}${path === "/" ? " home" : ""}${ftWhite ? " ft-white" : ""}`}>
       {/* key: a fresh header per page closes any open menu after navigating */}

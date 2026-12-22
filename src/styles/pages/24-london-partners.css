@@ -9,7 +9,7 @@
   padding: clamp(26px, 3vw, 38px);
   border-radius: 5px;
   background:
-    radial-gradient(80% 60% at 100% 0%, rgba(243, 138, 50, 0.22), transparent 60%),
+    radial-gradient(80% 60% at 100% 0%, rgba(var(--orange-rgb), 0.22), transparent 60%),
     linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -192,7 +192,7 @@
 .pg-hero:not(.no-photo) .ve-map,
 .pg-hero:not(.no-photo) .lp-card {
   background:
-    radial-gradient(60% 60% at 85% 70%, rgba(243, 138, 50, 0.16), transparent 70%),
+    radial-gradient(60% 60% at 85% 70%, rgba(var(--orange-rgb), 0.16), transparent 70%),
     linear-gradient(160deg, rgba(10, 22, 82, 0.82), rgba(4, 10, 38, 0.9));
 }
 

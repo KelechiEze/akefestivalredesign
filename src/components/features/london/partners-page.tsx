@@ -149,7 +149,7 @@ function Stands() {
                 key={k}
                 variants={{
                   off: { backgroundColor: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.45)" },
-                  on: { backgroundColor: "rgba(243,138,50,1)", color: "rgba(255,255,255,1)", transition: { duration: 0.4, ease } },
+                  on: { backgroundColor: "rgba(59,87,232,1)", color: "rgba(255,255,255,1)", transition: { duration: 0.4, ease } },
                 }}
               >
                 {String(k + 1).padStart(2, "0")}

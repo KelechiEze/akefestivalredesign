@@ -27,6 +27,15 @@
   --btint2: #d7def7;
   --rtint: #fbeeec;
   --rtint2: #f5d9d4;
+  /* the Lagos accents as channels and extras, so London (.ldn) can turn every one of them blue */
+  --orange-rgb: 243, 138, 50;
+  --red-rgb: 173, 31, 31;
+  --brown-rgb: 96, 16, 15;
+  --peach: #ffd9b8;
+  --peach-2: #ffc79a;
+  --coral-rgb: 255, 140, 90;
+  --red-glow: #c93a24;
+  --red-deep: #7d1513;
   --ink: #1d1515;
   --muted: #5b5252;
   --line: #e7e1df;
@@ -250,7 +259,7 @@ em {
   background: #fff;
   backdrop-filter: saturate(1.6) blur(18px);
   -webkit-backdrop-filter: saturate(1.6) blur(18px);
-  border: 1px solid rgba(96, 16, 15, 0.08);
+  border: 1px solid rgba(var(--brown-rgb), 0.08);
   box-shadow: none;
   transition:
     min-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
@@ -393,8 +402,8 @@ nav.main .drop .dpanel {
   padding: 10px;
   border-radius: 24px;
   background:
-    radial-gradient(80% 60% at 100% 0%, rgba(243, 138, 50, 0.2), transparent 60%),
-    radial-gradient(70% 70% at 0% 100%, rgba(173, 31, 31, 0.35), transparent 65%),
+    radial-gradient(80% 60% at 100% 0%, rgba(var(--orange-rgb), 0.2), transparent 60%),
+    radial-gradient(70% 70% at 0% 100%, rgba(var(--red-rgb), 0.35), transparent 65%),
     linear-gradient(155deg, #3a120e 0%, #1c0b09 55%, #100605 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   color: #fff;
@@ -2050,7 +2059,7 @@ details p {
   );
   color: #fff;
   --e1: #f38a32;
-  --e2: #ffc79a;
+  --e2: var(--peach-2);
 }
 .ft-glow {
   position: absolute;
@@ -2058,8 +2067,8 @@ details p {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(45% 40% at 88% 0%, rgba(243, 138, 50, 0.22), transparent 70%),
-    radial-gradient(50% 45% at 10% 100%, rgba(255, 140, 90, 0.16), transparent 70%);
+    radial-gradient(45% 40% at 88% 0%, rgba(var(--orange-rgb), 0.22), transparent 70%),
+    radial-gradient(50% 45% at 10% 100%, rgba(var(--coral-rgb), 0.16), transparent 70%);
 }
 /* invitation and sign-up */
 .ft-top {
@@ -2092,7 +2101,7 @@ details p {
   height: 6px;
   border-radius: 50%;
   background: var(--orange);
-  box-shadow: 0 0 0 4px rgba(243, 138, 50, 0.25);
+  box-shadow: 0 0 0 4px rgba(var(--orange-rgb), 0.25);
 }
 .ft-big {
   margin: 0;
@@ -2106,7 +2115,7 @@ details p {
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.02em;
-  color: #ffc79a;
+  color: var(--peach-2);
 }
 .ft-lede {
   max-width: 42ch;
@@ -2165,7 +2174,7 @@ details p {
   background: rgba(255, 255, 255, 0.12);
   box-shadow:
     inset 0 0 0 1px var(--orange),
-    0 0 0 4px rgba(243, 138, 50, 0.22);
+    0 0 0 4px rgba(var(--orange-rgb), 0.22);
 }
 .ft-row {
   display: flex;
@@ -2253,7 +2262,7 @@ details p {
 }
 .dark .ft-err,
 .lg-dark .ft-err {
-  color: #ffd9b8;
+  color: var(--peach);
 }
 .ft-field [aria-invalid="true"] {
   border-color: var(--orange);
@@ -2454,7 +2463,7 @@ details p {
   display: block;
   margin-inline: -0.15em;
   padding-inline: 0.15em;
-  background: linear-gradient(180deg, #fff 10%, #ffd9b8 55%, var(--orange) 100%);
+  background: linear-gradient(180deg, #fff 10%, var(--peach) 55%, var(--orange) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -2746,7 +2755,7 @@ a.video:hover .play {
   padding: 7px 14px;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 0 0 1px rgba(96, 16, 15, 0.1);
+  box-shadow: 0 0 0 1px rgba(var(--brown-rgb), 0.1);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
@@ -2787,7 +2796,7 @@ a.video:hover .play {
   padding: 4px;
   border-radius: 999px;
   background: #fff;
-  box-shadow: 0 0 0 1px rgba(96, 16, 15, 0.08);
+  box-shadow: 0 0 0 1px rgba(var(--brown-rgb), 0.08);
 }
 .fb-tabs button {
   position: relative;
@@ -2846,7 +2855,7 @@ a.video:hover .play {
   background:
     radial-gradient(70% 60% at 50% 22%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
     linear-gradient(180deg, #f6eee8 0%, #efe4dc 62%, #e9ddd4 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(96, 16, 15, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(var(--brown-rgb), 0.06);
 }
 /* a soft beam from above onto the open book */
 .fb-light {
@@ -2871,7 +2880,7 @@ a.video:hover .play {
   user-select: none;
 }
 .fb-stage:focus-visible {
-  box-shadow: inset 0 0 0 2px rgba(173, 31, 31, 0.25);
+  box-shadow: inset 0 0 0 2px rgba(var(--red-rgb), 0.25);
   border-radius: 5px;
 }
 /* the glossy shelf the books stand on */
@@ -2882,7 +2891,7 @@ a.video:hover .play {
   bottom: 0;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 40%, rgba(255, 255, 255, 0) 100%);
   border-top: 1px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 -1px 0 rgba(96, 16, 15, 0.08);
+  box-shadow: 0 -1px 0 rgba(var(--brown-rgb), 0.08);
 }
 .fb-row {
   position: absolute;
@@ -2991,7 +3000,7 @@ a.video:hover .play {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(96, 16, 15, 0.45);
+  color: rgba(var(--brown-rgb), 0.45);
 }
 .fb-spine {
   top: 0;
@@ -3220,7 +3229,7 @@ a.video:hover .play {
   inset: 0;
   background:
     radial-gradient(60% 70% at 78% 50%, color-mix(in srgb, var(--bk) 22%, transparent), transparent 70%),
-    radial-gradient(40% 50% at 10% 90%, rgba(243, 138, 50, 0.08), transparent 70%);
+    radial-gradient(40% 50% at 10% 90%, rgba(var(--orange-rgb), 0.08), transparent 70%);
   pointer-events: none;
 }
 .fb-close {
@@ -3232,7 +3241,7 @@ a.video:hover .play {
   align-items: center;
   gap: 10px;
   padding: 11px 18px;
-  border: 1px solid rgba(96, 16, 15, 0.16);
+  border: 1px solid rgba(var(--brown-rgb), 0.16);
   border-radius: 999px;
   background: #fff;
   font: inherit;
@@ -3293,7 +3302,7 @@ a.video:hover .play {
   align-items: center;
   gap: 10px;
   padding: 13px 20px;
-  border: 1px solid rgba(96, 16, 15, 0.18);
+  border: 1px solid rgba(var(--brown-rgb), 0.18);
   border-radius: 999px;
   background: #fff;
   font: inherit;
@@ -3462,7 +3471,7 @@ a.video:hover .play {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(40% 30% at 85% 6%, rgba(243, 138, 50, 0.18), transparent 70%),
+    radial-gradient(40% 30% at 85% 6%, rgba(var(--orange-rgb), 0.18), transparent 70%),
     radial-gradient(45% 35% at 5% 60%, rgba(255, 90, 60, 0.12), transparent 70%);
   pointer-events: none;
 }
@@ -3520,7 +3529,7 @@ a.video:hover .play {
   height: 6px;
   border-radius: 50%;
   background: var(--orange);
-  box-shadow: 0 0 0 4px rgba(243, 138, 50, 0.2);
+  box-shadow: 0 0 0 4px rgba(var(--orange-rgb), 0.2);
 }
 /* the headline and its echo (the echo itself is the hero's .lv-echo) */
 .wn-title {
@@ -3642,11 +3651,11 @@ a.video:hover .play {
   height: 108px;
   margin: -54px 0 0 -54px;
   border-radius: 50%;
-  background: rgba(243, 138, 50, 0.92);
+  background: rgba(var(--orange-rgb), 0.92);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: #fff;
-  box-shadow: 0 0 0 10px rgba(243, 138, 50, 0.18);
+  box-shadow: 0 0 0 10px rgba(var(--orange-rgb), 0.18);
   pointer-events: none;
   transition: scale 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -3942,7 +3951,7 @@ a.video:hover .play {
   inset: 0;
   z-index: -1;
   border-radius: 5px;
-  background: linear-gradient(90deg, rgba(243, 138, 50, 0.14), rgba(173, 31, 31, 0.06));
+  background: linear-gradient(90deg, rgba(var(--orange-rgb), 0.14), rgba(var(--red-rgb), 0.06));
   opacity: 0;
   transform: scaleY(0.6);
   transition:
@@ -4389,7 +4398,7 @@ a.video:hover .play {
   height: 6px;
   border-radius: 50%;
   background: var(--orange);
-  box-shadow: 0 0 0 4px rgba(243, 138, 50, 0.2);
+  box-shadow: 0 0 0 4px rgba(var(--orange-rgb), 0.2);
 }
 .wn-title.gz-title {
   margin: 0 auto;
@@ -4952,8 +4961,8 @@ a.video:hover .play {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(40% 32% at 88% 4%, rgba(243, 138, 50, 0.16), transparent 70%),
-    radial-gradient(45% 36% at 6% 70%, rgba(173, 31, 31, 0.22), transparent 70%);
+    radial-gradient(40% 32% at 88% 4%, rgba(var(--orange-rgb), 0.16), transparent 70%),
+    radial-gradient(45% 36% at 6% 70%, rgba(var(--red-rgb), 0.22), transparent 70%);
 }
 .lg-sec > .lg-wrap {
   position: relative;
@@ -5035,7 +5044,7 @@ a.video:hover .play {
   height: 6px;
   border-radius: 50%;
   background: var(--orange);
-  box-shadow: 0 0 0 4px rgba(243, 138, 50, 0.22);
+  box-shadow: 0 0 0 4px rgba(var(--orange-rgb), 0.22);
 }
 .lg-title {
   position: relative;
@@ -5196,7 +5205,7 @@ a.video:hover .play {
 .lg-hero-theme em {
   font-family: Georgia, "Times New Roman", serif;
   font-style: italic;
-  color: #ffc79a;
+  color: var(--peach-2);
 }
 .lg-hero-text {
   max-width: 46ch;
@@ -5612,7 +5621,7 @@ a.video:hover .play {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, rgba(243, 138, 50, 0.1), rgba(243, 138, 50, 0));
+  background: linear-gradient(90deg, rgba(var(--orange-rgb), 0.1), rgba(var(--orange-rgb), 0));
   transform: scaleX(0);
   transform-origin: 0 50%;
   transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
@@ -5747,7 +5756,7 @@ a.video:hover .play {
   inset: -40px;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(320px circle at calc(var(--sx) + 40px) calc(var(--sy) + 40px), rgba(243, 138, 50, 0.22), transparent 70%);
+  background: radial-gradient(320px circle at calc(var(--sx) + 40px) calc(var(--sy) + 40px), rgba(var(--orange-rgb), 0.22), transparent 70%);
 }
 .lg-ongrid > div {
   position: relative;
@@ -5857,7 +5866,7 @@ a.video:hover .play {
 .lg-oncard:hover,
 .lg-oncard:focus-visible {
   transform: translateY(-6px);
-  box-shadow: inset 0 0 0 1px rgba(243, 138, 50, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(var(--orange-rgb), 0.5);
 }
 .lg-oncard:hover .lg-onphoto,
 .lg-oncard:focus-visible .lg-onphoto {
@@ -5892,7 +5901,7 @@ a.video:hover .play {
 .lg-reg {
   overflow: hidden;
   padding-bottom: 0;
-  background: radial-gradient(70% 90% at 85% 0%, #c93a24 0%, transparent 60%), linear-gradient(160deg, var(--red) 0%, #7d1513 55%, var(--brown) 100%);
+  background: radial-gradient(70% 90% at 85% 0%, var(--red-glow) 0%, transparent 60%), linear-gradient(160deg, var(--red) 0%, var(--red-deep) 55%, var(--brown) 100%);
   color: #fff;
 }
 .lg-reg-grid {
@@ -5946,7 +5955,7 @@ a.video:hover .play {
   background: rgba(0, 0, 0, 0.2);
   font-size: 12px;
   font-weight: 600;
-  color: #ffc79a;
+  color: var(--peach-2);
 }
 .lg-marquee {
   position: relative;

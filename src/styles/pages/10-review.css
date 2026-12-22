@@ -252,7 +252,7 @@
   inset: 3px 0;
   z-index: -1;
   border-radius: 5px;
-  background: linear-gradient(90deg, rgba(243, 138, 50, 0.16), rgba(243, 138, 50, 0.02));
+  background: linear-gradient(90deg, rgba(var(--orange-rgb), 0.16), rgba(var(--orange-rgb), 0.02));
   opacity: 0;
   transform: scaleX(0.92);
   transform-origin: 0 50%;
@@ -270,7 +270,7 @@
 @keyframes rvflash {
   0% {
     opacity: 1;
-    background: rgba(243, 138, 50, 0.6);
+    background: rgba(var(--orange-rgb), 0.6);
   }
 }
 .rv-mini {
@@ -651,7 +651,7 @@
 }
 @keyframes rvask {
   50% {
-    outline-color: rgba(243, 138, 50, 0.45);
+    outline-color: rgba(var(--orange-rgb), 0.45);
   }
 }
 @media (prefers-reduced-motion: reduce) {

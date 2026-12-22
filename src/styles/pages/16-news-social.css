@@ -148,7 +148,7 @@
     transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .sw-post:hover {
-  border-color: rgba(173, 31, 31, 0.35);
+  border-color: rgba(var(--red-rgb), 0.35);
   transform: translateY(-4px);
 }
 .sw-post-top {
@@ -508,7 +508,7 @@
   transition: border-color 0.3s;
 }
 .nw-ivcard:hover {
-  border-color: rgba(173, 31, 31, 0.35);
+  border-color: rgba(var(--red-rgb), 0.35);
 }
 .nw-iv-img {
   position: relative;

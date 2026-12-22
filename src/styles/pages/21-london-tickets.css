@@ -227,7 +227,7 @@
   font-weight: 700;
 }
 .tk-line b {
-  color: #ffc79a;
+  color: var(--peach-2);
 }
 .tk-empty {
   margin: 0;
@@ -238,7 +238,7 @@
 .tk-would {
   margin: 10px 0 0;
   font-size: 14px;
-  color: #ffc79a;
+  color: var(--peach-2);
 }
 .tk-note {
   margin: 18px 0 0;
