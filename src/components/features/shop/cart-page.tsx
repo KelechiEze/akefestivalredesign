@@ -21,13 +21,14 @@
 */
 import Link from "@/components/shared/site-link";
 import { AnimatePresence, motion } from "motion/react";
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import { cart, type Line } from "@/lib/shop/cart";
 import { storeState, type Store } from "@/lib/shop/currency";
 import { createOrder } from "@/server/actions/checkout";
 import { initialCheckoutState } from "@/server/actions/checkout-state";
 import { HONEYPOT } from "@/server/actions/form-state";
 import { Turnstile } from "@/components/ui/turnstile";
+import { FormNoticeModal, type Notice } from "@/components/ui/form-notice-modal";
 import { deliveriesFor, money, type Product } from "@/lib/shop/catalog";
 import { COUNTRY, NIGERIA_STATES, PICKUP_LABEL, deliveryFor, deliveryFrom, readPlaceGuess, type DeliveryMethod } from "@/lib/shop/address";
 import { routes } from "@/lib/site";
@@ -110,9 +111,21 @@ function Checkout({ store, subtotal, rows }: { store: Store; subtotal: number; r
   const leaving = state.ok && !!state.payUrl;
   const busy = pending || leaving;
 
+  // a problem with the whole order opens a modal; a field to fix stays under the field and gets the focus
+  const formRef = useRef<HTMLFormElement>(null);
+  const [closedAt, setClosedAt] = useState<number | undefined>();
+  const hasFieldErrors = Object.keys(err).length > 0;
+  const notice: Notice | null =
+    !state.ok && state.message && !hasFieldErrors && state.at !== undefined && state.at !== closedAt
+      ? state.notice === "info"
+        ? { tone: "info", title: "Your details are all fine", message: state.message.replace(/^Thanks, your details are all fine\. /, "") }
+        : { tone: "problem", title: "Your order wasn't placed", message: state.message }
+      : null;
+
   useEffect(() => {
     if (state.ok && state.payUrl) window.location.assign(state.payUrl);
-  }, [state]);
+    else if (hasFieldErrors) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }, [state, hasFieldErrors]);
 
   const fieldError = (name: string) =>
     err[name] ? (
@@ -132,6 +145,7 @@ function Checkout({ store, subtotal, rows }: { store: Store; subtotal: number; r
 
   return (
     <form
+      ref={formRef}
       className="sh-checkout"
       id="checkout"
       aria-busy={busy}
@@ -288,13 +302,7 @@ function Checkout({ store, subtotal, rows }: { store: Store; subtotal: number; r
           ? "Paid securely in pounds once Shop Aké London's payment is switched on. Orders are packed by the Aké London team."
           : "Paid securely in naira through Paystack (card, bank transfer or USSD; cards from abroad work too). Orders are packed by the Aké team in Lagos."}
       </p>
-      <AnimatePresence>
-        {state.message && !state.ok && (
-          <motion.p key={state.at} className="sh-note" role="alert" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            {state.message}
-          </motion.p>
-        )}
-      </AnimatePresence>
+      <FormNoticeModal notice={notice} onClose={() => setClosedAt(state.at)} />
     </form>
   );
 }

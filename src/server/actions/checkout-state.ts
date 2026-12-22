@@ -5,6 +5,8 @@ export type CheckoutState = {
   errors?: Record<string, string>;
   /** On success: the Paystack page to send the visitor to. */
   payUrl?: string;
+  /** "info" when nothing went wrong but nothing was done (London payment not on yet): a calmer modal. */
+  notice?: "info";
   /** Changes on every reply (refreshes the bot check). */
   at?: number;
 };

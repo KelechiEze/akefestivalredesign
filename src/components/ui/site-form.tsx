@@ -3,21 +3,29 @@
 /*
   The site's forms (newsletter, waitlist, contact, stands).
 
+  A form's result is always shown in a modal, never as a line under the form:
+
+    sent            the "check your email" modal (FormSentModal)
+    didn't go       the notice modal (FormNoticeModal): bot check failed, sent
+    through         too often, or something broke on the server
+    a field to fix  no modal: the note stays red under that field and the
+                    first such field gets the focus
+
   With an `action` (a Server Action from src/server/actions/forms.ts) the form
   really sends: a hidden honeypot field and the Turnstile bot check go along,
-  the button shows it's busy, then the server's thank-you or the field to fix
-  appears. Fields are kept on an error and cleared on success, and the
-  "check your email" modal (FormSentModal) opens.
+  and the button shows it's busy. Fields are kept on a problem and cleared on
+  success.
 
-  Without an `action` (forms not connected yet) the form empties itself and
-  shows a short note; a form that passes `onSent` (the newsletter) shows its
-  own confirmation instead and gets the values that were typed.
+  Without an `action` (the newsletter, not connected yet) the form empties
+  itself and hands what was typed to `onSent`, which opens the form's own
+  modal.
 */
 
 import { createContext, startTransition, useActionState, useContext, useEffect, useRef, useState } from "react";
 import { HONEYPOT, initialFormState, type FormState } from "@/server/actions/form-state";
 import { Turnstile } from "./turnstile";
 import { FormSentModal, type Sent, type SentVariant } from "./form-sent-modal";
+import { FormNoticeModal, type Notice } from "./form-notice-modal";
 
 export type SentForm = { data: FormData; first: string };
 type Action = (prev: FormState, data: FormData) => Promise<FormState>;
@@ -61,7 +69,12 @@ export function SiteForm({
         {children}
       </ConnectedForm>
     );
-  return <LocalForm className={className} onSent={onSent}>{children}</LocalForm>;
+  if (!onSent) throw new Error("SiteForm needs either an action or onSent.");
+  return (
+    <LocalForm className={className} onSent={onSent}>
+      {children}
+    </LocalForm>
+  );
 }
 
 function ConnectedForm({
@@ -77,13 +90,25 @@ function ConnectedForm({
 }) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const ref = useRef<HTMLFormElement>(null);
-  // the modal shows for the latest successful reply until it is closed
+  // each modal shows for the latest reply until it is closed
   const [closedAt, setClosedAt] = useState<number | undefined>();
-  const sent: Sent | null = state.ok && state.sent && state.at !== closedAt ? state.sent : null;
+  const open = state.at !== undefined && state.at !== closedAt;
+  const hasFieldErrors = !!state.errors && Object.keys(state.errors).length > 0;
+  const sent: Sent | null = open && state.ok && state.sent ? state.sent : null;
+  const notice: Notice | null =
+    open && !state.ok && !hasFieldErrors && state.message ? { tone: "problem", title: "That didn't go through", message: state.message } : null;
 
   useEffect(() => {
     if (state.ok) ref.current?.reset();
-  }, [state]);
+    // a field to fix: take the person to the first one
+    else if (hasFieldErrors) {
+      const form = ref.current;
+      const firstName = Object.keys(state.errors ?? {})[0];
+      const field =
+        form?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? (firstName ? form?.querySelector<HTMLElement>(`[name="${CSS.escape(firstName)}"]`) : null);
+      field?.focus();
+    }
+  }, [state, hasFieldErrors]);
 
   return (
     <FormContext.Provider value={{ errors: state.errors ?? {}, pending }}>
@@ -106,19 +131,14 @@ function ConnectedForm({
         </div>
         {children}
         <Turnstile resetKey={state.at} />
-        {state.message && (
-          <div className={`thanks${state.ok ? "" : " thanks-err"}`} role="status">
-            {state.message}
-          </div>
-        )}
       </form>
       <FormSentModal sent={sent} variant={sentVariant} onClose={() => setClosedAt(state.at)} />
+      <FormNoticeModal notice={notice} onClose={() => setClosedAt(state.at)} />
     </FormContext.Provider>
   );
 }
 
-function LocalForm({ className, children, onSent }: { className?: string; children: React.ReactNode; onSent?: (sent: SentForm) => void }) {
-  const [msg, setMsg] = useState("");
+function LocalForm({ className, children, onSent }: { className?: string; children: React.ReactNode; onSent: (sent: SentForm) => void }) {
   return (
     <form
       className={className}
@@ -128,20 +148,10 @@ function LocalForm({ className, children, onSent }: { className?: string; childr
         const first = form.querySelector<HTMLInputElement>("input[type=text]")?.value.trim() ?? "";
         const data = new FormData(form);
         form.reset();
-        if (onSent) {
-          setMsg("");
-          onSent({ data, first });
-          return;
-        }
-        setMsg(`Thanks${first ? `, ${first}` : ""}. This form isn't connected yet, so nothing was sent.`);
+        onSent({ data, first });
       }}
     >
       {children}
-      {msg && (
-        <div className="thanks" role="status">
-          {msg}
-        </div>
-      )}
     </form>
   );
 }

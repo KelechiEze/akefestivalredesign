@@ -1188,16 +1188,6 @@ button.navcart {
 .sh-btn.pay {
   width: 100%;
 }
-.sh-note {
-  margin: 0;
-  padding: 12px 14px;
-  border-left: 3px solid var(--orange);
-  border-radius: 0 6px 6px 0;
-  background: #fff;
-  font-size: 13px;
-  line-height: 1.55;
-}
-
 /* ---------- the merch page ---------- */
 .mc-hero {
   position: relative;

@@ -1728,14 +1728,6 @@ legend {
   width: 18px;
   height: 18px;
 }
-.thanks {
-  margin-top: 14px;
-  padding: 12px 16px;
-  border-radius: 5px;
-  background: #fff;
-  color: var(--ink);
-  border-left: 5px solid var(--orange);
-}
 .dark {
   background: var(--acc-dk);
   color: #fff;
@@ -2247,9 +2239,6 @@ details p {
   --fill: #fff;
   --fill-ink: var(--acc-dk);
 }
-.ft-form .thanks {
-  margin-top: 0;
-}
 /* connected forms: busy button, field errors, hidden honeypot, bot check */
 .ft-submit:disabled {
   opacity: 0.7;
@@ -2268,9 +2257,6 @@ details p {
 }
 .ft-field [aria-invalid="true"] {
   border-color: var(--orange);
-}
-.thanks.thanks-err {
-  border-left-color: var(--red);
 }
 .ft-hp {
   position: absolute;

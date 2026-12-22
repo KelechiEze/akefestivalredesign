@@ -317,10 +317,6 @@
 .ft-form .ft-chips label {
   margin: 0;
 }
-.pg .ft-form .thanks {
-  background: rgba(255, 255, 255, 0.95);
-}
-
 /* pages without a hero (Media, Aké Review): the first section clears the header */
 .pg > section.lg-sec:first-child:not(.np) {
   padding-top: calc(var(--navh) + clamp(28px, 4vw, 56px));

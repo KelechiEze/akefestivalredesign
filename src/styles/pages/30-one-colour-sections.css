@@ -229,10 +229,6 @@
   background: var(--red);
   color: #fff;
 }
-.pg .pg-light .ft-form .thanks {
-  background: var(--rtint);
-}
-
 /* back copies */
 .pg-light .rv-step {
   color: var(--muted);

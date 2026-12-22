@@ -152,6 +152,7 @@ export async function createOrder(_prev: CheckoutState, formData: FormData): Pro
       return {
         ok: false,
         at,
+        notice: "info",
         message: "Thanks, your details are all fine. Online payment for Shop Aké London isn't switched on yet, so nothing has been charged. Your cart is saved. For now, write to office@akefestival.org to order.",
       };
     }

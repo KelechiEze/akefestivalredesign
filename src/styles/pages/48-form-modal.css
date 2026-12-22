@@ -218,3 +218,29 @@
     gap: 2px;
   }
 }
+
+/* ---------- the "didn't go through" notice (form-notice-modal.tsx) ---------- */
+.fs-notice .fs-stage {
+  height: clamp(150px, 24vw, 180px);
+}
+.fs-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--acc);
+  box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.16);
+}
+.fs-badge svg {
+  display: block;
+  overflow: visible;
+}
+.fs-notice .fs-lede {
+  max-width: 40ch;
+}
+.fs-notice .nl-btns {
+  margin-top: 24px;
+}
