@@ -312,9 +312,6 @@
 .jr-in {
   position: relative;
 }
-.jr-hint {
-  display: none;
-}
 
 /* ---------- below 1000px: the same line, swiped sideways ---------- */
 @media (max-width: 1000px) {
@@ -363,31 +360,6 @@
   }
   .jr-london .jr-rail.dash {
     left: 75px;
-  }
-  .jr-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: 6px 0 0;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--c-ink);
-    opacity: 0.7;
-  }
-  .jr-hint svg {
-    animation: jr-nudge 1.6s ease-in-out infinite;
-  }
-}
-@keyframes jr-nudge {
-  50% {
-    transform: translate(5px, 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .jr-hint svg {
-    animation: none;
   }
 }
 

@@ -84,16 +84,45 @@
   font-size: 15px;
 }
 
-/* socials: plain round icons, ink on a soft grey; ink fill on hover */
+/* socials: each in its real brand colour, white icon; a darker shade of
+   the same colour fills in on hover/press. The newsletter isn't a brand,
+   so it keeps the site's ink. */
 .mobsoc {
   justify-content: flex-start;
   margin-top: 14px;
 }
 .mob .soc {
-  --soc: #f4f1ef;
-  --fill: var(--ink);
   --fill-ink: #fff;
   width: 40px;
   height: 40px;
-  color: var(--ink);
+  color: #fff;
+}
+.mob .soc.instagram {
+  --soc: #e1306c;
+  --fill: #b52a5b;
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+}
+.mob .soc.x {
+  --soc: #000;
+  --fill: #333;
+}
+.mob .soc.facebook {
+  --soc: #1877f2;
+  --fill: #0e5ac0;
+}
+.mob .soc.youtube {
+  --soc: #ff0000;
+  --fill: #c4000b;
+}
+.mob .soc.tiktok {
+  --soc: #000;
+  --fill: #333;
+}
+.mob .soc.newsletter {
+  --soc: var(--ink);
+  --fill: #3a2e2e;
+}
+.mob .soc.whatsapp {
+  --soc: #25d366;
+  --fill: #1da851;
 }
