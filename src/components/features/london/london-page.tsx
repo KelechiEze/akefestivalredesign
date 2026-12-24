@@ -20,7 +20,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 import Link from "@/components/shared/site-link";
-import { at, calendarHref, LONDON_DATE, londonActivities, londonFaq, londonPhotos, routes, sec } from "@/lib/site";
+import { at, LONDON_DATE, londonActivities, londonFaq, londonPhotos, routes, sec } from "@/lib/site";
 import { Icon } from "@/components/ui/icons";
 import { SiteForm } from "@/components/ui/site-form";
 import { sendWaitlist } from "@/server/actions/forms";
@@ -124,9 +124,6 @@ function Hero() {
               </Link>
               <a className="lh-btn ghost" href={`#${S.waitlist}`}>
                 Join the waitlist
-              </a>
-              <a className="lh-btn ghost" href={calendarHref} target="_blank" rel="noreferrer">
-                Add to calendar
               </a>
             </motion.div>
           </div>

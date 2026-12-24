@@ -217,6 +217,7 @@ function Header({ path }: { path: string }) {
 
         <div className="actions">
           <CartButton active={active === "shop"} />
+          {/* London phones: WhatsApp moves into the menu (see 59-mobile-menu-clean.css) */}
           <WhatsAppLink />
           {/* the other festival: London from everywhere else, Lagos from London */}
           {ldn ? (

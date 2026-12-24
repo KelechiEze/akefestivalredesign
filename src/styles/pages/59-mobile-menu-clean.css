@@ -126,3 +126,11 @@
   --soc: #25d366;
   --fill: #1da851;
 }
+
+/* London phones: the bar has the ticket as well, so WhatsApp leaves the bar
+   and lives in the menu (the green icon in the row above) */
+@media (max-width: 960px) {
+  .ldn .bar .navwa {
+    display: none;
+  }
+}
