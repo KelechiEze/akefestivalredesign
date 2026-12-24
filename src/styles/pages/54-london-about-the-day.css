@@ -1,17 +1,21 @@
 /*
   Aké London › About the day: every part of the day in its own box, in a
-  row; the open box turns solid blue and its details open underneath.
+  row, edge to edge with square corners; the open box turns solid blue and
+  its details (with a photo) show underneath. It moves on by itself every
+  5 seconds; the thin bar along the open box's foot times it.
 */
 .atd-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(10px, 1.2vw, 16px);
+  gap: 0;
   margin: 0;
-  padding: 0;
+  padding: 0 1px 1px 0; /* room for the last borders, which overlap by 1px */
   list-style: none;
 }
 .atd-row > li {
   display: flex;
+  /* neighbours share one line: each box overlaps the next by its border */
+  margin: 0 -1px -1px 0;
 }
 .atd-box {
   position: relative;
@@ -22,9 +26,9 @@
   width: 100%;
   min-height: 250px;
   padding: 22px 20px 20px;
-  border: 1px solid rgba(10, 34, 157, 0.16);
-  border-radius: 18px;
-  background: var(--btint);
+  border: 1px solid rgba(10, 34, 157, 0.18);
+  border-radius: 0;
+  background: #fff;
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -39,11 +43,13 @@
 }
 .atd-box:hover,
 .atd-box:focus-visible {
+  z-index: 1; /* its blue border shows over the neighbours' */
   transform: translateY(-4px);
   border-color: var(--blue);
   box-shadow: 0 18px 36px -24px rgba(10, 34, 157, 0.6);
 }
 .atd-box.on {
+  z-index: 1;
   background: var(--blue);
   border-color: var(--blue);
   color: #fff;
@@ -64,8 +70,11 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--btint);
   color: var(--blue);
+}
+.atd-box.on .atd-ic {
+  background: #fff;
 }
 .atd-ic svg {
   width: 24px;
@@ -106,7 +115,32 @@
   transition: transform 0.3s;
 }
 .atd-box.on .atd-more i {
-  transform: rotate(45deg);
+  display: none; /* one box is always open, so nothing to close */
+}
+
+/* the timer along the open box's foot: fills over 5 seconds */
+.atd-timer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgb(255 255 255 / 0.85);
+  transform-origin: 0 50%;
+  animation: atd-fill linear forwards;
+}
+@keyframes atd-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atd-timer {
+    display: none;
+  }
 }
 
 /* the details of the open box */
@@ -117,28 +151,17 @@
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
   overflow: hidden;
-  border: 1px solid rgba(10, 34, 157, 0.16);
-  border-radius: 22px;
+  border: 1px solid rgba(10, 34, 157, 0.18);
+  border-radius: 0;
   background: #fff;
 }
 .atd-info-photo {
   position: relative;
-  min-height: 300px;
+  min-height: 340px;
   background: var(--btint);
 }
 .atd-info-photo img {
   object-fit: cover;
-}
-.atd-info-ic {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--blue);
-}
-.atd-info-ic svg {
-  width: 64px;
-  height: 64px;
 }
 .atd-info-body {
   display: flex;
@@ -384,31 +407,14 @@
   color: var(--muted);
 }
 
-/* About the day: the open box's panel, the part's icon large on blue */
-.atd-info-photo {
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(70% 90% at 85% 0%, #3552e6 0%, transparent 60%),
-    linear-gradient(160deg, #0a229d 0%, #081a7a 55%, #061566 100%);
-}
-.atd-info-photo .atd-info-ic {
-  position: static;
-  display: grid;
-  place-items: center;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-.atd-info-name {
-  position: absolute;
-  left: 22px;
-  bottom: 18px;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+
+/* phones: the boxes still touch in the sideways swipe row */
+@media (max-width: 760px) {
+  .atd-row.m-swipe {
+    gap: 0 !important; /* the swipe row sets its own gap with !important */
+  }
+  .atd-box:hover,
+  .atd-box:focus-visible {
+    transform: none; /* no lift inside the swipe row: it would be clipped */
+  }
 }

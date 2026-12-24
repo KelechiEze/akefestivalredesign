@@ -133,13 +133,25 @@ export const londonTickets: LondonTicket[] = [
 /**
   Aké London › About the day: each part of the day in its own box. Ticket
   details are as Aké sent them (December 2026); "tickets" names the tickets
-  that include it.
+  that include it. "photo" is a photo from past Aké festivals that shows
+  that part of the day (shown beside the details, changing every 5 seconds).
 */
-export type LondonActivity = { icon: IconName; t: string; line: string; when?: string; points: string[]; tickets: string[]; price?: string };
+export type LondonActivity = {
+  icon: IconName;
+  t: string;
+  line: string;
+  when?: string;
+  points: string[];
+  tickets: string[];
+  price?: string;
+  photo: { src: string; alt: string };
+};
+const G = "/images/gallery";
 export const londonActivities: LondonActivity[] = [
   {
     icon: "panel",
     t: "Speaker sessions",
+    photo: { src: `${G}/2024-panel-1.jpg`, alt: "Four writers in conversation on an Aké stage" },
     line: "Seven sessions with writers from Africa and the diaspora.",
     points: ["Access to all 7 speaker sessions", "Conversations with writers from Africa and the diaspora"],
     tickets: ["Early Bird", "Full Day"],
@@ -147,6 +159,7 @@ export const londonActivities: LondonActivity[] = [
   {
     icon: "plate",
     t: "Eat the Book Experience",
+    photo: { src: `${G}/2019-eat-the-book-2.jpg`, alt: "Guests tasting dishes at Eat the Book" },
     line: "Dishes from the pages of African books, cooked by African chefs.",
     when: "12:00 to 15:00",
     price: "£20",
@@ -163,6 +176,7 @@ export const londonActivities: LondonActivity[] = [
   {
     icon: "shop",
     t: "The Mammy Market",
+    photo: { src: `${G}/2026-marketplace-2.jpg`, alt: "Shoppers at a stall in the Aké market" },
     line: "The market at Gateway House, open with every ticket.",
     points: ["Access to the Mammy Market", "Stands for food, skincare, crafts and more", "Home of the Eat the Book Experience"],
     tickets: ["Early Bird", "Full Day", "Word and Song"],
@@ -170,6 +184,7 @@ export const londonActivities: LondonActivity[] = [
   {
     icon: "book",
     t: "Ginjaa Bookshop",
+    photo: { src: `${G}/2023-bookstore-1.jpg`, alt: "A table of African books in the festival bookshop" },
     line: "African titles that are hard to find in the UK, plus signings.",
     points: ["African titles that are hard to find in the UK", "Book signings with the day's writers"],
     tickets: ["Early Bird", "Full Day", "Word and Song"],
@@ -177,6 +192,7 @@ export const londonActivities: LondonActivity[] = [
   {
     icon: "mic",
     t: "Word and Song Night",
+    photo: { src: `${G}/2017-music-1.jpg`, alt: "A singer with a guitar on the Aké stage" },
     line: "Session 8: an evening of poetry and live music to close the day.",
     points: ["Access to Word and Song Night (session 8)", "An evening of poetry and live music to close the day"],
     tickets: ["Early Bird", "Full Day", "Word and Song"],

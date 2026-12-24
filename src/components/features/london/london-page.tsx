@@ -17,8 +17,8 @@
   Questions    the London FAQ, and a link to the London contact.
 */
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import Link from "@/components/shared/site-link";
 import { at, LONDON_DATE, londonActivities, londonFaq, londonPhotos, routes, sec } from "@/lib/site";
 import { Icon } from "@/components/ui/icons";
@@ -227,23 +227,68 @@ function TheDay() {
   );
 }
 
-/* ---------- about the day: one box per part of the day ---------- */
+/* ---------- about the day: one box per part of the day ----------
+   The boxes sit edge to edge; one is always open and its details (with a
+   photo) show underneath. The open box moves on by itself every 5 seconds,
+   round and round, with a bar along its foot timing it. It pauses while the
+   pointer or keyboard focus is in the section, while it is off screen, and
+   while the tab is hidden; tapping a box opens it and restarts the count. */
+const ATD_MS = 5000;
+
 export function AboutTheDay() {
-  const [on, setOn] = useState<number | null>(0);
+  const [on, setOn] = useState(0);
+  const [held, setHeld] = useState(false);
   const reduce = useReducedMotion();
-  const a = on === null ? null : londonActivities[on];
+  const box = useRef<HTMLElement>(null);
+  const row = useRef<HTMLUListElement>(null);
+  const seen = useInView(box, { amount: 0.25 });
+  const [hidden, setHidden] = useState(false);
+  const a = londonActivities[on];
+  const n = londonActivities.length;
+  const running = seen && !held && !hidden;
+
+  useEffect(() => {
+    const onVis = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setTimeout(() => setOn((i) => (i + 1) % n), ATD_MS);
+    return () => window.clearTimeout(id);
+  }, [running, on, n]);
+
+  // phones: the boxes swipe sideways, so bring the open one into view (sideways only)
+  useEffect(() => {
+    const ul = row.current;
+    const li = ul?.children[on] as HTMLElement | undefined;
+    if (!ul || !li || ul.scrollWidth <= ul.clientWidth + 2) return;
+    ul.scrollTo({ left: li.offsetLeft - ul.offsetLeft - 16, behavior: reduce ? "auto" : "smooth" });
+  }, [on, reduce]);
+
   return (
-    <section className="lg-sec pg-light atd" id={S.day} aria-labelledby="atd-t">
+    <section
+      ref={box}
+      className="lg-sec pg-light atd"
+      id={S.day}
+      aria-labelledby="atd-t"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      // only keyboard focus holds it (a tap also focuses the box, and shouldn't stop it)
+      onFocus={(e) => e.target.matches(":focus-visible") && setHeld(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setHeld(false)}
+    >
       <div className="lg-wrap">
-        <SectionHead id="atd-t" tone="blue" eyebrow="What’s On · Saturday 3 July 2027" title="About the day" side="Tap a box to see what it is and which tickets include it." />
-        <ul className="atd-row m-swipe">
+        <SectionHead id="atd-t" tone="blue" eyebrow="What’s On · Saturday 3 July 2027" title="About the day" side="Each part of the day in turn, or tap a box to see it." />
+        <ul ref={row} className="atd-row m-swipe">
           {londonActivities.map((x, i) => (
             <Reveal as="li" key={x.t} delay={0.06 * i}>
               <button
                 type="button"
                 className={`atd-box${i === on ? " on" : ""}`}
-                onClick={() => setOn(i === on ? null : i)}
-                aria-expanded={i === on}
+                onClick={() => setOn(i)}
+                aria-pressed={i === on}
                 aria-controls="atd-info"
               >
                 <span className="atd-n">{String(i + 1).padStart(2, "0")}</span>
@@ -253,56 +298,58 @@ export function AboutTheDay() {
                 <b>{x.t}</b>
                 <small>{x.line}</small>
                 <span className="atd-more" aria-hidden="true">
-                  {i === on ? "Close" : "What is it?"}
+                  {i === on ? "Showing below" : "What is it?"}
                   <i>+</i>
                 </span>
+                {i === on && (
+                  <span
+                    key={`${on}-${running}`}
+                    className="atd-timer"
+                    aria-hidden="true"
+                    style={{ animationDuration: `${ATD_MS}ms`, animationPlayState: running ? "running" : "paused" }}
+                  />
+                )}
               </button>
             </Reveal>
           ))}
         </ul>
         <SwipeHint />
-        <div id="atd-info" className="atd-info-wrap" aria-live="polite">
+        <div id="atd-info" className="atd-info-wrap" aria-live={running ? "off" : "polite"}>
           <AnimatePresence mode="wait" initial={false}>
-            {a && (
-              <motion.article
-                key={a.t}
-                className="atd-info"
-                initial={reduce ? false : { opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.35, ease }}
-              >
-                <div className="atd-info-photo" aria-hidden="true">
-                  {/* no Aké Lagos photos on London pages: the part of the day's icon, on blue */}
-                  <span className="atd-info-ic">
-                    <Icon name={a.icon} />
-                  </span>
-                  <span className="atd-info-name">{a.t}</span>
-                </div>
-                <div className="atd-info-body">
-                  <p className="atd-info-k">
-                    {String((on ?? 0) + 1).padStart(2, "0")} / {String(londonActivities.length).padStart(2, "0")}
-                    {a.when && <span>{a.when}</span>}
-                    {a.price && <span>{a.price}</span>}
-                  </p>
-                  <h3>{a.t}</h3>
-                  <ul className="atd-points">
-                    {a.points.map((p) => (
-                      <li key={p}>{p}</li>
-                    ))}
-                  </ul>
-                  <p className="atd-tix">
-                    <em>Included with</em>
-                    {a.tickets.map((t) => (
-                      <span key={t}>{t}</span>
-                    ))}
-                  </p>
-                  <Link className="sa-btn" href={routes.londonTickets}>
-                    Buy tickets <Arrow />
-                  </Link>
-                </div>
-              </motion.article>
-            )}
+            <motion.article
+              key={a.t}
+              className="atd-info"
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.35, ease }}
+            >
+              <div className="atd-info-photo">
+                <Image src={a.photo.src} alt={a.photo.alt} fill sizes="(max-width: 760px) 92vw, 40vw" />
+              </div>
+              <div className="atd-info-body">
+                <p className="atd-info-k">
+                  {String(on + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+                  {a.when && <span>{a.when}</span>}
+                  {a.price && <span>{a.price}</span>}
+                </p>
+                <h3>{a.t}</h3>
+                <ul className="atd-points">
+                  {a.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+                <p className="atd-tix">
+                  <em>Included with</em>
+                  {a.tickets.map((t) => (
+                    <span key={t}>{t}</span>
+                  ))}
+                </p>
+                <Link className="sa-btn" href={routes.londonTickets}>
+                  Buy tickets <Arrow />
+                </Link>
+              </div>
+            </motion.article>
           </AnimatePresence>
         </div>
       </div>
