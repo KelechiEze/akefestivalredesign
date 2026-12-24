@@ -1027,7 +1027,7 @@ li.london .mobsubs a:hover {
   height: 44px;
   border-radius: 5px;
   object-fit: cover;
-  object-position: 62% 25%;
+  object-position: 50% 18%; /* the London portrait: his face */
 }
 .mobfeature span {
   flex: 1;

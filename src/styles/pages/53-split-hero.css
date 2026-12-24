@@ -233,6 +233,7 @@
 }
 .dh-london .dh-cut {
   height: 61cqh; /* a little bigger than Lagos: he's seated full-length */
+  bottom: -6cqh; /* sits a little lower, his feet just past the edge */
   right: 0;
   /* the robe-giver's arms come in from the screen's edge, so this one stays pinned to it */
   transform-origin: 100% 100%;
@@ -893,6 +894,7 @@
   }
   .dh-london .dh-cut {
     height: 37cqh;
+    bottom: -3cqh;
     right: -4cqw;
   }
   .dh[data-mode="lagos"] .dh-lagos .dh-cut {

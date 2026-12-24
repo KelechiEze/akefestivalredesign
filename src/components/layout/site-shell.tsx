@@ -266,16 +266,16 @@ type DropInfo = { desc: string; img: string; icon: "photo" | "play" | "press" | 
 const DROP_INFO: Record<string, DropInfo> = {
   Gallery: { desc: "Photos from the festival", img: "/images/gallery/2026-bookchat-grace.jpg", icon: "photo" },
   "Watch on demand": { desc: "Recorded sessions, free to watch", img: "/images/watch/2026/seeking-sexual-freedom-touched.jpg", icon: "play" },
-  "Aké London in pictures": { desc: "Photos from Aké London, after the day", img: "/images/hero/london.png", icon: "photo" },
+  "Aké London in pictures": { desc: "Photos from Aké London, after the day", img: "/images/hero/london-2027.jpg", icon: "photo" },
   Press: { desc: "Press release, press pass and press FAQs", img: "/images/gallery/2026-panel-granta-1.jpg", icon: "press" },
   "Press FAQs": { desc: "Questions from the press", img: "/images/gallery/DSC04149.jpg", icon: "press" },
-  Tickets: { desc: "Early Bird £50 · Full Day £65 · Word and Song £30", img: "/images/hero/london.png", icon: "org" },
+  Tickets: { desc: "Early Bird £50 · Full Day £65 · Word and Song £30", img: "/images/hero/london-2027.jpg", icon: "org" },
   Collaborators: { desc: "Our partners, sponsors and supporters", img: "/images/gallery/collaborators-logos.jpg", icon: "hands" },
   Team: { desc: "The people who make Aké happen", img: "/images/team/lola-shoneyin-portrait.jpg", icon: "hands" },
   "Book Buzz Foundation": { desc: "The non-profit that organises Aké", img: "/images/gallery/2026-panel-state-of-verse-2.jpg", icon: "org" },
   Partners: { desc: "The organisations behind the festival", img: "/images/gallery/2026-panel-granta-2.jpg", icon: "hands" },
   Contact: { desc: "Write to the Aké team", img: "/images/gallery/2026-bookchat-on-close-examination.jpg", icon: "mail" },
-  "About the day": { desc: "Saturday 3 July 2027, Gateway House", img: "/images/hero/london.png", icon: "org" },
+  "About the day": { desc: "Saturday 3 July 2027, Gateway House", img: "/images/hero/london-2027.jpg", icon: "org" },
   Programme: { desc: "The day, 09:00 to 21:00", img: "/images/gallery/DSC04384.jpg", icon: "org" },
   FAQs: { desc: "Questions from the press", img: "/images/gallery/DSC04149.jpg", icon: "press" },
   News: { desc: "Stories from the festival", img: "/images/gallery/DSC04384.jpg", icon: "press" },
@@ -285,7 +285,7 @@ const DROP_INFO: Record<string, DropInfo> = {
   Mugs: { desc: "Aké mugs", img: "/images/gallery/IMG_9196.jpg", icon: "hands" },
   "Water bottles": { desc: "Aké water bottles", img: "/images/gallery/DSC_3230.jpg", icon: "hands" },
   "About Aké Festival": { desc: "Who we are and what we do", img: "/images/gallery/2026-bookchat-ours-where-you-go.jpg", icon: "org" },
-  "Contact us": { desc: "Write to the Aké London team", img: "/images/hero/london.png", icon: "mail" },
+  "Contact us": { desc: "Write to the Aké London team", img: "/images/hero/london-2027.jpg", icon: "mail" },
 };
 const FALLBACK: DropInfo = { desc: "", img: "/images/gallery/2026-bookstore-browsing.jpg", icon: "photo" };
 
@@ -361,7 +361,7 @@ const CITY: Record<City, { note: string; img: string; strip: string; cta: { labe
   },
   london: {
     note: "3 July 2027 · Gateway House, Woolwich",
-    img: "/images/hero/london.png",
+    img: "/images/hero/london-2027.jpg",
     strip: "Saturday 3 July 2027 · 09:00 to 21:00 · Woolwich",
     cta: { label: "Get tickets", href: routes.londonTickets },
   },
@@ -669,7 +669,7 @@ function MobileMenu({ close, active, path }: { close: () => void; active: string
           {/* London feature card */}
           <motion.div {...rise(n++)}>
             <Link href={routes.london} onClick={close} className="mobfeature">
-              <Image src="/images/hero/london.png" alt="" width={88} height={88} sizes="44px" />
+              <Image src="/images/hero/london-2027.jpg" alt="" width={88} height={88} sizes="44px" />
               <span>
                 <small>New · Aké London</small>
                 <b>3 July 2027</b>

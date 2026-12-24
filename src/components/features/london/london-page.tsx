@@ -64,7 +64,7 @@ function Hero() {
     <section className="lh" aria-labelledby="lh-title">
       <div className="lh-card">
         <motion.div className="lh-photo" initial={reduce ? false : { scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease }}>
-          <Image src="/images/hero/london.png" alt="" fill priority sizes="100vw" />
+          <Image src="/images/hero/london-2027.jpg" alt="" fill priority sizes="100vw" />
         </motion.div>
 
         {/* the white wave across the photo */}
