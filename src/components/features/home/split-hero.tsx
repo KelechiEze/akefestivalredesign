@@ -12,7 +12,7 @@
   - Discover opens that half to (almost) the full width. The other folds into
     a thin strip with its name and an arrow; the portrait moves over and grows,
     the festival photos (tinted in the half's colour, baked into the files)
-    fade in behind it, and the date, text, links and photo picker appear.
+    fade in behind it, and the date, text and links appear.
   - The strip opens the other festival the same way; "Both festivals", or
     Escape, brings the halves back.
   - Photos change by themselves: slowly on both halves at rest, on a timed
@@ -39,8 +39,7 @@ const SPLIT_DRIFT = [
 
 type Mode = "split" | HeroSide["key"];
 
-/** how long each photo shows on an open half; at rest they change more slowly */
-const OPEN_MS = 5200;
+/** how long each photo shows before the next */
 const REST_MS = 6500;
 
 export function SplitHero() {
@@ -73,9 +72,9 @@ export function SplitHero() {
     setPhoto((p) => ({ ...p, [key]: (p[key] + 1) % n }));
   }, []);
 
-  // at rest both halves change photo now and then (an open half uses its timed bar)
+  // both halves change photo now and then, open or not
   useEffect(() => {
-    if (mode !== "split" || hidden || !inView) return;
+    if (hidden || !inView) return;
     const id = window.setInterval(() => {
       step("lagos");
       window.setTimeout(() => step("london"), REST_MS / 2);
@@ -122,9 +121,6 @@ export function SplitHero() {
           first={i === 0}
           mode={mode}
           photo={photo[s.key]}
-          onPhoto={(n) => setPhoto((p) => ({ ...p, [s.key]: n }))}
-          onStep={() => step(s.key)}
-          paused={hidden || !inView}
           onOpen={(keyboard) => open(s.key, keyboard)}
           onClose={close}
         />
@@ -159,9 +155,6 @@ function Side({
   first,
   mode,
   photo,
-  onPhoto,
-  onStep,
-  paused,
   onOpen,
   onClose,
 }: {
@@ -169,9 +162,6 @@ function Side({
   first: boolean;
   mode: Mode;
   photo: number;
-  onPhoto: (n: number) => void;
-  onStep: () => void;
-  paused: boolean;
   onOpen: (keyboard: boolean) => void;
   onClose: (keyboard: boolean) => void;
 }) {
@@ -277,40 +267,8 @@ function Side({
           </div>
         </div>
 
-        {/* photo picker, with the bar that times each photo */}
+        {/* the way back to both festivals (the numbered photo picker was removed 2026-12-24) */}
         <div className="dh-foot" {...(!isOpen ? { inert: true } : {})}>
-          <div
-            className="dh-thumbs"
-            role="group"
-            aria-label={`${side.name} photos`}
-          >
-            {side.photos.map((p, n) => (
-              <button
-                key={p.src}
-                type="button"
-                className={n === photo ? "on" : undefined}
-                aria-label={`Show photo ${n + 1}: ${p.alt}`}
-                aria-pressed={n === photo}
-                onClick={() => onPhoto(n)}
-              >
-                <Image src={p.src} alt="" fill sizes="96px" quality={60} />
-                {n === photo && isOpen && (
-                  <i
-                    key={`${p.src}-${photo}`}
-                    style={{
-                      animationDuration: `${OPEN_MS}ms`,
-                      animationPlayState: paused ? "paused" : "running",
-                    }}
-                    onAnimationEnd={onStep}
-                  />
-                )}
-              </button>
-            ))}
-          </div>
-          <p className="dh-count">
-            <b>{String(photo + 1).padStart(2, "0")}</b> /{" "}
-            {String(side.photos.length).padStart(2, "0")}
-          </p>
           <Press className="dh-back" onClick={(e) => onClose(e.detail === 0)}>
             <span>Both festivals</span>
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">

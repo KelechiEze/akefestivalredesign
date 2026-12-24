@@ -37,10 +37,10 @@ export const heroSides: [HeroSide, HeroSide] = [
       { label: "Watch 2026 sessions", href: routes.media },
     ],
     cut: {
-      src: `${S}/lagos-cut.webp`,
-      alt: "A woman in a purple feathered cape and cowrie collar, eyes closed, hands on her heart",
-      w: 1028,
-      h: 829,
+      src: `${S}/lagos-cut-v2.webp`,
+      alt: "A smiling woman in glasses and a yellow Native Intelligence T-shirt, one hand on a carved wooden lion",
+      w: 671,
+      h: 818,
     },
     photos: [
       { src: `${S}/lagos-2026-1.webp`, alt: "A busy afternoon in the festival bookstore" },
@@ -60,10 +60,10 @@ export const heroSides: [HeroSide, HeroSide] = [
       { label: "Join the waitlist", href: at(routes.london, sec.london.waitlist) },
     ],
     cut: {
-      src: `${S}/london-cut.webp`,
-      alt: "A man in a woven aso-oke robe and red coral beads, a drawn yellow crown above his head",
-      w: 1101,
-      h: 920,
+      src: `${S}/london-cut-v2.webp`,
+      alt: "A man in a striped fila, cowrie necklace and black, seated before a woven halo with his hands on a carved elephant staff",
+      w: 558,
+      h: 878,
     },
     photos: [
       { src: `${S}/london-1.webp`, alt: "Joy in the foyer" },

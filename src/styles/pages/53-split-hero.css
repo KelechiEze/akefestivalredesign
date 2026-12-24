@@ -595,13 +595,12 @@
 .dh-btn:focus-visible,
 .dh-back:focus-visible,
 .dh-cta:focus-visible,
-.dh-thumbs button:focus-visible,
 .dh-strip:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 4px;
 }
 
-/* ---------- foot of an open half: photo picker, count, back to both ---------- */
+/* ---------- foot of an open half: back to both ---------- */
 .dh-foot {
   position: absolute;
   z-index: 3;
@@ -629,68 +628,8 @@
 .dh[data-mode="lagos"] .dh-lagos .dh-foot {
   translate: 0 0;
 }
-.dh-thumbs {
-  display: flex;
-  gap: 10px;
-}
-.dh-thumbs button {
-  position: relative;
-  overflow: hidden;
-  width: 92px;
-  height: 62px;
-  padding: 0;
-  border: 2px solid rgb(255 255 255 / 0);
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.1);
-  opacity: 0.62;
-  cursor: pointer;
-  transition:
-    opacity 0.35s ease,
-    border-color 0.35s ease,
-    translate 0.45s var(--eo);
-}
-.dh-thumbs button img {
-  object-fit: cover;
-}
-.dh-thumbs button:hover {
-  opacity: 1;
-  translate: 0 -4px;
-}
-.dh-thumbs button.on {
-  opacity: 1;
-  border-color: #fff;
-}
-/* the timer: fills, then the next photo comes in */
-.dh-thumbs i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: #fff;
-  transform-origin: 0 50%;
-  animation: dhbar linear forwards;
-}
-@keyframes dhbar {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-.dh-count {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: rgb(255 255 255 / 0.6);
-}
-.dh-count b {
-  color: #fff;
-}
 .dh-back {
-  margin-left: auto;
+  margin-left: 0; /* bottom-left, clear of the portrait */
   gap: 10px;
   height: 46px;
   padding: 0 18px;
@@ -969,17 +908,6 @@
   }
   .dh-lagos .dh-foot {
     bottom: calc(var(--strip) + 18px);
-  }
-  .dh-thumbs {
-    gap: 8px;
-  }
-  .dh-thumbs button {
-    width: 54px;
-    height: 40px;
-    border-radius: 10px;
-  }
-  .dh-count {
-    display: none;
   }
   .dh-back {
     height: 42px;
