@@ -27,6 +27,7 @@ import { sendWaitlist } from "@/server/actions/forms";
 import { SectionDock } from "@/components/shared/section-dock";
 import { Accordion, Arrow, Chips, DaysToGo, Field, Marquee, PillBtn, Reveal, SectionHead, Shutter, Submit } from "@/components/shared/page-kit";
 
+import { SwipeHint } from "@/components/shared/swipe-hint";
 const S = sec.london;
 const DAY = "the-day";
 const FAQ = "faq";
@@ -238,7 +239,7 @@ export function AboutTheDay() {
     <section className="lg-sec pg-light atd" id={S.day} aria-labelledby="atd-t">
       <div className="lg-wrap">
         <SectionHead id="atd-t" tone="blue" eyebrow="What’s On · Saturday 3 July 2027" title="About the day" side="Tap a box to see what it is and which tickets include it." />
-        <ul className="atd-row">
+        <ul className="atd-row m-swipe">
           {londonActivities.map((x, i) => (
             <Reveal as="li" key={x.t} delay={0.06 * i}>
               <button
@@ -262,6 +263,7 @@ export function AboutTheDay() {
             </Reveal>
           ))}
         </ul>
+        <SwipeHint />
         <div id="atd-info" className="atd-info-wrap" aria-live="polite">
           <AnimatePresence mode="wait" initial={false}>
             {a && (

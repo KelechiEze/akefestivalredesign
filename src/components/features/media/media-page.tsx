@@ -16,6 +16,7 @@ import { archive, archiveKinds, guestInterviews, sec, recThumb, youtubeChannel, 
 import { Arrow, PillBtn, SectionHead, ease } from "@/components/shared/page-kit";
 import { InterviewGrid } from "./interviews";
 
+import { SwipeHint } from "@/components/shared/swipe-hint";
 const S = sec.media;
 
 export function MediaPage() {
@@ -126,7 +127,7 @@ function OnDemand() {
                     ))}
                   </div>
                 )}
-                <ul className="md-recs">
+                <ul className="md-recs m-swipe">
                   {shown.map((r, i) => (
                     <motion.li key={r.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: Math.min(i, 8) * 0.04 }}>
                       <a className="md-rec" href={ytWatch(r.id)} target="_blank" rel="noopener noreferrer">
@@ -147,6 +148,7 @@ function OnDemand() {
                     </motion.li>
                   ))}
                 </ul>
+                <SwipeHint />
                 {list.length > PAGE && (
                   <div className="md-more">
                     <PillBtn c={{ label: more ? "Show fewer" : `Show all ${list.length}`, kind: "dark" }} onClick={() => setMore((m) => !m)} />

@@ -19,6 +19,7 @@ import { archive, isLondon, londonGallery, routes, sec, youtubeChannel, type Arc
 import { Arrow, Reveal, SectionHead } from "@/components/shared/page-kit";
 import { PhotoCloud } from "./photo-cloud";
 
+import { SwipeHint } from "@/components/shared/swipe-hint";
 /** the year's picture: its first event photo, or a frame from its first recording */
 function cover(y: ArchiveYear): string | null {
   if (y.cover) return y.cover;
@@ -53,7 +54,7 @@ export function GalleryPage() {
       <section className="lg-sec gp-years" id="years" aria-labelledby="gp-years-t">
         <div className="lg-wrap">
           <SectionHead id="gp-years-t" eyebrow="Since 2013" title="Every year" side="Open a year to see how each event looked, and watch its recordings." />
-          <ul className="gp-grid">
+          <ul className="gp-grid m-swipe">
             {archive.map((y, i) => {
               const img = cover(y);
               const n = Object.keys(y.gallery).length;
@@ -88,6 +89,7 @@ export function GalleryPage() {
               );
             })}
           </ul>
+          <SwipeHint />
           <p className="gp-more">
             More recordings are on <Link href={`${routes.media}#${sec.media.onDemand}`}>Watch on demand</Link> and the{" "}
             <a href={youtubeChannel} target="_blank" rel="noopener noreferrer">

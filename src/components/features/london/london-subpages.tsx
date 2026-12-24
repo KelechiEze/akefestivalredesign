@@ -19,6 +19,7 @@ import { Arrow, PageHero, Reveal, SectionHead } from "@/components/shared/page-k
 import { londonPhotos, londonProgramme, PROGRAMME_PDF, routes, type IconName } from "@/lib/site";
 import { Waitlist } from "./london-page";
 
+import { SwipeHint } from "@/components/shared/swipe-hint";
 /* ---------- Programme ---------- */
 export function LondonProgrammePage() {
   return (
@@ -91,7 +92,7 @@ export function LondonGuestsPage() {
       <section className="lg-sec ldg" aria-labelledby="ldg-t">
         <div className="lg-wrap">
           <SectionHead id="ldg-t" tone="blue" eyebrow="Who to expect" title="The kind of guests on the day" />
-          <ul className="ldg-grid">
+          <ul className="ldg-grid m-swipe">
             {EXPECT.map(([ic, t, d], i) => (
               <Reveal as="li" key={t} delay={i * 0.07}>
                 <span className="ldg-n">{String(i + 1).padStart(2, "0")}</span>
@@ -104,6 +105,7 @@ export function LondonGuestsPage() {
               </Reveal>
             ))}
           </ul>
+          <SwipeHint />
         </div>
       </section>
       <Waitlist />

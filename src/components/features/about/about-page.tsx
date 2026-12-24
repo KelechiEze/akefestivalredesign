@@ -15,24 +15,19 @@
              as you scroll (a new infographic is to come).
   Privacy    white. The four things the policy will cover, as numbered cards.
 */
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { contactTopics, londonContactTopics, londonPhotos, PRIVACY_UPDATED, privacyPoints, sec, socials } from "@/lib/site";
+import { Journey } from "./journey";
 import { Collaborators, LDN_COLLAB, LondonCollaborators, Team } from "./about-people";
 import { FieldError, SiteForm } from "@/components/ui/site-form";
 import { sendContact } from "@/server/actions/forms";
 import { SectionDock } from "@/components/shared/section-dock";
 import { Chips, Field, PageHero, Reveal, SectionHead, Shutter, Submit } from "@/components/shared/page-kit";
 
+import { SwipeHint } from "@/components/shared/swipe-hint";
 const S = sec.about;
 const STORY = "our-story";
 type City = "London";
-const TIMELINE = [
-  { y: "2013", t: "The first Aké", d: "The festival begins in Nigeria." },
-  { y: "2025", t: "Reclaiming Truth", d: "The 13th edition." },
-  { y: "2026", t: "Native Intelligence", d: "The 14th edition, in Lagos." },
-  { y: "2027", t: "Aké London", d: "The festival adds a day in London." },
-];
 
 export function AboutPage({ city }: { city?: City }) {
   const ldn = city === "London";
@@ -61,7 +56,8 @@ export function AboutPage({ city }: { city?: City }) {
         ]}
       />
       <Team />
-      <LondonCollaborators />
+      {/* Aké London's collaborators: on the London About page only */}
+      {ldn && <LondonCollaborators />}
       <Collaborators city={city} />
       {ldn ? <LondonContact /> : <Contact />}
       <Story />
@@ -69,7 +65,7 @@ export function AboutPage({ city }: { city?: City }) {
       <SectionDock
         items={[
           { id: S.team, label: "Aké Team" },
-          { id: LDN_COLLAB, label: "London collaborators" },
+          ...(ldn ? [{ id: LDN_COLLAB, label: "London collaborators" }] : []),
           { id: S.partners, label: "Collaborators" },
           { id: S.contact, label: "Contact" },
           { id: STORY, label: "Our story" },
@@ -89,31 +85,13 @@ function Pin() {
   );
 }
 
-/* ---------- our story ---------- */
+/* ---------- our story: every edition's theme and city (journey.tsx) ---------- */
 function Story() {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.6"] });
-  const grow = useTransform(scrollYProgress, [0, 1], [0, 1]);
   return (
-    <section ref={ref} className="lg-sec ab-story" id={STORY} aria-labelledby="ab-story-t">
+    <section className="lg-sec ab-story" id={STORY} aria-labelledby="ab-story-t">
       <div className="lg-wrap">
         <SectionHead id="ab-story-t" eyebrow="Our story" title="Fourteen years of Aké" side="Writers, readers and artists, brought together in Nigeria every year since 2013, and from 2027 for a day in London." />
-        <div className="ab-line">
-          <span className="ab-rail" aria-hidden="true">
-            <motion.i style={reduce ? undefined : { scaleX: grow }} />
-          </span>
-          <ol>
-            {TIMELINE.map((t, i) => (
-              <Reveal as="li" key={t.y} delay={i * 0.12} className={i === TIMELINE.length - 1 ? "ldn" : undefined}>
-                <span className="ab-dot" aria-hidden="true" />
-                <span className="ab-y">{t.y}</span>
-                <b>{t.t}</b>
-                <small>{t.d}</small>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
+        <Journey />
       </div>
     </section>
   );
@@ -233,7 +211,7 @@ function Privacy() {
         >
           <span className="ab-draft">Draft: for Aké to check before launch.</span>
         </SectionHead>
-        <ol className="ab-points">
+        <ol className="ab-points m-swipe">
           {privacyPoints.map((p, i) => (
             <Reveal as="li" key={p.n} delay={i * 0.07}>
               <span className="ab-pn">{p.n}</span>
@@ -242,6 +220,7 @@ function Privacy() {
             </Reveal>
           ))}
         </ol>
+        <SwipeHint />
       </div>
     </section>
   );

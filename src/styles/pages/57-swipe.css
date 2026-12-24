@@ -1,0 +1,104 @@
+/* =====================================================================
+   Swipe rows on phones (.m-swipe): a list that would stack into a long
+   column turns into one row of cards that swipes sideways, snapping to
+   each card, with the next card peeking in at the edge. Desktop is
+   untouched. The "Swipe for more" line under it is <SwipeHint />
+   (src/components/shared/swipe-hint.tsx). Each list sets its card width
+   with --swipe-w.
+   ===================================================================== */
+.swipe-hint {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .m-swipe {
+    display: grid !important;
+    grid-template-columns: none !important;
+    grid-template-rows: none !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: var(--swipe-w, 80%) !important;
+    align-items: stretch;
+    gap: 12px !important;
+    margin-inline: calc(-1 * var(--gutter)) !important;
+    padding: 4px var(--gutter) 8px !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .m-swipe::-webkit-scrollbar {
+    display: none;
+  }
+  /* every card is one column wide (no featured double-width card), and
+     shown at once: a scroll-in fade would leave the peeking card blank */
+  .m-swipe > * {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    min-width: 0;
+    opacity: 1 !important;
+    transform: none !important;
+    scroll-snap-align: start;
+  }
+  /* cards in a row share one height */
+  .m-swipe > * > :only-child {
+    height: 100%;
+  }
+
+  .swipe-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--acc, var(--red));
+    opacity: 0.75;
+  }
+  .swipe-hint.on-dark {
+    color: #fff;
+  }
+  .swipe-hint svg {
+    animation: swipe-nudge 1.6s ease-in-out infinite;
+  }
+}
+@keyframes swipe-nudge {
+  50% {
+    transform: translate(5px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-hint svg {
+    animation: none;
+  }
+}
+
+/* each row's card width: wide cards show one and a peek, small tiles two and a peek */
+@media (max-width: 760px) {
+  .vn-cards.m-swipe,
+  .tk-grid.m-swipe {
+    --swipe-w: 86%;
+  }
+  .md-recs.m-swipe,
+  .ab-points.m-swipe,
+  .atd-row.m-swipe,
+  .ldg-grid.m-swipe {
+    --swipe-w: 78%;
+  }
+  .gp-grid.m-swipe,
+  .sx-grid.m-swipe {
+    --swipe-w: 62%;
+  }
+}
+
+/* partner logos: two to a row on phones instead of one long column (logos read at a glance, so no swipe) */
+@media (max-width: 760px) {
+  .pg-logos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+}

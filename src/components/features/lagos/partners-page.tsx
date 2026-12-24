@@ -14,6 +14,7 @@ import Link from "@/components/shared/site-link";
 import { at, partners, routes, sec } from "@/lib/site";
 import { Arrow, LogoTile, PageHero, Reveal, SectionHead, Shutter } from "@/components/shared/page-kit";
 
+import { SwipeHint } from "@/components/shared/swipe-hint";
 const CONTACT = at(routes.about, sec.about.contact);
 const NUMBERS = [
   { n: "14", t: "Editions", d: "Every November since 2013, in Abeokuta and then Lagos." },
@@ -52,7 +53,7 @@ export function LagosPartnersPage() {
       <section className="lg-sec lpn" aria-labelledby="lpn-t">
         <div className="lg-wrap">
           <SectionHead id="lpn-t" eyebrow="Why Aké" title="The festival in numbers" />
-          <ol className="ab-points">
+          <ol className="ab-points m-swipe">
             {NUMBERS.map((x, i) => (
               <Reveal as="li" key={x.t} delay={i * 0.07}>
                 <span className="ab-pn">{x.n}</span>
@@ -61,6 +62,7 @@ export function LagosPartnersPage() {
               </Reveal>
             ))}
           </ol>
+          <SwipeHint />
         </div>
       </section>
       <Become />

@@ -21,6 +21,7 @@ import { useRef, useState } from "react";
 import { hotels, venue2026, type Hotel } from "@/lib/site";
 import { Arrow, EchoTitle, Eyebrow, Reveal, Shutter } from "@/components/shared/motion-kit";
 
+import { SwipeHint } from "@/components/shared/swipe-hint";
 const EASE = [0.22, 1, 0.36, 1] as const;
 /** metres from the distance line ("400m walking distance…", "1.2km …") */
 const metres = (h: Hotel) => {
@@ -195,7 +196,7 @@ function StayExplorer() {
         </div>
       </div>
 
-      <motion.ul className="vn-cards" layout={!reduce}>
+      <motion.ul className="vn-cards m-swipe" layout={!reduce}>
         <AnimatePresence mode="popLayout" initial={false}>
           {list.map((h, i) => {
             const go = primary(h);
@@ -262,6 +263,7 @@ function StayExplorer() {
           })}
         </AnimatePresence>
       </motion.ul>
+      <SwipeHint />
       {list.length === 0 && <p className="vn-none">No hotels match. Try another search or filter.</p>}
       <p className="vn-note">Rooms and rates are on each hotel&apos;s own website, or ask the hotel directly.</p>
     </div>

@@ -22,6 +22,7 @@ import { SocialIcon } from "@/components/ui/icons";
 import { Arrow, Reveal, SectionHead } from "@/components/shared/page-kit";
 import type { Platform, SocialPost } from "@/lib/social/feed";
 
+import { SwipeHint } from "@/components/shared/swipe-hint";
 const NAME: Record<Platform, string> = { youtube: "YouTube", instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", x: "X" };
 const KEY: Record<string, Platform> = { YouTube: "youtube", Instagram: "instagram", TikTok: "tiktok", Facebook: "facebook", X: "x" };
 const ago = (d: string) => {
@@ -90,7 +91,7 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
           })}
         </div>
 
-        <motion.ul className="sx-grid" layout>
+        <motion.ul className="sx-grid m-swipe" layout>
           <AnimatePresence initial={false} mode="popLayout">
             {tiles.map((t, i) => (
               <motion.li
@@ -106,6 +107,7 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
             ))}
           </AnimatePresence>
         </motion.ul>
+        <SwipeHint />
 
         <Follow />
       </div>
@@ -168,7 +170,7 @@ export function SocialWallSkeleton() {
     <section className="lg-sec nw-social sx" id="social" aria-labelledby="nw-social-t" aria-busy="true">
       <div className="lg-wrap">
         <Head />
-        <ul className="sx-grid">
+        <ul className="sx-grid m-swipe">
           {Array.from({ length: 7 }, (_, i) => (
             <li key={i} className={i === 0 ? "sx-big" : undefined}>
               <span className="sx-ghost" />

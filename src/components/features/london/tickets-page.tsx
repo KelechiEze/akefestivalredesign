@@ -17,6 +17,7 @@ import { useRef, useState } from "react";
 import { goodToKnow, londonPhotos, londonTickets, TICKETS_LINE, TICKETS_TITLE, type LondonTicket } from "@/lib/site";
 import { Accordion, PageHero, Reveal, SectionHead, ease } from "@/components/shared/page-kit";
 
+import { SwipeHint } from "@/components/shared/swipe-hint";
 const gbp = (n: number) => `£${n}`;
 const TICKETS = londonTickets.filter((t) => !t.addOn);
 const ADD_ON = londonTickets.find((t) => t.addOn)!;
@@ -70,7 +71,7 @@ export function TicketsPage() {
       <section className="lg-sec tk-stubs" aria-labelledby="tk-t">
         <div className="lg-wrap">
           <SectionHead id="tk-t" tone="blue" eyebrow={TICKETS_LINE} title="Your ticket" side="Choose a ticket, then add the Eat the Book Experience to an Early Bird or Full Day ticket." />
-          <div className="tk-grid">
+          <div className="tk-grid m-swipe">
             {BY_PRICE.map((s, i) => {
               const isAdd = !!s.addOn;
               const on = isAdd ? addOn && addOnOk : ticket === s.k;
@@ -107,6 +108,7 @@ export function TicketsPage() {
               );
             })}
           </div>
+          <SwipeHint />
         </div>
       </section>
 
