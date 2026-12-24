@@ -699,9 +699,9 @@ function MobileMenu({ close, active, path }: { close: () => void; active: string
                 <SocialIcon name={s.label} size={16} />
               </a>
             ))}
-            <a className="soc fx newsletter" href={NEWSLETTER} onClick={close} aria-label="Newsletter" title="Newsletter">
+            <Link className="soc fx newsletter" href={NEWSLETTER} onClick={close} aria-label="Newsletter" title="Newsletter">
               <SocialIcon name="Newsletter" size={16} />
-            </a>
+            </Link>
           </motion.div>
         </div>
       </motion.div>

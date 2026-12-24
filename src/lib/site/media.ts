@@ -1,4 +1,5 @@
 /* Real photos, videos, sessions, gallery and partner logos. */
+import reviewCover2026 from "@/assets/review/ake-review-2026.png";
 
 /* ------------------------------------------------------------------ */
 /* Real media for the wireframe's photo / video slots                   */
@@ -20,9 +21,11 @@ export const photos = {
   lagosForLondon: G("IMG_8109"),
 };
 
-/** Sample-post thumbnails (London stories stay placeholders until London has photos). */
+/** Story photos: the row thumbnails and the photo that floats beside the pointer in Latest news. Every story has one. */
 export const postPhotos: Record<string, string> = {
   "Native Intelligence: looking back at Aké 2026": G("2026-panel-granta-2"),
+  "Aké is coming to London on 3 July 2027": "/images/london/gateway-house.jpg",
+  "Reading the new issue of Aké Review": reviewCover2026.src,
   "Ten books from the 2026 festival to read this holiday": G("2026-bookstore-shelves"),
   "Ten Questions with a 2026 festival guest": G("2026-bookchat-on-close-examination"),
 };

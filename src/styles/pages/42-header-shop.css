@@ -225,3 +225,44 @@ nav.main .drop.mega {
     animation: none;
   }
 }
+
+/* the cart plays its own hover every 5 seconds (the fill rises, holds, drains),
+   to draw the eye; a real hover takes over, and it stays still for reduced motion */
+@keyframes navcart-nudge {
+  0%,
+  72%,
+  100% {
+    transform: none;
+    border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+  }
+  80%,
+  90% {
+    transform: translateY(-100%);
+    border-radius: 0;
+  }
+}
+@keyframes navcart-nudge-ink {
+  0%,
+  72%,
+  100% {
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  80%,
+  90% {
+    color: #fff;
+    border-color: var(--acc);
+  }
+}
+.navcart.fx:not(:hover):not(:focus-visible):not(.on) {
+  animation: navcart-nudge-ink 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.navcart.fx:not(:hover):not(:focus-visible):not(.on)::after {
+  animation: navcart-nudge 5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .navcart.fx,
+  .navcart.fx::after {
+    animation: none !important;
+  }
+}

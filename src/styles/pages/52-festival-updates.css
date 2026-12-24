@@ -607,9 +607,32 @@
   font-size: 12.5px;
   opacity: 0.72;
 }
+/* phones: the two shops stay side by side, as compact cards (sign on top, then the name and a short note) */
 @media (max-width: 640px) {
   .sh-stores {
-    grid-template-columns: 1fr;
+    gap: 4px;
+    margin-bottom: 24px;
+    padding: 4px;
+    border-radius: 18px;
+  }
+  .sh-store {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+  .sh-store-sign {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+  .sh-store-t b {
+    font-size: 15px;
+  }
+  .sh-store-t small {
+    font-size: 11.5px;
+    line-height: 1.35;
   }
 }
 

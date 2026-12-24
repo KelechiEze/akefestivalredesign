@@ -1,0 +1,111 @@
+/* =====================================================================
+   Home: Watch on demand and Latest news on white (was a dark red stage).
+   The section also carries .pg-light, which already lightens the session
+   list (30-one-colour-sections.css, 32-refinements.css); the rest is here.
+   The player and the recording pop-up stay dark: they show video.
+   ===================================================================== */
+.wn.pg-light {
+  background: #fff;
+  color: var(--ink);
+}
+.wn.pg-light .wn-title {
+  color: var(--ink);
+}
+.wn.pg-light .wn-headside p {
+  color: var(--muted);
+}
+
+/* buttons: the orange one fills ink on hover; the outlined one is ink on white */
+.wn.pg-light .wn-btn {
+  --fill: var(--ink);
+  --fill-ink: #fff;
+}
+.wn.pg-light .wn-btn.ghost {
+  border-color: rgba(29, 21, 21, 0.18);
+  background: transparent;
+  color: var(--ink);
+}
+/* hover: the fill turns ink, so the words turn white (same rule as .fx, stated again because the line above is more specific) */
+.wn.pg-light .wn-btn.fx:hover,
+.wn.pg-light .wn-btn.fx:focus-visible {
+  border-color: var(--ink);
+  color: #fff;
+}
+
+/* the session list */
+.wn.pg-light .wn-itembg {
+  box-shadow:
+    inset 3px 0 0 var(--red),
+    0 1px 3px rgba(29, 21, 21, 0.08);
+}
+.wn.pg-light .wn-item.on .wn-num,
+.wn.pg-light .wn-ikind {
+  color: var(--red);
+}
+.wn.pg-light .wn-thumb {
+  background: #eee;
+}
+
+/* latest news: the place filter */
+.wn.pg-light .wn-tabs {
+  background: rgba(29, 21, 21, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(29, 21, 21, 0.1);
+}
+.wn.pg-light .wn-tabs button {
+  color: rgba(29, 21, 21, 0.6);
+}
+.wn.pg-light .wn-tabs button:hover {
+  color: var(--ink);
+}
+.wn.pg-light .wn-tabs button[aria-pressed="true"] {
+  color: #fff;
+}
+.wn.pg-light .wn-tabpill {
+  background: var(--ink);
+}
+
+/* latest news: the rows (as on the News page) */
+.wn.pg-light .wn-rows {
+  border-top-color: rgba(29, 21, 21, 0.12);
+}
+.wn.pg-light .wn-rows li {
+  border-bottom-color: rgba(29, 21, 21, 0.12);
+}
+.wn.pg-light .wn-row,
+.wn.pg-light .wn-rtitle {
+  color: var(--ink);
+}
+.wn.pg-light .wn-row:hover .wn-rtitle {
+  color: var(--red);
+}
+.wn.pg-light .wn-rnum {
+  color: rgba(29, 21, 21, 0.35);
+}
+.wn.pg-light .wn-chip {
+  color: rgba(29, 21, 21, 0.6);
+}
+.wn.pg-light .wn-chip.ld::before {
+  background: var(--blue);
+}
+.wn.pg-light .wn-chip.rv::before {
+  background: var(--red);
+}
+.wn.pg-light .wn-rdate {
+  color: rgba(29, 21, 21, 0.5);
+}
+.wn.pg-light .wn-rarrow {
+  border-color: rgba(29, 21, 21, 0.16);
+  color: var(--ink);
+}
+.wn.pg-light .wn-row:hover .wn-rarrow {
+  color: #fff;
+}
+
+/* smoothness: the player and list change on their own every 2.5 seconds; containing
+   their layout keeps each change local instead of re-measuring the whole page */
+.wn-watch,
+.wn-player,
+.wn-list,
+.wn-item {
+  contain: layout style;
+}

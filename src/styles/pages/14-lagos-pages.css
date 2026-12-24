@@ -857,9 +857,15 @@
   .lg-gpanel-in {
     grid-template-columns: 1fr;
   }
+  /* phones: the whole photo, never cropped (it sits on a soft tint at its own shape) */
   .lg-gpanel-photo {
     min-height: 0;
-    aspect-ratio: 4 / 3;
+    height: min(58svh, 460px);
+    aspect-ratio: auto;
+  }
+  .lg-gpanel-photo img {
+    object-fit: contain;
+    object-position: 50% 50%;
   }
 }
 @media (max-width: 480px) {

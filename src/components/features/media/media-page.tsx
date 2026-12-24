@@ -11,7 +11,7 @@
 */
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { archive, archiveKinds, guestInterviews, sec, recThumb, youtubeChannel, ytWatch, type ArchiveKind } from "@/lib/site";
 import { Arrow, PillBtn, SectionHead, ease } from "@/components/shared/page-kit";
 import { InterviewGrid } from "./interviews";
@@ -28,16 +28,54 @@ export function MediaPage() {
 }
 
 /* ---------- on demand ---------- */
+/*
+  The first look: nine recordings (a swipe row on phones). "Show all" turns
+  the list into pages: two across and three rows on phones (6 a page), three
+  by three on wider screens (9 a page), with numbered page buttons under it.
+  "Show fewer" goes back to the first look.
+*/
 const PAGE = 9;
+const PHONE = "(max-width: 760px)";
+const usePhone = () =>
+  useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(PHONE);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(PHONE).matches,
+    () => false,
+  );
 function OnDemand() {
   const [year, setYear] = useState(archive[0].year);
   const [kind, setKind] = useState<ArchiveKind | "all" | "interviews">("all");
-  const [more, setMore] = useState(false);
+  const [more, setMoreState] = useState(false);
+  const [page, setPage] = useState(0);
+  const phone = usePhone();
+  const top = useRef<HTMLDivElement>(null);
   const y = archive.find((a) => a.year === year)!;
   const kinds = archiveKinds.filter((k) => y.recordings.some((r) => r.kind === k.key));
   const list = y.recordings.filter((r) => kind === "all" || r.kind === kind);
-  const shown = more ? list : list.slice(0, PAGE);
+  const perPage = phone ? 6 : 9;
+  const pages = Math.max(1, Math.ceil(list.length / perPage));
+  const at = Math.min(page, pages - 1);
+  const shown = more ? list.slice(at * perPage, (at + 1) * perPage) : list.slice(0, PAGE);
   const label = (k: ArchiveKind) => archiveKinds.find((x) => x.key === k)!.label;
+  // bring the top of the list back into view (after a page change, or "Show fewer")
+  const toTop = () => {
+    const el = top.current;
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const setMore = (v: boolean | ((m: boolean) => boolean)) => {
+    const next = typeof v === "function" ? v(more) : v;
+    setMoreState(next);
+    setPage(0);
+    if (!next) toTop();
+  };
+  const goPage = (p: number) => {
+    setPage(p);
+    toTop();
+  };
 
   const pickYear = (v: string) => {
     // the interviews span every year: a year tab goes back to that year's recordings
@@ -127,7 +165,8 @@ function OnDemand() {
                     ))}
                   </div>
                 )}
-                <ul className="md-recs m-swipe">
+                <div ref={top} className="md-recs-top" aria-hidden="true" />
+                <ul className={more ? "md-recs md-paged" : "md-recs m-swipe"}>
                   {shown.map((r, i) => (
                     <motion.li key={r.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: Math.min(i, 8) * 0.04 }}>
                       <a className="md-rec" href={ytWatch(r.id)} target="_blank" rel="noopener noreferrer">
@@ -148,7 +187,26 @@ function OnDemand() {
                     </motion.li>
                   ))}
                 </ul>
-                <SwipeHint />
+                {!more && <SwipeHint />}
+                {more && pages > 1 && (
+                  <nav className="md-pager" aria-label="Recordings pages">
+                    <button type="button" className="md-pg-step" onClick={() => goPage(at - 1)} disabled={at === 0} aria-label="Previous page">
+                      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                        <path d="M13 7H2M6 3 2 7l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    {Array.from({ length: pages }, (_, i) => (
+                      <button key={i} type="button" className={i === at ? "on" : undefined} aria-current={i === at ? "page" : undefined} aria-label={`Page ${i + 1}`} onClick={() => goPage(i)}>
+                        {i + 1}
+                      </button>
+                    ))}
+                    <button type="button" className="md-pg-step" onClick={() => goPage(at + 1)} disabled={at === pages - 1} aria-label="Next page">
+                      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                        <path d="M1 7h11M8 3l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  </nav>
+                )}
                 {list.length > PAGE && (
                   <div className="md-more">
                     <PillBtn c={{ label: more ? "Show fewer" : `Show all ${list.length}`, kind: "dark" }} onClick={() => setMore((m) => !m)} />

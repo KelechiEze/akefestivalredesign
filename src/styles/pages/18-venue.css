@@ -578,3 +578,19 @@
     animation: none;
   }
 }
+
+/* phones: "Open in maps" and "Get directions" side by side */
+@media (max-width: 680px) {
+  .vn-hero-btns {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .vn-hero-btns .vn-btn {
+    flex: 1 1 0;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}

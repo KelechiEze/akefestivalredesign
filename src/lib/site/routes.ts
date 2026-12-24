@@ -68,8 +68,8 @@ export const sec = {
 /** `/lagos#theme` style link builder. */
 export const at = (page: string, id: string) => `${page}#${id}`;
 
-/** The footer is the newsletter. */
-export const NEWSLETTER = "#newsletter";
+/** The newsletter sign-up: the News page's (the footer's shows only on the home and contact pages). */
+export const NEWSLETTER = at(routes.news, "news-newsletter");
 
 export const isLondon = (path: string) => path === routes.london || path.startsWith(`${routes.london}/`);
 

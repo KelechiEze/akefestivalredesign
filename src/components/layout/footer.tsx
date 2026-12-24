@@ -3,10 +3,11 @@ import { footerColumns, socials } from "@/lib/site";
 import { NewsletterForm } from "@/components/ui/newsletter-form";
 import { SocialIcon } from "@/components/ui/icons";
 import { BackToTop, FooterMark } from "@/components/layout/footer-mark";
+import { FooterSignup } from "@/components/layout/footer-signup";
 
 /*
-  Footer: the newsletter sign-up (`#newsletter`) beside a large invitation,
-  then the three link columns and the socials, the giant interactive "Aké"
+  Footer: on the home and contact pages, the newsletter sign-up beside a
+  large invitation ("Stay close to the story"); then the three link columns and the socials, the giant interactive "Aké"
   wordmark with its echo, and the base line with a back-to-top button.
   The ground is the page's dark accent (brown in Lagos, navy in London) as a
   gradient, with a warm glow.
@@ -16,16 +17,19 @@ export function Footer() {
     <footer id="newsletter" className="ft">
       <div className="ft-glow" aria-hidden="true" />
 
-      <div className="ft-top">
-        <div className="ft-invite">
-          <h3 className="ft-big">
-            Stay close to <em>the story.</em>
-          </h3>
-          <p className="ft-lede">Festival news, dates and early bird reminders, a few times a year. Nothing else.</p>
-        </div>
+      {/* "Stay close to the story": on the home and contact pages only */}
+      <FooterSignup>
+        <div className="ft-top">
+          <div className="ft-invite">
+            <h3 className="ft-big">
+              Stay close to <em>the story.</em>
+            </h3>
+            <p className="ft-lede">Festival news, dates and early bird reminders, a few times a year. Nothing else.</p>
+          </div>
 
-        <NewsletterForm />
-      </div>
+          <NewsletterForm />
+        </div>
+      </FooterSignup>
 
       <nav className="ft-cols" aria-label="Footer">
         {footerColumns.map((col) => (

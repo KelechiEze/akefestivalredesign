@@ -804,3 +804,74 @@
     display: none;
   }
 }
+
+/* ---------- on demand, after "Show all": pages of recordings ---------- */
+.md-recs-top {
+  scroll-margin-top: calc(var(--navh, 72px) + 24px);
+}
+.md-recs.md-paged {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.md-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 28px;
+}
+.md-pager button {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.md-pager button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.md-pager button.on {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.md-pager button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.md-demand .md-pager + .md-more {
+  margin-top: 18px;
+}
+/* phones: two across, three rows a page, smaller words */
+@media (max-width: 760px) {
+  .md-recs.md-paged {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+  }
+  .md-paged .md-rec b {
+    font-size: 14px;
+  }
+  .md-paged .md-rec-k {
+    font-size: 10px;
+  }
+  .md-paged .md-rec-go {
+    font-size: 12px;
+  }
+  .md-paged .md-rec-play {
+    left: 8px;
+    bottom: 8px;
+    width: 32px;
+    height: 32px;
+  }
+}

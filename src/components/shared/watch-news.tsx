@@ -1,11 +1,9 @@
 "use client";
 
 /*
-  Home: Watch on demand and Latest news, on a dark stage.
-
-  On the way in, six white bands cover the first screen of the section and
-  pull away to the right, one after another from the top, tied to the
-  scroll; all are gone as the section reaches the top of the screen. Both headlines carry the echo from the hero.
+  Home: Watch on demand and Latest news, on a white background (styles:
+  src/styles/pages/58-home-watch-white.css on top of globals.css). Both
+  headlines carry the echo from the hero.
 
   Watch: a large player shows the chosen session. A play disc follows the
   pointer over it, and choosing another session from the list wipes the new
@@ -29,7 +27,6 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { createPortal } from "react-dom";
 import { at, postPhotos, posts, routes, sec, sessions, youtubeChannel, type Post, type Session } from "@/lib/site";
 import { useScrollLock } from "@/lib/use-scroll-lock";
-import { Shutter } from "@/components/shared/motion-kit";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const noop = () => () => {};
@@ -37,10 +34,9 @@ const pad = (v: number) => String(v).padStart(2, "0");
 
 export function WatchNews() {
   return (
-    <section className="wn" aria-label="Watch on demand and latest news">
-      <Shutter dir="h" />
-      <div className="wn-glow" aria-hidden="true" />
-      <Watch />
+    <section className="wn pg-light" aria-label="Watch on demand and latest news">
+      {/* the next session every 2.5 seconds while on screen; pauses under the mouse or while a recording plays */}
+      <Watch auto={2500} />
       <News />
     </section>
   );
